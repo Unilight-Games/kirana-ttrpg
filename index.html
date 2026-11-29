@@ -208,6 +208,13 @@ table.t th{color:var(--bone-mute);font-weight:500}
 .tag.stat.sc{border-color:var(--sc);color:var(--sc)}
 .term{border-bottom:1px dotted var(--mana);cursor:help;color:inherit}
 .term:hover{color:var(--mana)}
+.termrow{display:flex;flex-wrap:wrap;gap:4px 6px;align-items:center;margin:4px 0 2px;font-size:11.5px;line-height:1.5}
+.termrow-l{color:var(--bone-mute)}
+.termchip{border:1px solid var(--line-2);border-radius:999px;padding:0 8px;background:var(--ink-3)}
+.termchip.prop{border-color:var(--mana-2)}
+.termchip .term{border-bottom:0}
+body.paper #hud .hud-win .termchip{background:rgba(255,255,255,.35);border-color:#a7946a}
+body.paper #hud .hud-win .termchip.prop{border-color:var(--mana)}
 .pop{position:absolute;z-index:80;background:var(--ink-3);border:1px solid var(--mana-2);border-radius:8px;padding:10px 12px;box-shadow:0 10px 30px rgba(0,0,0,.5);font-size:13px;line-height:1.55}
 .pop-h{display:flex;gap:6px;align-items:center;margin-bottom:4px}
 .pop-h b{font-family:var(--font-display);font-size:15px;color:var(--mana)}
@@ -1505,6 +1512,10 @@ body.cb-picking .gridmap .gtok{box-shadow:0 0 0 2px var(--gold),0 2px 6px rgba(0
 .actchip.k-s{border-color:#3d7fb8}.actchip.k-b{border-color:#b8553d}.actchip.k-c{border-color:#8a5fc0}.actchip.k-a{border-color:var(--gold)}
 .acttrack.turn .actchip:not(.used):not(.add){box-shadow:0 0 7px -1px currentColor}
 .actchip.used{opacity:.6;text-decoration:line-through;text-decoration-thickness:2px;background:transparent;border-style:dashed}
+.actchip.now{border:2px solid var(--gold);color:var(--gold);animation:nowpulse 1.1s ease-in-out infinite}
+@keyframes nowpulse{0%,100%{box-shadow:0 0 3px -1px var(--gold)}50%{box-shadow:0 0 12px 1px var(--gold)}}
+@media (prefers-reduced-motion:reduce){.actchip.now{animation:none;box-shadow:0 0 8px 0 var(--gold)}}
+.nowrow .nowtag{font-size:12.5px;color:var(--gold);font-weight:600}
 .actchip.extra{border-style:double;border-width:3px}.actchip.add{border-style:dashed;color:var(--bone-dim)}.acttag{font-size:11px}
 .actmenu{position:fixed;z-index:70;min-width:230px;max-width:340px;background:var(--ink-2);border:1px solid #5a4a22;border-radius:10px;padding:6px;box-shadow:0 18px 44px rgba(0,0,0,.7);display:grid;gap:2px}
 .actmenu .kicker{padding:2px 6px 4px}
@@ -1811,17 +1822,17 @@ body.sk-dragging,body.sk-dragging *{cursor:grabbing!important}
 },
 "Perfect Parry / Perfect Evade": {
 "th": "",
-"text": "คือการกระทำที่เกิดขึ้นเมื่อผู้เล่นทอยลูกเต๋า 2 ลูกที่ใช้ในการป้องกัน (Defense) ได้จำนวนเลขเหมือนกันกับผู้ที่โจมตี (ไม่รวม CV ที่ถูกนำมารวมทีหลัง) ซึ่งจะทำให้ได้รับ 1 Swift Action เพิ่มทันที เช่นฝ่ายโจมตีทอย Attack Roll ได้ 6+3 เท่ากับ 9 แล้วคุณทอยได้ 4+5 ซึ่งก็เท่ากับ 9 เช่นกัน Perfect Evade นับว่าหลบสำเร็จเสมอ แม้ผลรวมหลังบวก Reflex ยังไม่ถึง CV",
+"text": "คือการกระทำที่เกิดขึ้นเมื่อผู้เล่นทอยลูกเต๋า 2 ลูกที่ใช้ในการป้องกัน (Defense) ได้จำนวนเลขเหมือนกันกับผู้ที่โจมตี (ไม่รวม CV ที่ถูกนำมารวมทีหลัง) ซึ่งจะทำให้ได้รับ 1 Swift Action เพิ่มทันที และต้องใช้งานทันที หากไม่ใช้ Swift Action นั้นจะหายไป เช่นฝ่ายโจมตีทอย Attack Roll ได้ 6+3 เท่ากับ 9 แล้วคุณทอยได้ 4+5 ซึ่งก็เท่ากับ 9 เช่นกัน Perfect Evade นับว่าหลบสำเร็จเสมอ แม้ผลรวมหลังบวก Reflex ยังไม่ถึง CV",
 "cat": "ศัพท์กฎ (Terminology)"
 },
 "Perfect Parry": {
 "th": "",
-"text": "คือการกระทำที่เกิดขึ้นเมื่อผู้เล่นทอยลูกเต๋า 2 ลูกที่ใช้ในการป้องกัน (Defense) ได้จำนวนเลขเหมือนกันกับผู้ที่โจมตี (ไม่รวม CV ที่ถูกนำมารวมทีหลัง) ซึ่งจะทำให้ได้รับ 1 Swift Action เพิ่มทันที เช่นฝ่ายโจมตีทอย Attack Roll ได้ 6+3 เท่ากับ 9 แล้วคุณทอยได้ 4+5 ซึ่งก็เท่ากับ 9 เช่นกัน Perfect Evade นับว่าหลบสำเร็จเสมอ แม้ผลรวมหลังบวก Reflex ยังไม่ถึง CV",
+"text": "คือการกระทำที่เกิดขึ้นเมื่อผู้เล่นทอยลูกเต๋า 2 ลูกที่ใช้ในการป้องกัน (Defense) ได้จำนวนเลขเหมือนกันกับผู้ที่โจมตี (ไม่รวม CV ที่ถูกนำมารวมทีหลัง) ซึ่งจะทำให้ได้รับ 1 Swift Action เพิ่มทันที และต้องใช้งานทันที หากไม่ใช้ Swift Action นั้นจะหายไป เช่นฝ่ายโจมตีทอย Attack Roll ได้ 6+3 เท่ากับ 9 แล้วคุณทอยได้ 4+5 ซึ่งก็เท่ากับ 9 เช่นกัน Perfect Evade นับว่าหลบสำเร็จเสมอ แม้ผลรวมหลังบวก Reflex ยังไม่ถึง CV",
 "cat": "ศัพท์กฎ (Terminology)"
 },
 "Perfect Evade": {
 "th": "",
-"text": "คือการกระทำที่เกิดขึ้นเมื่อผู้เล่นทอยลูกเต๋า 2 ลูกที่ใช้ในการป้องกัน (Defense) ได้จำนวนเลขเหมือนกันกับผู้ที่โจมตี (ไม่รวม CV ที่ถูกนำมารวมทีหลัง) ซึ่งจะทำให้ได้รับ 1 Swift Action เพิ่มทันที เช่นฝ่ายโจมตีทอย Attack Roll ได้ 6+3 เท่ากับ 9 แล้วคุณทอยได้ 4+5 ซึ่งก็เท่ากับ 9 เช่นกัน Perfect Evade นับว่าหลบสำเร็จเสมอ แม้ผลรวมหลังบวก Reflex ยังไม่ถึง CV",
+"text": "คือการกระทำที่เกิดขึ้นเมื่อผู้เล่นทอยลูกเต๋า 2 ลูกที่ใช้ในการป้องกัน (Defense) ได้จำนวนเลขเหมือนกันกับผู้ที่โจมตี (ไม่รวม CV ที่ถูกนำมารวมทีหลัง) ซึ่งจะทำให้ได้รับ 1 Swift Action เพิ่มทันที และต้องใช้งานทันที หากไม่ใช้ Swift Action นั้นจะหายไป เช่นฝ่ายโจมตีทอย Attack Roll ได้ 6+3 เท่ากับ 9 แล้วคุณทอยได้ 4+5 ซึ่งก็เท่ากับ 9 เช่นกัน Perfect Evade นับว่าหลบสำเร็จเสมอ แม้ผลรวมหลังบวก Reflex ยังไม่ถึง CV",
 "cat": "ศัพท์กฎ (Terminology)"
 },
 "Proficiency": {
@@ -2483,6 +2494,87 @@ body.sk-dragging,body.sk-dragging *{cursor:grabbing!important}
 "th": "ทอยป้องกันทางใจ",
 "text": "ทอยป้องกันด้วย PER Mod ต้านความกลัว มายา และผลทางจิต ใช้เป็นค่าตั้งรับให้คนอื่นทอยแข่งได้ (เดิมเรียก Will)",
 "cat": "ศัพท์ระบบ"
+},
+"Rip": {
+"th": "ฉีกกระชาก",
+"text": "หากโจมตีโดนส่วนของร่างกายที่ไม่มีเกราะ (Armor) , ผู้เล่นสามารถเลือกติดสถานะ Bleeding แทนความเสียหายที่ทำได้ โดย Bleeding นั้นจะมีจำนวนเท่ากับ Damage ที่จะเข้า HP ศัตรูในการโจมตีครั้งนั้น (ประเภทอาวุธ: อาวุธมีคม)",
+"cat": "คุณสมบัติอาวุธ (Weapon Property)"
+},
+"Cleave": {
+"th": "โจมตีกวาด",
+"text": "หลังจากโจมตีเป้าหมายใน Engagement Zone สำเร็จ , คุณสามารถโจมตีตัวละครอื่นที่อยู่ในโซนเดียวกันได้ สามารถทำต่อเนื่องได้จนครบทุกเป้าหมาย แต่ไม่สามารถโจมตีเป้าหมายเดิมซ้ำได้ (ประเภทอาวุธ: อาวุธขนาดใหญ่หรือยาว)",
+"cat": "คุณสมบัติอาวุธ (Weapon Property)"
+},
+"Headshot": {
+"th": "โดนหัว",
+"text": "หากโจมตีโดนตำแหน่งศีรษะด้วยการเลือก Combat Dices (ไม่ใช่การ Focus Precise), การโจมตีนั้นจะนับว่าเป็น Perfect Strike โดยอัตโนมัติ (ประเภทอาวุธ: อาวุธระยะไกล)",
+"cat": "คุณสมบัติอาวุธ (Weapon Property)",
+"aka": [
+"Head Shot"
+]
+},
+"Sharpnel": {
+"th": "สะเก็ด",
+"text": "จะมีตัวเลขตามหลังซึ่งบอกจำนวนของสะเก็ด หากโจมตี On-hit ให้ทอย 2d6 ตามจำนวนครั้งของ Sharpnel เพื่อสุ่มหาว่าอวัยวะส่วนใดจะได้รับ Toughness Damage เพิ่มเติม (ประเภทอาวุธ: อาวุธปืนและระเบิด)",
+"cat": "คุณสมบัติอาวุธ (Weapon Property)"
+},
+"Armor Penetrate": {
+"th": "เจาะเกราะ",
+"text": "หากโจมตีในจุดที่มีเกราะ, ค่า Armor ในจุดนั้นจะถูกลดประสิทธิภาพลงเหลือเพียงครึ่งเดียว สำหรับการโจมตีครั้งนั้น (ประเภทอาวุธ: อาวุธทุบ)",
+"cat": "คุณสมบัติอาวุธ (Weapon Property)"
+},
+"Guard Break": {
+"th": "ทลายการป้องกัน",
+"text": "ศัตรูที่ถูกโจมตีด้วยอาวุธนี้ จะไม่สามารถใช้การป้องกัน Defend (Parry) ในรูปแบบ Advantage และไม่สามารถมี Parry Dice มาเสริมได้ (ประเภทอาวุธ: ขวานหรืออาวุธมีตะขอเกี่ยว)",
+"cat": "คุณสมบัติอาวุธ (Weapon Property)"
+},
+"Impact": {
+"th": "กระแทก",
+"text": "เมื่อ Attack On-Hit สามารถเคลื่อนที่เป้าหมาย 1 เมตร หากการโจมตีจากอาวุธนี้เคลื่อนย้ายเป้าหมายไปชนกำแพง หรือ Attack On-hit เป้าหมายที่กำลังติดสถานะ Prone หรือ Stun จะนับว่าการโจมตีครั้งนี้ติด Perfect Strike และทำ 1d3 Damage เพิ่มเติม (ประเภทอาวุธ: อาวุธทุบ)",
+"cat": "คุณสมบัติอาวุธ (Weapon Property)"
+},
+"Impale": {
+"th": "ทิ่มแทง",
+"text": "ยึดเป้าหมายให้ติดสถานะ Rooted (เคลื่อนที่ไม่ได้) ไว้กับอาวุธหรือลูกศร หากเป้าหมายหลุดจากสถานะนี้ จะติดสถานะ Bleeding เท่ากับค่าความเสียหายพื้นฐานของอาวุธ (ประเภทอาวุธ: อาวุธมีคมขนาดกลางถึงใหญ่ และอาวุธหนักระยะไกล)",
+"cat": "คุณสมบัติอาวุธ (Weapon Property)"
+},
+"Delay": {
+"th": "ชะลอ",
+"text": "เป็นข้อเสีย อาวุธที่มีคุณสมบัตินี้จะสามารถใช้โจมตีได้ เฉพาะในเทิร์นของตัวเองเท่านั้น ไม่สามารถใช้ในการโจมตีฉวยโอกาส (Attack of Opportunity) หรือ Reaction อื่นๆ ได้ (ประเภทอาวุธ: อาวุธขนาดใหญ่และอาวุธหนักระยะไกล)",
+"cat": "คุณสมบัติอาวุธ (Weapon Property)"
+},
+"Throwable": {
+"th": "อาวุธปา",
+"text": "สามารถขว้างอาวุธนี้โจมตีในระยะ Engagement Zone และ Nearby Zone ได้โดย ไม่ติด Disadvantage (ประเภทอาวุธ: อาวุธที่ออกแบบมาเพื่อการขว้าง)",
+"cat": "คุณสมบัติอาวุธ (Weapon Property)"
+},
+"Reach": {
+"th": "ยื่นถึง",
+"text": "การโจมตีระยะประชิดของคุณจะไม่สร้างความเสียหายแก่พันธมิตรที่อยู่ใน Engagement Zone เดียวกัน. นอกจากนี้ คุณยังสามารถประกาศ Overwatch เพื่อปกป้องพันธมิตร 1 คนที่อยู่ในโซนเดียวกันได้ และเลือกเป้าหมายการโจมตีข้ามไปหาคนด้านหลังเป้าหมายในระยะ Engagement Zone ได้ (ประเภทอาวุธ: อาวุธยาว (หอก, ง้าว))",
+"cat": "คุณสมบัติอาวุธ (Weapon Property)"
+},
+"Reload": {
+"th": "บรรจุกระสุน",
+"text": "จะมีตัวเลขตามหลังซึ่งบอกจำนวน Action Point (AP) ที่ต้องใช้เพื่อบรรจุกระสุนก่อนจะสามารถยิงได้, ใช้ Sight เพื่อเสริมความเสียหายแทน Might, หากกระสุนของปืนที่ทำ Plasma Damage หมดสามารถจ่าย 1 MP พร้อม 1 AP แทนการบรรจุกระสุน 1 นัดได้ (หากบรรจุด้วยวิธีนี้จะบรรจุได้ทีละนัด), ปืนที่ทำ Plasma Damage จะรีโหลดเอง 1 นัด หลังจากเวลาผ่านไป 2 เทิร์นของคุณ (ประเภทอาวุธ: อาวุธปืนและหน้าไม้)",
+"cat": "คุณสมบัติอาวุธ (Weapon Property)"
+},
+"Cone Attack": {
+"th": "เขตปะทะด้านหน้า",
+"text": "การโจมตีจะส่งผลโดนตัวละคร ทุกตัว ที่อยู่ใน Engagement Zone ด้านหน้าของผู้ยิง (ประเภทอาวุธ: อาวุธปืนลูกปลาย (เช่น ปืนลูกซอง))",
+"cat": "คุณสมบัติอาวุธ (Weapon Property)"
+},
+"Call Back": {
+"th": "เรียกกลับ",
+"text": "หากคุณขว้างอาวุธที่มีคุณสมบัตินี้ไปแล้ว และอาวุธยังอยู่ใน เขตใกล้เคียง (Nearby Zone) หรือ เขตปะทะ (Engagement Zone) คุณสามารถใช้ 1 Cast Action ในเทิร์นของคุณเพื่อเรียกอาวุธนั้นกลับมาสู่มือได้ทันที (ประเภทอาวุธ: อาวุธขว้าง (Throwable Weapon))",
+"cat": "คุณสมบัติอาวุธ (Weapon Property)"
+},
+"Overcharge": {
+"th": "เร่งขีดจำกัด",
+"text": "จ่าย MP เท่ากับ Weapon Damage เพื่อเพิ่ม Plasma Damage 1d6 เพิ่มเติมให้กับการโจมตีครั้งถัดไป (ประเภทอาวุธ: อาวุธปืน Plasma (เช่นมานาไรเฟิล หรือปืนคาบศิลามานา))",
+"cat": "คุณสมบัติอาวุธ (Weapon Property)",
+"notBefore": [
+": 1 ครั้งต่อการต่อสู้"
+]
 }
 },
 "kins": [
@@ -40683,14 +40775,14 @@ function judgeDefense(total, dc, kind, o){
   if (kind === 'parry'){
     // v1.29 (Non เคาะ 16 พ.ย. 2026): Parry ดูกลุ่มจากเลขที่ผู้โจมตีทอยได้เสมอ แม้ผู้โจมตีเล็งด้วย Focus (Precise) · ตำแหน่งที่โดนยังเป็นตำแหน่งที่เล็ง
     const grp = hitPart(dc) || part;
-    if (!grp) return sum === dc ? {cls:'res-crit', text:`Perfect Parry (เท่ากับ ${dc} ได้ 1 Swift Action)`} : {cls:'', text:''}; // ผลโจมตีนอกช่วง 2-12 ไม่มีตำแหน่งให้เทียบ
+    if (!grp) return sum === dc ? {cls:'res-crit', text:`Perfect Parry (เท่ากับ ${dc} ได้ 1 Swift Action ต้องใช้ทันที)`} : {cls:'', text:''}; // ผลโจมตีนอกช่วง 2-12 ไม่มีตำแหน่งให้เทียบ
     const nums = HIT_DEFEND[grp], gname = partLabel(grp), where = partLabel(part || grp);
-    if (sum === dc) return {cls:'res-crit', text:`Perfect Parry (${sum} เท่ากับผลโจมตี ได้ 1 Swift Action)`};
+    if (sum === dc) return {cls:'res-crit', text:`Perfect Parry (${sum} เท่ากับผลโจมตี ได้ 1 Swift Action ต้องใช้ทันที)`};
     if (o.dis) return {cls:'res-fail', text:`Parry ไม่สำเร็จ (Disadvantage ต้องได้ ${dc} พอดี) โดน${where}`};
     return nums.includes(sum) ? {cls:'res-full', text:`Parry สำเร็จ (${sum} อยู่กลุ่มเดียวกับ${gname}: ${nums.join(', ')})`} : {cls:'res-fail', text:`Parry ไม่สำเร็จ (ผลโจมตี ${dc} อยู่กลุ่ม${gname} ต้องได้ ${nums.join(' หรือ ')}) โดน${where}`};
   }
   // Perfect Evade เทียบหน้าเต๋า 2 ลูกของทั้งสองฝ่าย และนับว่าหลบสำเร็จเสมอ แม้ผลรวมหลังบวก Reflex ยังไม่ถึง CV (ผู้ใช้เคาะ 11 พ.ย. 2026)
-  if (sum === dc) return {cls:'res-crit', text:`Perfect Evade (เต๋า ${sum} เท่ากับผลโจมตี ได้ 1 Swift Action)`};
+  if (sum === dc) return {cls:'res-crit', text:`Perfect Evade (เต๋า ${sum} เท่ากับผลโจมตี ได้ 1 Swift Action ต้องใช้ทันที)`};
   const where = part ? partLabel(part) : '';
   const tgt = cv !== dc ? `CV ${cv}` : String(dc);
   return total >= cv ? {cls:'res-full', text:`Evade สำเร็จ (${total} ถึง ${tgt})`} : {cls:'res-fail', text:`Evade ไม่สำเร็จ (${total} ต่ำกว่า ${tgt})${where ? ' โดน'+where : ''}`};
@@ -41066,7 +41158,16 @@ function statStyle(s){ return `--sc:${STAT_COLORS[s]||'var(--mana)'}`; }
 
 /* ---- Glossary: wrap known terms in clickable spans ---- */
 const GLOSSARY = DATA.glossary || {};
-const GL_TERMS = Object.keys(GLOSSARY).sort((a,b)=>b.length-a.length);
+/* v1.32 (Non สั่ง 17 พ.ย. 2026 "Weapons Property ไม่เห็นขึ้นขีดอธิบายเลยว่ามันคืออะไร"): คุณสมบัติอาวุธทั้ง 15 อย่างจาก Item All.md เข้าคลังศัพท์ (หมวด GL_PROP_CAT)
+ * ศัพท์หนึ่งคำมีตัวสะกดอื่นได้ที่ g.aka (ข้อมูลไอเทมเขียน Head Shot ส่วนหัวข้อนิยามเขียน Headshot) คำที่ตรงกับ aka ขีดเส้นแล้วเปิดคำอธิบายของศัพท์หลัก
+ * g.notBefore = ข้อความที่ตามหลังแล้วไม่ใช่ศัพท์นี้ (เช่น "Overcharge: 1 ครั้งต่อการต่อสู้" เป็นชื่อความสามารถของไอเทมชิ้นหนึ่ง ไม่ใช่คุณสมบัติอาวุธ) */
+const GL_PROP_CAT = 'คุณสมบัติอาวุธ (Weapon Property)';
+const GL_AKA = (()=>{ const m = {}; for (const [k, v] of Object.entries(GLOSSARY)) for (const a of ((v && Array.isArray(v.aka)) ? v.aka : [])) if (a && typeof a === 'string' && !GLOSSARY[a]) m[a] = k; return m; })();
+function glKey(w){ return Object.prototype.hasOwnProperty.call(GLOSSARY, w) ? w : (Object.prototype.hasOwnProperty.call(GL_AKA, w) ? GL_AKA[w] : null); }
+function glIsProp(key){ const g = GLOSSARY[key]; return !!g && g.cat === GL_PROP_CAT; }
+const GL_TERMS = [...Object.keys(GLOSSARY), ...Object.keys(GL_AKA)].sort((a,b)=>b.length-a.length);
+const GL_MULTI = GL_TERMS.filter(t=>t.includes(' '));
+const GL_LOWER = new Set(GL_TERMS.map(t=>t.toLowerCase()));
 const GL_RE = GL_TERMS.length ? new RegExp('(' + GL_TERMS.map(t=>t.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|') + ')(?![A-Za-z])', 'g') : null;
 /* ชื่อเฉพาะที่ห้ามขีดเส้นศัพท์ข้างใน (ชื่อสกิล Proficiency Trait พื้นหลัง ชุด ฯลฯ) เช่น "Yantra Master" ไม่ใช่ Master ระดับทักษะ */
 const PROTECTED_NAMES = (()=>{
@@ -41077,7 +41178,7 @@ const PROTECTED_NAMES = (()=>{
   for (const kin of DATA.kins||[]){ for (const list of ['traits','benefits','hindrances']) for (const x of kin[list]||[]) add(x.nameEn); for (const list of ['childhood','specialChildhood','adulthood','specialAdulthood']) for (const b of kin[list]||[]) add(b.nameEn); for (const sk of kin.starterSkills||[]) add(sk.name.replace(/\(.*$/,'')); }
   for (const st of (DATA.sets && DATA.sets.sets)||[]) add(st.nameEn);
   // เก็บเฉพาะชื่อที่มีคำศัพท์อยู่ข้างใน (ชื่ออื่นไม่ต้องป้องกัน) และยาวก่อน
-  const out = [...names].filter(n => { if (!GL_RE) return false; GL_RE.lastIndex = 0; return GL_RE.test(n) && !GLOSSARY[n]; }).sort((a,b)=>b.length-a.length);
+  const out = [...names].filter(n => { if (!GL_RE) return false; GL_RE.lastIndex = 0; return GL_RE.test(n) && !glKey(n); }).sort((a,b)=>b.length-a.length);
   return out;
 })();
 const PROTECT_RE = PROTECTED_NAMES.length ? new RegExp('(' + PROTECTED_NAMES.map(t=>t.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|') + ')(?![A-Za-z])', 'g') : null;
@@ -41086,44 +41187,76 @@ function protectedSpans(s){ const spans = []; if (!PROTECT_RE) return spans; PRO
 function partOfName(s, start, end, term){
   if (term.includes(' ')) return false;
   const before = s.slice(0, start).match(/([A-Z][A-Za-z'\-]*)\s$/); const after = s.slice(end).match(/^\s([A-Z][A-Za-z'\-]*)/);
-  const isTerm = (w)=> !!GLOSSARY[w] || STATS.includes(w);
-  if (before && !isTerm(before[1])) return true;
-  if (after && !isTerm(after[1])) return true;
+  const isTerm = (w)=> !!glKey(w) || STATS.includes(w) || GL_LOWER.has(String(w).toLowerCase()); // "Impale On-hit": On-hit คือศัพท์ On-Hit ที่เขียนตัวเล็ก
+  // v1.32: คำข้างเคียงที่เป็นต้นหรือท้ายของศัพท์หลายคำก็เป็นศัพท์ ("Rip Guard Break" คือคุณสมบัติสองอย่างเรียงกัน ไม่ใช่ชื่อเฉพาะ)
+  const startsTerm = (rest)=> GL_MULTI.some(t=>rest.startsWith(t) && !/[A-Za-z]/.test(rest.charAt(t.length)));
+  const endsTerm = (head)=> GL_MULTI.some(t=>head.endsWith(t) && !/[A-Za-z0-9]/.test(head.charAt(head.length - t.length - 1)));
+  if (before && !isTerm(before[1]) && !endsTerm(s.slice(0, start).replace(/\s$/, ''))) return true;
+  if (after && !isTerm(after[1]) && !startsTerm(s.slice(end).replace(/^\s/, ''))) return true;
   return false;
 }
-function termify(text){
-  const frag = document.createDocumentFragment();
-  if (text == null) return frag;
-  const s = String(text);
-  if (!GL_RE){ frag.append(s); return frag; }
-  const prot = protectedSpans(s);
-  let last = 0; GL_RE.lastIndex = 0; let m; let count = 0;
-  while ((m = GL_RE.exec(s)) && count < 60){
+/* คำที่ขีดเส้นหนึ่งคำ: key = ศัพท์หลักในคลัง · label = ตัวหนังสือที่แสดง · stop = อยู่ในปุ่ม ป้ายติ๊ก หรือกรอบที่กดได้ กดคำแล้วเปิดแค่คำอธิบาย ไม่กดของที่ครอบอยู่ */
+function termSpan(key, label, stop){
+  const open = (e)=>{ if (stop){ e.stopPropagation(); e.preventDefault(); } showTerm(key, e.currentTarget); };
+  return h('span', {class:'term', tabindex:0, role:'button', dataset:{term:key}, onclick:open, onkeydown:(e)=>{ if (e.key==='Enter'||e.key===' '){ e.preventDefault(); if (stop) e.stopPropagation(); showTerm(key, e.currentTarget); } }}, label == null ? key : label);
+}
+/* ตำแหน่งของศัพท์ในข้อความ: [{start, end, term (ตามที่เขียน), key (ศัพท์หลัก)}] · opt.only(key) = เลือกเฉพาะศัพท์ที่ต้องการ */
+function termMatches(s, opt){
+  const out = []; if (!GL_RE) return out; const only = opt && opt.only; const prot = protectedSpans(s);
+  GL_RE.lastIndex = 0; let m;
+  while ((m = GL_RE.exec(s)) && out.length < 60){
     const start = m.index; const term = m[1]; const end = start + term.length;
     // avoid matching inside a latin word (e.g. "Cast" inside "Forecast")
     const prev = s[start-1]; if (prev && /[A-Za-z0-9]/.test(prev)) { continue; }
     if (prot.some(([a,b]) => start < b && end > a)) continue;
     if (partOfName(s, start, end, term)) continue;
-    if (start > last) frag.append(s.slice(last, start));
-    frag.append(h('span', {class:'term', tabindex:0, role:'button', dataset:{term}, onclick:(e)=>{ showTerm(term, e.currentTarget); }, onkeydown:(e)=>{ if (e.key==='Enter'||e.key===' '){ e.preventDefault(); showTerm(term, e.currentTarget); } }}, term));
-    last = end; count++;
+    const key = glKey(term) || term; const g = GLOSSARY[key];
+    if (g && Array.isArray(g.notBefore) && g.notBefore.some(x=>typeof x === 'string' && x && s.startsWith(x, end))) continue;
+    if (only && !only(key)) continue;
+    out.push({start, end, term, key});
+  }
+  return out;
+}
+function termify(text, opt){
+  const frag = document.createDocumentFragment();
+  if (text == null) return frag;
+  const s = String(text);
+  if (!GL_RE){ frag.append(s); return frag; }
+  let last = 0; const stop = !!(opt && opt.stop);
+  for (const x of termMatches(s, opt)){
+    if (x.start > last) frag.append(s.slice(last, x.start));
+    frag.append(termSpan(x.key, x.term, stop));
+    last = x.end;
   }
   if (last < s.length) frag.append(s.slice(last));
   return frag;
 }
 const T = termify;
+/* TS = ขีดเส้นศัพท์ในข้อความที่อยู่ในของที่กดได้ · TP = ขีดเฉพาะคุณสมบัติอาวุธ (ใช้ในการ์ดแชตและป้ายติ๊ก ที่ไม่อยากให้ทุกคำเป็นเส้นประ) */
+const TS = (text)=>termify(text, {stop: true});
+const TP = (text)=>termify(text, {stop: true, only: glIsProp});
+/* แถวคำที่กดดูความหมายได้ของข้อความหนึ่งก้อน (ใช้ใต้ช่องพิมพ์เอฟเฟกต์ของไอเทม ซึ่งขีดเส้นในช่องพิมพ์ไม่ได้) คุณสมบัติอาวุธขึ้นก่อน คืน null ถ้าไม่มีศัพท์ */
+function termChipRow(text, opt){
+  const o = opt || {}; const seen = new Set(); const keys = [];
+  for (const x of termMatches(String(text || ''), o)) if (!seen.has(x.key)){ seen.add(x.key); keys.push(x.key); }
+  if (!keys.length) return null;
+  keys.sort((a, b)=>(glIsProp(b) ? 1 : 0) - (glIsProp(a) ? 1 : 0));
+  return h('div',{class:'termrow'}, h('span',{class:'termrow-l',text: o.label || 'กดคำเพื่อดูความหมาย'}), keys.slice(0, o.max || 14).map(k=>h('span',{class:'termchip' + (glIsProp(k) ? ' prop' : '')}, termSpan(k, k, true))));
+}
 let popEl = null;
 function showTerm(term, anchor){
   hideTerm();
-  const g = GLOSSARY[term]; if (!g) return;
-  popEl = h('div', {class:'pop', role:'dialog'}, h('div', {class:'pop-h'}, h('b', {text: term}), g.th ? h('span', {class:'dim', text:' ' + g.th}) : null, h('button', {class:'small ghost', style:'margin-left:auto', onclick:hideTerm, text:'✕'})), h('div', {class:'pop-b'}, termifyShallow(g.text)), h('div', {class:'pop-c', text: g.cat||''}));
+  term = glKey(term) || term; const g = GLOSSARY[term]; if (!g) return;
+  const aka = Array.isArray(g.aka) ? g.aka.filter(x=>typeof x === 'string' && x).slice(0, 4) : [];
+  popEl = h('div', {class:'pop', role:'dialog', dataset:{term}}, h('div', {class:'pop-h'}, h('b', {text: term}), g.th ? h('span', {class:'dim', text:' ' + g.th}) : null, h('button', {class:'small ghost', style:'margin-left:auto', onclick:hideTerm, text:'✕'})), h('div', {class:'pop-b'}, termifyShallow(g.text)), h('div', {class:'pop-c', text: (g.cat||'') + (aka.length ? ' · เขียนอีกแบบ: ' + aka.join(', ') : '')}));
   document.body.append(popEl);
   const z = uiZoom(); const r = anchor.getBoundingClientRect(); const pw = Math.min(360, vw() - 24); // พิกัดจอ → พิกัดหลัง zoom
   popEl.style.width = pw + 'px';
   let left = Math.max(12, Math.min(r.left/z, vw() - pw - 12));
   let top = (r.bottom + 8 + window.scrollY)/z;
   popEl.style.left = left + 'px'; popEl.style.top = top + 'px';
-  requestAnimationFrame(()=>{ const ph = popEl.offsetHeight; if (r.bottom/z + 8 + ph > vh()) popEl.style.top = Math.max(12, r.top/z - ph - 8) + window.scrollY/z + 'px'; });
+  const pop0 = popEl; // v1.32: ป๊อปอัปอาจถูกปิดก่อนเฟรมถัดไป (กดคำแล้วกดที่อื่นทันที) ต้องไม่อ้างตัวแปรที่ถูกล้างไปแล้ว
+  requestAnimationFrame(()=>{ if (!pop0.isConnected) return; const ph = pop0.offsetHeight; if (r.bottom/z + 8 + ph > vh()) pop0.style.top = Math.max(12, r.top/z - ph - 8) + window.scrollY/z + 'px'; });
   setTimeout(()=>document.addEventListener('click', hideTermOnce), 0);
 }
 function termifyShallow(text){ // one level only, no nested popups inside popup text
@@ -42447,11 +42580,11 @@ function stepSet(body, c, d){
     const altBox = h('div');
     groups.forEach((g, gi) => { if (g.items.length < 2) return; const cur = Math.min(g.items.length-1, +(c.starterPicks[gi]||0));
       altBox.append(h('div',{class:'card',style:'margin-top:12px'}, h('h4',{text:'ชุดนี้ให้เลือกอาวุธ 1 อย่าง'}), h('div',{class:'altpick'}, g.items.map((it, ii)=>{ const sm = setOptionSummary(it); // v1.22: ทางเลือกที่มีของมาพร้อมกัน (แถว "และ") แสดงเป็นชุดเดียว ราคาและน้ำหนักรวมกัน
-        return h('label',{class:'opt'+(cur===ii?' sel':'')}, h('input',{type:'radio',name:'alt'+gi,checked:cur===ii,onchange:()=>{ c.starterPicks[gi]=ii; renderWizard(); }}), h('div',null, h('b',{text:sm.name}), ...sm.reqs.map(rq => (d.raw[rq.stat]||0) >= rq.value ? tag(`ต้องการ ${rq.label} ✓`,'ok') : tag(`ต้องการ ${rq.label} ค่าไม่ถึง`,'warn')), h('div',{class:'desc',style:'font-size:12.5px'}, T(sm.effect)), h('div',{class:'dim',style:'font-size:11.5px',text:`ราคา ${sm.price} · ${sm.weight} กก.`}))); }))));
+        return h('label',{class:'opt'+(cur===ii?' sel':'')}, h('input',{type:'radio',name:'alt'+gi,checked:cur===ii,onchange:()=>{ c.starterPicks[gi]=ii; renderWizard(); }}), h('div',null, h('b',{text:sm.name}), ...sm.reqs.map(rq => (d.raw[rq.stat]||0) >= rq.value ? tag(`ต้องการ ${rq.label} ✓`,'ok') : tag(`ต้องการ ${rq.label} ค่าไม่ถึง`,'warn')), h('div',{class:'desc',style:'font-size:12.5px'}, TS(sm.effect)), h('div',{class:'dim',style:'font-size:11.5px',text:`ราคา ${sm.price} · ${sm.weight} กก.`}))); }))));
     });
     body.append(altBox);
     const tb = h('table',{class:'t'}, h('thead',null, h('tr',null, h('th',{text:'ไอเทม'}), h('th',{text:'ราคา'}), h('th',{text:'กก.'}), h('th',{text:'ทำอะไรให้'}))));
-    for (const i of chosenSetItems(c, s)) tb.append(h('tr',null, h('td',null, i.name, i.flags.length? [' ', ...i.flags.map(f=>tag(f,'warn'))] : null), h('td',{class:'num',text:i.price}), h('td',{class:'num',text:i.weight}), h('td',{class:'dim',text:i.effect})));
+    for (const i of chosenSetItems(c, s)) tb.append(h('tr',null, h('td',null, i.name, i.flags.length? [' ', ...i.flags.map(f=>tag(f,'warn'))] : null), h('td',{class:'num',text:i.price}), h('td',{class:'num',text:i.weight}), h('td',{class:'dim'}, T(i.effect)))); // v1.32: คุณสมบัติอาวุธและศัพท์อื่นในช่อง ทำอะไรให้ กดดูความหมายได้
     const det = h('div',{class:'card',style:'margin-top:14px'}, h('h3',null, s.nameEn, h('span',{class:'en',text:s.nameTh})), h('div',{class:'tablewrap'}, tb));
     const dl = h('dl'); const add=(a,b)=>{ if(b) dl.append(h('dt',{text:a}),h('dd',{text:b})); };
     add('ตั้งตัวด้วย', s.income); add('แต่งกายแนะนำ', s.outfit); add('พื้นหลังที่เข้าชุด', s.backgrounds); add('หมายเหตุ', s.notes);
@@ -43467,6 +43600,7 @@ function renderBagWin(c, d, body, head, o){
     detailHost.append(h('div',{class:'hud-detail top'}, h('div',{class:'kicker',text:'ของที่เลือก'}),
       h('div',{class:'row',style:'gap:6px;align-items:center'}, o.txt(row,'name','ชื่อไอเทม'), h('label',{class:'dim',text:'×'}), h('input',{type:'number',value:row.qty,style:'width:58px',onchange:(e)=>{row.qty=+e.target.value||0; o.refresh();}}), h('label',{class:'dim',text:'กก.'}), h('input',{type:'number',step:'0.1',value:row.weight,style:'width:70px',onchange:(e)=>{row.weight=+e.target.value||0; o.refresh();}})),
       o.grow(o.txt(row,'effect','คุณสมบัติ / ผลของไอเทม',true)),
+      termChipRow(row.effect), // v1.32: ช่องพิมพ์ขีดเส้นศัพท์ไม่ได้ จึงเรียงคำที่มีคำอธิบายไว้ใต้ช่อง คุณสมบัติอาวุธขึ้นก่อน
       durSlotOk(guess || itemSlot(row.name, row.effect)) && (row.qty||1)===1 && (row.name||'').trim() ? durEditor(c, row, o.refresh) : null, // v1.25: ความทนทานของอาวุธและเครื่องสวมใส่ที่อยู่ในกระเป๋า (ชิ้นเดียว)
       h('div',{class:'row',style:'gap:6px;margin-top:6px'}, gslot? h('button',{class:'small primary',onclick:()=>{ wearItem(c, selIdx, gslot); HUD.sel.bag=null; o.refresh(); },text:'สวม → '+EQUIP_SLOTS.find(x=>x[0]===gslot)[1]}):null, slotSel, moveBtn, h('button',{class:'small ghost',style:'margin-left:auto',onclick:()=>{ if (!confirm(`ทิ้ง "${row.name}"?`)) return; inv.splice(selIdx,1); HUD.sel.bag=null; o.refresh(); },text:'ทิ้ง'}))));
   } else detailHost.append(h('p',{class:'dim hud-hint',text:'แตะช่องเพื่อดูรายละเอียด สวม หรือแก้ไข'}));
@@ -43553,7 +43687,7 @@ function weaponBoard(c, d, onPick, sel){
     board.append(h('div',{class:'wslot'+(filled?' filled':'')+(sel===k?' sel':'')+(k==='shield'?' shield':''), tabindex:0, onclick: onPick ? ()=>onPick(k) : null},
       h('div',{class:'sl',text: k==='shield' ? 'โล่ / มือรอง' : k==='weapon1' ? 'อาวุธหลัก' : 'อาวุธรอง'}),
       h('div',{class:'nm',text: filled ? e.name.replace(/\s*\(.*?\)\s*/g,' ').trim() : '— ว่าง —'}), filled && isFleshforgeItem(c, e.name) ? h('span',{class:'ffbadge',title:'ไอเทมมีชีวิตของ Fleshforge',text:'🧬'}) : null,
-      filled ? h('div',{class:'ef'}, dmg ? (durBroken(e) ? h('b',{class:'bad',title:`พัง: PDMG เหลือครึ่ง (เดิม ${dmg})`,text:durHalf(dmg)+' PDMG (พัง)'}) : h('b',{text:dmg+' PDMG'})) : null, dmg ? ' ' : '', props.length>60 ? props.slice(0,60)+'…' : props) : h('div',{class:'ef dim',text:'เปิดกระเป๋าแล้วกด "สวม"'}),
+      filled ? h('div',{class:'ef'}, dmg ? (durBroken(e) ? h('b',{class:'bad',title:`พัง: PDMG เหลือครึ่ง (เดิม ${dmg})`,text:durHalf(dmg)+' PDMG (พัง)'}) : h('b',{text:dmg+' PDMG'})) : null, dmg ? ' ' : '', TS(props.length>60 ? props.slice(0,60)+'…' : props)) : h('div',{class:'ef dim',text:'เปิดกระเป๋าแล้วกด "สวม"'}), // v1.32: คุณสมบัติอาวุธขีดเส้น กดแล้วขึ้นคำอธิบาย (ไม่เปิดช่อง)
       need ? h('div',{class:'strreq'+(short?' short':''),title:'หาก STR ไม่ถึง โจมตีด้วยอาวุธนี้ติด Disadvantage',text: short ? `STR ${need} ไม่ถึง: โจมตีติด Disadvantage` : `ต้องมี STR ${need}`}) : null,
       filled && e.weight ? h('span',{class:'wt',text:e.weight+' กก.'}) : null, filled ? durPip(e) : null));
   }
@@ -43581,6 +43715,7 @@ function renderPouchWin(c, d, body, head, o){
       detailHost.append(h('div',{class:'hud-detail top'}, h('div',{class:'kicker',text:label}),
         h('div',{class:'row',style:'gap:6px;align-items:center'}, o.txt(e,'name','ชื่อไอเทม'), h('label',{class:'dim',text:'กก.'}), h('input',{type:'number',step:'0.1',value:e.weight||0,style:'width:70px',onchange:(ev)=>{ e.weight=+ev.target.value||0; recalcParry(c); o.refresh(); }})),
         o.grow(o.txt(e,'effect','คุณสมบัติ',true)),
+        termChipRow(e.effect),
         DUR_SLOTS.includes(sel) && (e.name||'').trim() ? durEditor(c, e, o.refresh) : null,
         h('div',{class:'row',style:'margin-top:6px'}, h('button',{class:'small',onclick:()=>{ unequip(c, sel); HUD.sel.pouch=null; o.refresh(); },text:'ถอดกลับกระเป๋า'}))));
     } else {
@@ -44418,6 +44553,13 @@ function tokInitials(t){ return t.kind==='asset' ? (t.icon||'📦') : (t.name||'
 function tokAvatar(t, cls){ if (t.thumb) return h('img',{class:cls,src:t.thumb,alt:''}); const ico = icoClean(t.ico); if (ico){ const el = h('div',{class:cls+' hasico',style:`background:${ico.b}`}); el.append(icoSvg(ico)); return el; } return h('div',{class:cls,text: tokInitials(t)}); }
 function orderedTokens(r){ const all = r.tokens||[]; const toks = [...all.filter(t=>t.kind!=='asset'), ...all.filter(t=>t.kind==='asset')]; /* v1.18: Asset ไม่เข้าลำดับเทิร์น อยู่ท้ายรายการเสมอ */ if (!r.enc || !r.enc.active) return toks.slice(); const order = r.enc.order||[]; const out = []; for (const id of order){ const t = toks.find(x=>x.id===id); if (!t) continue; out.push(t); for (const s of toks) if (s.turnWith===id) out.push(s); /* ร่างแฝดที่ใช้เทิร์นร่วมกันอยู่ถัดกัน */ } return [...out, ...toks.filter(t=>!out.includes(t))]; }
 /* v1.29: เลื่อนไปเทิร์นถัดไป (GM หรือเจ้าของหมากที่กำลังเล่นกดจบเทิร์นเอง) · จบเทิร์นของหมากเดิม ประกาศ แล้วเริ่มเทิร์นของหมากใหม่ (Action Track และความเสียหายจากสภาวะ) */
+/* v1.32: ปุ่มเทิร์นถัดไปและปุ่มจบเทิร์น · ถ้ามีหมากยังไม่ได้ใช้ Action ที่ต้องใช้ทันที (Swift จาก Perfect Parry / Perfect Evade) กดครั้งแรกเตือนก่อน กดซ้ำภายใน 8 วินาทีจึงไปต่อ
+ * กันกรณีกดจบเทิร์นเร็วจนเจ้าของหมากยังไม่ทันเลือก · advanceTurn เองไม่ถาม (ใช้จากโค้ดและชุดทดสอบ) */
+function advanceTurnAsk(r){
+  const wait = (typeof Act !== 'undefined' && r) ? Act.nowHolders(r, null) : [];
+  if (wait.length && !(advanceTurnAsk.at && Date.now() - advanceTurnAsk.at < 8000)){ advanceTurnAsk.at = Date.now(); toast(`${wait.map(x=>x.name).slice(0, 3).join(', ')} ยังไม่ได้ใช้ Action ที่ต้องใช้ทันที ถ้าจะไปต่อ กดอีกครั้ง แล้วช่องนั้นจะหายไป`); return false; }
+  advanceTurnAsk.at = 0; advanceTurn(r); return true;
+}
 function advanceTurn(r){
   const enc = r && r.enc; if (!enc || !enc.active || !(enc.order||[]).length) return;
   const prevId = enc.order[enc.turnIdx]; const find = (id)=>(r.tokens||[]).find(x=>x.id===id) || null;
@@ -44432,9 +44574,9 @@ function orderBody(r, gm){
   const box = h('div',{class:'twin-order'});
   const enc = r.enc||{active:false, round:0, turnIdx:0, order:[]};
   const head = h('div',{class:'row',style:'gap:6px;margin-bottom:6px'}, enc.active ? tag(`รอบ ${enc.round}`,'neg') : tag('ยังไม่เริ่มสู้'));
-  if (gm){ if (enc.active) head.append(h('button',{class:'primary small nextturn',onclick:()=>advanceTurn(r),text:'เทิร์นถัดไป →'}), h('button',{class:'small',onclick:()=>rollInitiative(r),text:'ทอยใหม่'}), h('button',{class:'small ghost',onclick:()=>{ r.enc={active:false,round:0,turnIdx:0,order:[]}; for (const t of r.tokens){ delete t.initRoll; delete t.turnWith; delete t.used; delete t.stance; } if (typeof Act !== 'undefined') Act.clearAll(r); Table.save(); Table.post({kind:'sys',who:'',text:'จบฉากต่อสู้'}); },text:'จบการต่อสู้'}));
+  if (gm){ if (enc.active) head.append(h('button',{class:'primary small nextturn',onclick:()=>advanceTurnAsk(r),text:'เทิร์นถัดไป →'}), h('button',{class:'small',onclick:()=>rollInitiative(r),text:'ทอยใหม่'}), h('button',{class:'small ghost',onclick:()=>{ r.enc={active:false,round:0,turnIdx:0,order:[]}; for (const t of r.tokens){ delete t.initRoll; delete t.turnWith; delete t.used; delete t.stance; } if (typeof Act !== 'undefined') Act.clearAll(r); Table.save(); Table.post({kind:'sys',who:'',text:'จบฉากต่อสู้'}); },text:'จบการต่อสู้'}));
     else head.append(h('button',{class:'primary small',onclick:()=>rollInitiative(r),text:'เริ่มการต่อสู้ (ทอย 2d6 + Initiative)'})); }
-  else if (enc.active){ const t=r.tokens.find(x=>x.id===enc.order[enc.turnIdx]); if (t && t.ownerId===Store.me && !t.gmRun) head.append(tag('ถึงเทิร์นของคุณ: 1 Swift 1 Basic 1 Cast','ok'), h('button',{class:'small endturn',title:'จบเทิร์นของคุณ ส่งต่อให้หมากถัดไปในลำดับ',onclick:()=>advanceTurn(r),text:'จบเทิร์น →'})); }
+  else if (enc.active){ const t=r.tokens.find(x=>x.id===enc.order[enc.turnIdx]); if (t && t.ownerId===Store.me && !t.gmRun) head.append(tag('ถึงเทิร์นของคุณ: 1 Swift 1 Basic 1 Cast','ok'), h('button',{class:'small endturn',title:'จบเทิร์นของคุณ ส่งต่อให้หมากถัดไปในลำดับ',onclick:()=>advanceTurnAsk(r),text:'จบเทิร์น →'})); }
   box.append(head);
   const gmView = gm; const vis = gm ? null : computeVisibility(r, Store.me);
   const canSee = (t)=> (gmView || !t.hidden || ownsTok(t)) && (!vis || ownsTok(t) || vis.has(t.x+','+t.y));
@@ -45063,6 +45205,11 @@ function clashBox(m){
  * กฎ (ไฟล์แกน บทระบบการต่อสู้ ข้อ 2): ทุกเทิร์นได้ 1 Swift Action 1 Basic Action และ 1 Cast Action · Reaction ทำได้ไม่จำกัด
  *   Swift: Maneuver (Dash) · Focus · Observe · Reload · สกิลบางอย่าง · Run = Swift + 1 AP · Basic: Attack · Grab · Overwatch · ใช้ไอเทม · Assist · Use Knowledge · สกิล
  *   Cast: ร่าย Skill หรือ Sorcery ประเภท Cast เทิร์นละครั้ง · Perfect Parry / Perfect Evade ได้ Swift Action เพิ่ม 1 ทันที
+ * v1.32 (Non ตัดสิน 17 พ.ย. 2026): "swift ที่ได้จาก Perfect Parry กับ Perfect Evade ต้องใช้งานทันที ไม่งั้นหาย"
+ *   Action ที่ต้องใช้ทันทีเก็บแยกจากช่องของเทิร์น: act.n = {s: จำนวน} · act.nw = {s: ที่มา} · act.nm = id ของการ์ดผลที่ให้มา
+ *   ใช้ก่อนช่องอื่นเสมอ ไม่ถูกขีดฆ่าค้างไว้ และหายเมื่อเกมเดินต่อ (Act.lapse): มีการทอยโจมตีครั้งใหม่ของหมากอื่น · หมากอื่นใช้ทักษะที่ไม่ใช่การตอบโต้
+ *   หมากเจ้าของเทิร์นเคลื่อนที่หรือใช้ Action จากเมนู · มีการจบเทิร์น · นอกเทิร์น เจ้าของหมากใช้ช่องนี้ได้ทั้งเมนู Swift ทักษะที่ใช้ Swift Action และการย้ายหมากในระยะ Dash
+ *   ช่องที่ได้เพิ่มแบบเดิม (GM แจก หรือความสามารถที่ให้ในเทิร์นของตัวเอง) ถ้าถูกใช้นอกเทิร์น ช่องนั้นหมดไปเลย ไม่กลับมาตอนเริ่มเทิร์น
  * ข้อมูลอยู่บนหมาก (ร่างแฝดที่ใช้เทิร์นร่วมกันใช้ช่องของหมากนำ): t.act = {u:{s,b,c,a} ที่ใช้ไป, x:{...} ที่ได้เพิ่ม, f:{mv ช่องที่เดินแล้ว, run, melee, focus}}
  * เริ่มเทิร์นของหมาก = ล้างที่ใช้ไป · จบเทิร์น = Action ที่ได้เพิ่มแต่ไม่ได้ใช้หมดอายุ · นอกฉากต่อสู้ไม่มีการนับ
  * NPC ที่สแตตบล็อกเขียน AP n: ได้ Swift 1 กับ AP n ช่อง (ช่อง AP ใช้แทนทั้ง Basic และ Cast) ข้อนี้เว็บตีความเอง เอกสาร Fauna เขียนแค่จำนวน AP
@@ -45082,12 +45229,17 @@ const Act = {
   holder(t){ if (!t) return null; const r = Table.room; if (t.turnWith && r){ const lead = (r.tokens || []).find(x=>x.id === t.turnWith); if (lead) return lead; } return t; },
   isTurn(t, r){ const cur = this.curId(r); if (!cur || !t) return false; return t.id === cur || t.turnWith === cur; },
   base(t){ const hd = this.holder(t); const ap = (hd && !hd.charId && hd.kind === 'npc') ? Math.max(0, Math.min(9, cbInt(hd.ap))) : 0; return ap > 0 ? {s: 1, a: ap} : {s: 1, b: 1, c: 1}; },
-  st(t){ const hd = this.holder(t); const a = hd && hd.act && typeof hd.act === 'object' ? hd.act : null; const ob = (v)=>(v && typeof v === 'object') ? v : {}; return {u: ob(a && a.u), x: ob(a && a.x), f: ob(a && a.f)}; },
+  st(t){ const hd = this.holder(t); const a = hd && hd.act && typeof hd.act === 'object' ? hd.act : null; const ob = (v)=>(v && typeof v === 'object') ? v : {}; return {u: ob(a && a.u), x: ob(a && a.x), f: ob(a && a.f), n: ob(a && a.n), nw: ob(a && a.nw), nm: (a && typeof a.nm === 'string') ? a.nm : ''}; },
   ensure(t){ const hd = this.holder(t); if (!hd.act || typeof hd.act !== 'object') hd.act = {u: {}, x: {}, f: {}}; for (const k of ['u', 'x', 'f']) if (!hd.act[k] || typeof hd.act[k] !== 'object') hd.act[k] = {}; return hd.act; },
   /* ช่องที่ใช้จริงของ Action ชนิด k: NPC แบบ AP ใช้ช่อง a แทน Basic และ Cast */
   kindFor(t, k){ const b = this.base(t); return ((k === 'b' || k === 'c') && b.a != null) ? 'a' : k; },
-  total(t, k){ k = this.kindFor(t, k); const b = this.base(t); const s = this.st(t); return Math.max(0, Math.min(9, cbInt(b[k]) + Math.max(0, cbInt(s.x[k])))); },
-  used(t, k){ k = this.kindFor(t, k); return Math.max(0, Math.min(this.total(t, k), cbInt(this.st(t).u[k]))); },
+  /* ช่องของเทิร์น (ประจำเทิร์นบวกที่ได้เพิ่ม) กับช่องที่ต้องใช้ทันที นับแยกกัน · total = ทุกช่องที่เห็นบนแถบ */
+  cap(t, k){ k = this.kindFor(t, k); const b = this.base(t); const s = this.st(t); return Math.max(0, Math.min(9, cbInt(b[k]) + Math.max(0, cbInt(s.x[k])))); },
+  nowLeft(t, k){ k = this.kindFor(t, k); return Math.max(0, Math.min(3, cbInt(this.st(t).n[k]))); },
+  nowWhy(t, k){ k = this.kindFor(t, k); return String(this.st(t).nw[k] || '').slice(0, 40); },
+  nowAny(t){ return ACT_ORDER.some(k=>this.nowLeft(t, k) > 0); },
+  total(t, k){ return this.cap(t, k) + this.nowLeft(t, k); },
+  used(t, k){ k = this.kindFor(t, k); return Math.max(0, Math.min(this.cap(t, k), cbInt(this.st(t).u[k]))); },
   left(t, k){ return Math.max(0, this.total(t, k) - this.used(t, k)); },
   flag(t, key){ return this.st(t).f[key]; },
   setFlag(t, key, v){ if (!this.on()) return; this.ensure(t).f[key] = v; },
@@ -45098,7 +45250,10 @@ const Act = {
   spend(t, k, o){
     o = o || {}; if (!this.on() || !t) return true; const kk = this.kindFor(t, k);
     if (this.left(t, kk) <= 0 && !o.force) return false;
-    const a = this.ensure(t); a.u[kk] = Math.min(9, cbInt(a.u[kk]) + 1);
+    const a = this.ensure(t);
+    if (this.nowLeft(t, kk) > 0){ a.n[kk] = cbInt(a.n[kk]) - 1; if (a.n[kk] <= 0){ delete a.n[kk]; if (a.nw) delete a.nw[kk]; } if (!ACT_ORDER.some(q=>cbInt(a.n[q]) > 0)){ delete a.n; delete a.nw; delete a.nm; } } // ช่องที่ต้องใช้ทันทีถูกใช้ก่อนช่องอื่นเสมอ
+    else if (!this.isTurn(t) && cbInt(a.x[kk]) > 0 && this.cap(t, kk) > this.used(t, kk)) a.x[kk] = cbInt(a.x[kk]) - 1; // นอกเทิร์น: ช่องที่ได้เพิ่มถูกใช้แล้วหมดไปเลย (เดิมถูกขีดฆ่าแล้วกลับมาใหม่ตอนเริ่มเทิร์น)
+    else a.u[kk] = Math.min(9, cbInt(a.u[kk]) + 1);
     if (!o.keepOw){ const hd = this.holder(t); if (hd.ow) delete hd.ow; } // ทำ Action อื่นนอกจาก Overwatch สถานะ Overwatch ถูกลบล้าง
     return true;
   },
@@ -45106,6 +45261,23 @@ const Act = {
   giveBack(t, k){ if (!this.on() || !t) return false; const kk = this.kindFor(t, k); const a = this.ensure(t); if (cbInt(a.u[kk]) <= 0) return false; a.u[kk] = cbInt(a.u[kk]) - 1; return true; },
   /* ได้ Action เพิ่ม (Perfect Defense · สกิล · GM แจก) */
   grant(t, k, n){ if (!this.on() || !t) return false; const kk = this.kindFor(t, k); const a = this.ensure(t); a.x[kk] = Math.max(0, Math.min(6, cbInt(a.x[kk]) + (n || 1))); return true; },
+  /* ได้ Action ที่ต้องใช้ทันที: why = ที่มา (Perfect Parry, Perfect Evade, ชื่อกระบวนท่า) · of = id ของการ์ดผลที่ให้มา ปุ่มใช้ขึ้นที่การ์ดนั้น */
+  grantNow(t, k, why, of){ if (!this.on() || !t) return false; const kk = this.kindFor(t, k); const a = this.ensure(t); if (!a.n || typeof a.n !== 'object') a.n = {}; if (!a.nw || typeof a.nw !== 'object') a.nw = {};
+    a.n[kk] = Math.max(0, Math.min(3, cbInt(a.n[kk]) + 1)); a.nw[kk] = String(why || '').slice(0, 40); if (of) a.nm = String(of).slice(0, 80); return true; },
+  /* เกมเดินต่อ: Action ที่ต้องใช้ทันทีแต่ยังไม่ได้ใช้หายไป · keep = หมากที่กำลังลงมือ (ช่องของตัวเองยังอยู่ให้ใช้กับการลงมือครั้งนี้) · คืนจำนวนหมากที่เสียช่อง · คนเรียกบันทึกห้องเอง */
+  lapse(r, keep){
+    r = r || Table.room; if (!r) return 0; const kh = keep ? this.holder(keep) : null; let n = 0;
+    for (const x of r.tokens || []){ const a = x && x.act; if (!a || typeof a !== 'object' || !a.n || typeof a.n !== 'object') continue; if (kh && x === kh) continue;
+      const lost = ACT_ORDER.filter(k=>cbInt(a.n[k]) > 0).map(k=>`${ACT_DEF[k].full}${(a.nw && a.nw[k]) ? ' จาก ' + String(a.nw[k]).slice(0, 40) : ''}`);
+      delete a.n; delete a.nw; delete a.nm; if (!lost.length) continue; n++;
+      Table.post({kind: 'sys', who: '', text: `${x.name} ไม่ได้ใช้ ${lost.join(' และ ')} ทันที ช่องนั้นจึงหายไป`, gmOnly: !!x.hidden}); }
+    return n;
+  },
+  /* หมากอื่นที่ยังถือ Action ที่ต้องใช้ทันที (ใช้เตือนคนที่กำลังจะลงมือต่อ) */
+  nowHolders(r, except){ r = r || Table.room; const eh = except ? this.holder(except) : null; return ((r && r.tokens) || []).filter(x=>x && x !== eh && x.act && typeof x.act === 'object' && x.act.n && typeof x.act.n === 'object' && ACT_ORDER.some(k=>cbInt(x.act.n[k]) > 0)); },
+  /* เจ้าของหมากเลือกไม่ใช้ */
+  forfeit(t){ const r = Table.room; if (!r || !t || !this.nowAny(t)) return false; const hd = this.holder(t); const a = hd.act; const what = ACT_ORDER.filter(k=>cbInt(a.n[k]) > 0).map(k=>`${ACT_DEF[k].full}${(a.nw && a.nw[k]) ? ' จาก ' + String(a.nw[k]).slice(0, 40) : ''}`);
+    delete a.n; delete a.nw; delete a.nm; this.say(t, `${t.name} เลือกไม่ใช้ ${what.join(' และ ')}`); Table.save(); return true; },
   /* หมากทุกตัวที่ใช้เทิร์นเดียวกับ t (ร่างแฝด) */
   group(r, t){ const hd = this.holder(t); return hd ? (r.tokens || []).filter(x=>x === hd || x.turnWith === hd.id) : []; },
   markManeuver(t){ if (!this.on()) return; const a = this.ensure(t); a.f.mv = Math.max(1, cbInt(a.f.mv)); },
@@ -45120,6 +45292,7 @@ const Act = {
     // สภาวะที่ผูกกับเทิร์นของหมากนี้ (เช่น Rooted จากพันธนาการเงา "จนถึงเทิร์นถัดไปของคุณ") หลุดเมื่อเทิร์นของมันเริ่ม
     for (const o of r.tokens || []){ const gone = (o.conds || []).filter(c=>c && c.until && (c.until === t.id || c.until === hd.id)); if (!gone.length) continue; o.conds = (o.conds || []).filter(c=>!gone.includes(c)); if (!o.hidden) Table.post({kind: 'sys', who: '', text: `${o.name} พ้นจากสภาวะ ${gone.map(c=>c.id).join(', ')} (ถึงเทิร์นของ ${t.name})`}); }
     for (const x of this.group(r, t)){ delete x.ow; delete x.tactic; const lines = []; this.expire(r, x, 'start', lines);
+      if (typeof Feats !== 'undefined'){ const gone = Feats.buffEnd(x, 'turn'); if (gone.length) lines.push(`ผลของ ${gone.join(', ')} สิ้นสุด`); } // v1.32: บัฟที่มีผลจนถึงเทิร์นถัดไปของผู้ใช้
       const cs = x.conds || []; const bl = cs.find(c=>c.id === 'Bleeding'); const bu = cs.find(c=>c.id === 'Burning');
       if (bl){ const lv = Math.max(1, Math.min(99, cbInt(bl.lv, 1))); const deep = cs.some(c=>c.id === 'Deepwound'); this.hurt(x, lv * (deep ? 2 : 1), 'Physical', lines, `🩸 Bleeding ${lv}${deep ? ' (Deepwound ×2)' : ''}`);
         const nlv = Math.floor(lv / 2); if (nlv <= 0){ x.conds = (x.conds || []).filter(c=>c !== bl); lines.push('Bleeding หมดระดับ'); } else { bl.lv = nlv; lines.push(`Bleeding เหลือระดับ ${nlv}`); } }
@@ -45130,6 +45303,7 @@ const Act = {
       if (lines.length) Table.post({kind: 'sys', who: '', text: `เริ่มเทิร์นของ ${x.name}: ${lines.join(' · ')}`, gmOnly: !!x.hidden}); }
   },
   endTurn(r, t){
+    this.lapse(r, null); // จบเทิร์น: Action ที่ต้องใช้ทันทีของทุกหมากที่ยังค้างอยู่หายไป
     if (!t) return; const hd = this.holder(t); const acts = this.usedCount(t);
     for (const x of this.group(r, t)){ const lines = []; const po = (x.conds || []).find(c=>c.id === 'Poisoned');
       if (po){ const lv = Math.max(1, Math.min(99, cbInt(po.lv, 1))); if (acts > 0) this.hurt(x, lv * acts, 'Poison', lines, `☠️ Poisoned ${lv} คูณ ${acts} Action ที่ใช้ในเทิร์นนี้`); else lines.push(`Poisoned ${lv}: เทิร์นนี้ไม่ได้ใช้ Action จึงไม่เสีย HP จากพิษ`); lines.push('ทอย VIT Saving Throw (DC 10) ผ่านแล้วหายจากพิษ'); }
@@ -45144,7 +45318,15 @@ const Act = {
    * NPC ไม่มีความเร็วในชีท จึงหักแค่ Swift ของการย้ายครั้งแรก ไม่จำกัดระยะ */
   movePlan(r, t, to, gm, opt, retry){
     if (!this.on(r) || !t || t.kind === 'asset' || t.inside) return null; gm = !!gm || Table.localMode; opt = opt || {};
-    if (!this.isTurn(t, r)) return {note: ' · นอกเทิร์นของหมากนี้ ไม่หัก Action', commit(){}};
+    if (!this.isTurn(t, r)){
+      // v1.32: นอกเทิร์น หมากที่ถือ Swift Action แบบต้องใช้ทันที (Perfect Parry / Perfect Evade) ย้ายในระยะ Dash = ใช้ช่องนั้น · ผู้ย้ายต้องเป็นคนบังคับหมาก (GM ย้ายหมากของผู้เล่นไม่นับ) · ไกลกว่า Dash ไม่ใช่ Dash จึงไม่แตะช่อง
+      const byOwner = Table.localMode || !gm || t.kind !== 'pc' || !!t.gmRun || t.ownerId === Store.me;
+      if (byOwner && this.nowLeft(t, 's') > 0 && !this.locked(t)){ let ms0 = null; try { ms0 = tokenMoveSpeed(t); } catch(e){ ms0 = null; }
+        const rc = moveReach(r, t, 60, null).get(to.x + ',' + to.y); const cst = Math.max(1, rc == null ? cellDist(t, to) : rc);
+        if (!(ms0 && ms0.dashCells != null && cst > ms0.dashCells)){ const self0 = this; const why = this.nowWhy(t, 's');
+          return {note: ` · Dash นอกเทิร์น ใช้ Swift Action${why ? ' จาก ' + why : ''} ที่ต้องใช้ทันที`, commit(){ self0.spend(t, 's'); }}; } }
+      return {note: ' · นอกเทิร์นของหมากนี้ ไม่หัก Action', commit(){}};
+    }
     const lock = this.locked(t); if (lock && !gm) return {block: `${t.name} ${lock}`};
     let ms = null; try { ms = tokenMoveSpeed(t); } catch(e){ ms = null; }
     const reach = moveReach(r, t, 60, null).get(to.x + ',' + to.y); const cost = Math.max(1, reach == null ? cellDist(t, to) : reach);
@@ -45166,12 +45348,12 @@ const Act = {
     if (ms) bits.push(`รวม ${total * CELL_M} ม. ในเทิร์นนี้`);
     const used = []; if (paidS) used.push(ACT_DEF.s.full); if (runKind) used.push(ACT_DEF[runKind].full);
     if (used.length) bits.push('ใช้ ' + used.join(' และ ')); else if (noS) bits.push('GM ย้ายโดยไม่หัก Action (Swift ใช้ไปแล้ว)');
-    return {note: ' · ' + bits.join(' · '), commit(){ if (paidS) self.spend(t, 's'); if (runKind){ self.spend(t, runKind); } const a = self.ensure(t); a.f.mv = Math.min(99, total); if (runKind || kind === 'run') a.f.run = 1; }};
+    return {note: ' · ' + bits.join(' · '), commit(){ self.lapse(r, t); if (paidS) self.spend(t, 's'); if (runKind){ self.spend(t, runKind); } const a = self.ensure(t); a.f.mv = Math.min(99, total); if (runKind || kind === 'run') a.f.run = 1; }}; // หมากเจ้าของเทิร์นเคลื่อนที่ = เกมเดินต่อ
   },
   /* อายุตั้งต้นของสภาวะที่ระบบใส่ให้จากผลโจมตีหรือทักษะ (ไฟล์แกน: Stunned Unbalanced Deepwound สิ้นสุดเมื่อจบเทิร์นถัดไปของผู้ติด) */
   defaultEnds(t, id){ const r = Table.room; if (!this.on(r) || !['Stunned', 'Unbalanced', 'Deepwound'].includes(id)) return null; return {on: 'end', n: this.isTurn(t, r) ? 2 : 1}; },
   /* ล้างช่อง Action และธงชั่วคราวของความสามารถ (เริ่มทอย Initiative หรือจบการต่อสู้) · จิตอาฆาตกับกระบวนท่าไม่ได้ล้างที่นี่ */
-  clearAll(r){ for (const t of (r && r.tokens) || []) for (const k of ['act', 'ow', 'rof', 'iflame', 'missed', 'bmps', 'boto', 'tactic', 'fabs', 'still', 'ablaze', 'pd', 'rhythm']) delete t[k]; },
+  clearAll(r){ for (const t of (r && r.tokens) || []) for (const k of ['act', 'ow', 'rof', 'iflame', 'missed', 'bmps', 'boto', 'tactic', 'fabs', 'still', 'ablaze', 'pd', 'rhythm', 'buff']) delete t[k]; },
   /* GM กดเทิร์นถัดไป: จบเทิร์นของหมากเดิม เริ่มเทิร์นของหมากใหม่ */
   onAdvance(r, prevId, nextId){ const find = (id)=>(r.tokens || []).find(x=>x.id === id) || null; this.endTurn(r, find(prevId)); this.startTurn(r, find(nextId)); },
   closePop(){ if (this.pop){ this.pop.remove(); this.pop = null; document.removeEventListener('pointerdown', this._out, true); } },
@@ -45189,8 +45371,10 @@ const Act = {
   /* ใช้ Action แบบกดเอง: หักช่อง ประกาศในแชต บันทึกห้อง */
   manual(t, k, what, fn){
     const r = Table.room; if (!r) return; const gm = Table.isGM() || Table.localMode;
+    const now = this.nowLeft(t, k) > 0 ? this.nowWhy(t, k) : null; // ช่องที่ต้องใช้ทันทีถูกใช้ก่อน ประกาศที่มาให้เห็น
     if (!this.spend(t, k, {force: false})){ toast(`${this.name(t, k)} ของ ${t.name} ใช้ไปแล้วในเทิร์นนี้` + (gm ? ' คลิกช่องที่ขีดฆ่าเพื่อคืนก่อน' : ' ขอให้ GM คืน Action ถ้าทำได้')); return false; }
-    if (fn) fn(); this.say(t, `${t.name} ใช้ ${this.name(t, k)}: ${what}`); Table.save(); return true;
+    if (this.isTurn(t, r)) this.lapse(r, t);
+    if (fn) fn(); this.say(t, `${t.name} ใช้ ${this.name(t, k)}${now != null ? (now ? ' จาก ' + now : ' ที่ต้องใช้ทันที') : ''}: ${what}`); Table.save(); return true;
   },
   /* รายการในเมนูของช่อง Action ที่ยังไม่ใช้ */
   itemsFor(t, k){
@@ -45206,6 +45390,7 @@ const Act = {
       out.push({label: '🎯 Focus แล้วโจมตี', tip: 'เล็งตำแหน่ง (Precise) Non-Lethal หรือเทคนิคของอาวุธ เลือกในหน้าต่างโจมตี ใช้ไม่ได้ถ้าเคลื่อนที่ไปแล้วในเทิร์นนี้', fn: ()=>{ if (typeof Combat !== 'undefined') Combat.openAttack(t.id, null, {focus: true}); }});
       out.push({label: '👁 Observe (สังเกต)', fn: ()=>this.manual(t, 's', 'Observe')});
       out.push({label: '🔄 Reload (บรรจุกระสุน)', fn: ()=>this.manual(t, 's', 'Reload')});
+      out.push({label: '✦ ทักษะที่ใช้ Swift Action', note: ' เลือกจากแถบสกิล', tip: 'กระบวนท่าและทักษะที่ใช้ Swift Action กดจากแถบสกิล ระบบหักช่องนี้ให้', fn: ()=>{ if (typeof SkillUse !== 'undefined') SkillUse.focusBar(t.id); }});
       out.push({label: '⚡ ใช้กับอย่างอื่น', tip: 'ใช้ Swift Action กับสิ่งที่ไม่อยู่ในรายการ เช่น สื่อสาร หรือสกิลที่ใช้ Swift Action', fn: ()=>this.manual(t, 's', 'อย่างอื่น')});
     } else {
       const basic = kk === 'b' || kk === 'a', cast = kk === 'c' || kk === 'a';
@@ -45220,9 +45405,10 @@ const Act = {
       if (cast) out.push({label: '✦ ร่าย Skill หรือ Sorcery', note: ' เลือกจากแถบสกิล', fn: ()=>{ if (typeof SkillUse !== 'undefined') SkillUse.focusBar(t.id); }});
       out.push({label: `${ACT_DEF[kk].ico} ใช้กับอย่างอื่น`, fn: ()=>this.manual(t, kk, 'อย่างอื่น')});
     }
+    if (this.nowAny(t)) out.push({label: '✖ ไม่ใช้ ปล่อยให้ช่องที่ต้องใช้ทันทีหายไป', tip: 'Action ที่ได้จาก Perfect Parry หรือ Perfect Evade ต้องใช้ทันที ถ้าไม่ใช้ก็เลือกข้อนี้', fn: ()=>this.forfeit(t)});
     return out;
   },
-  manualKeepOw(t, k, what){ const r = Table.room; if (!r) return false; const gm = Table.isGM() || Table.localMode; if (!this.spend(t, k, {keepOw: true})){ toast(`${this.name(t, k)} ของ ${t.name} ใช้ไปแล้วในเทิร์นนี้` + (gm ? ' คลิกช่องที่ขีดฆ่าเพื่อคืนก่อน' : '')); return false; } this.say(t, `${t.name} ใช้ ${this.name(t, k)}: ${what}`); return true; },
+  manualKeepOw(t, k, what){ const r = Table.room; if (!r) return false; const gm = Table.isGM() || Table.localMode; if (!this.spend(t, k, {keepOw: true})){ toast(`${this.name(t, k)} ของ ${t.name} ใช้ไปแล้วในเทิร์นนี้` + (gm ? ' คลิกช่องที่ขีดฆ่าเพื่อคืนก่อน' : '')); return false; } if (this.isTurn(t, r)) this.lapse(r, t); this.say(t, `${t.name} ใช้ ${this.name(t, k)}: ${what}`); return true; },
   click(t, k, isUsed, el){
     const r = Table.room; if (!r || !this.on(r)) return; const gm = Table.isGM() || Table.localMode; const can = (typeof Combat !== 'undefined') ? Combat.controls(t) : gm; const nm = this.name(t, k);
     if (isUsed){
@@ -45238,12 +45424,18 @@ const Act = {
     o = o || {}; r = r || Table.room; if (!this.on(r) || !t || t.kind === 'asset' || t.inside) return null;
     const gm = Table.isGM() || Table.localMode; const base = this.base(t); const s = this.st(t); const myTurn = this.isTurn(t, r);
     const box = h('span',{class:'acttrack' + (o.big ? ' big' : '') + (myTurn ? ' turn' : ''),dataset:{tok:t.id},role:'group','aria-label':`Action ของ ${t.name}`});
-    for (const k of ACT_ORDER){ if (base[k] == null && cbInt(s.x[k]) <= 0) continue; const tot = this.total(t, k), used = this.used(t, k); const d = ACT_DEF[k];
+    const ctl = (typeof Combat !== 'undefined') ? Combat.controls(t) : gm;
+    for (const k of ACT_ORDER){ const nl = (this.kindFor(t, k) === k) ? this.nowLeft(t, k) : 0; if (base[k] == null && cbInt(s.x[k]) <= 0 && nl <= 0) continue; const tot = this.cap(t, k), used = this.used(t, k); const d = ACT_DEF[k];
       for (let i = 0; i < tot; i++){ const isUsed = i < used; const extra = i >= cbInt(base[k]);
         const tip = isUsed ? `${d.full} ใช้ไปแล้ว` + (gm ? ' · คลิกเพื่อคืน Action นี้' : '') : `${d.full}${extra ? ' (ได้เพิ่ม)' : ''} ยังไม่ได้ใช้` + (myTurn ? '' : ' · ยังไม่ถึงเทิร์นของหมากนี้');
         // แถวย่อในลำดับเทิร์น: ช่องที่ยังไม่ใช้เป็นป้ายเฉย ๆ (คลิกแล้วเลือกหมากตามปกติ) ช่องที่ใช้แล้วเป็นปุ่มให้ GM คืน · แผงหมากและแผงบังคับ (big) เป็นปุ่มทุกช่อง
         const live = !!o.big || (isUsed && gm);
         const b = h(live ? 'button' : 'span',{class:`actchip k-${k}` + (isUsed ? ' used' : '') + (extra ? ' extra' : '') + (live ? '' : ' still'),dataset:{k, used: isUsed ? '1' : '0'},title:tip,'aria-label':tip,onclick: live ? (e)=>{ e.stopPropagation(); this.click(t, k, isUsed, b); } : null}, h('i',{text:d.ico}), h('span',{text: o.big ? d.label : d.label.charAt(0)}));
+        box.append(b); }
+      // v1.32: ช่องที่ต้องใช้ทันที (Perfect Parry / Perfect Evade) เด่นกว่าช่องอื่น คนบังคับหมากกดได้ทุกที่ที่แถบนี้ขึ้น
+      for (let i = 0; i < nl; i++){ const why = this.nowWhy(t, k); const live = !!o.big || ctl;
+        const tip = `${d.full}${why ? ' จาก ' + why : ''}: ต้องใช้ทันที เกมเดินต่อเมื่อไรช่องนี้หาย` + (ctl ? ' · คลิกเพื่อเลือกสิ่งที่จะทำ' : '');
+        const b = h(live ? 'button' : 'span',{class:`actchip k-${k} now` + (live ? '' : ' still'),dataset:{k, used: '0', now: '1'},title:tip,'aria-label':tip,onclick: live ? (e)=>{ e.stopPropagation(); this.click(t, k, false, b); } : null}, h('i',{text:d.ico}), h('span',{text: o.big ? d.label + ' ใช้ทันที' : d.label.charAt(0) + '!'}));
         box.append(b); } }
     if (gm && o.big){ const add = h('button',{class:'actchip add',title:'แจก Action เพิ่มให้หมากนี้ (ใช้ได้ถึงจบเทิร์นของมัน)',onclick:(e)=>{ e.stopPropagation(); const mk = (k)=>({label: `+ ${ACT_DEF[this.kindFor(t, k)].full}`, fn: ()=>{ if (this.grant(t, k, 1)){ this.say(t, `GM แจก ${this.name(t, k)} เพิ่มให้ ${t.name}`); Table.save(); } }}); const ks = base.a != null ? ['s', 'a'] : ['s', 'b', 'c']; this.menu(add, `แจก Action ให้ ${t.name}`, ks.map(mk)); },text:'+'}); box.append(add); }
     if (this.holder(t).ow) box.append(h('span',{class:'tag prop acttag',title:'ตั้ง Overwatch อยู่: การโจมตีที่เล็งมายังหมากนี้ติด Disadvantage',text:'🛡 Overwatch'}));
@@ -45257,7 +45449,7 @@ const Act = {
  *   FEAT_ATK[ชื่ออังกฤษ] = (x) => ตัวเลือกในหน้าต่างโจมตี · FEAT_DEF[ชื่ออังกฤษ] = (x) => ตัวเลือกในหน้าต่างป้องกัน
  *   ตัวเลือกหนึ่งอัน = {key, label, on (ติ๊กตั้งต้น), eff, use, group} · on = true เมื่อระบบตรวจเงื่อนไขได้เอง ไม่งั้นผู้เล่นเป็นคนติ๊ก
  *   eff ฝั่งโจมตี: adv dis perfect cv dice might sight dmg dmgDice hpDice mul perfectOn ignoreArmor tough toughDice hitCond perfectCond saveCond noDmgCond
- *                 free freeFocus focusAnytime impact impactOnPerfect rip ap noStr noDelay pickPart perfectDmg throwable thrownFar noCover sumCond note clear set act
+ *                 free freeFocus focusAnytime impact impactOnPerfect rip ap gb noStr noDelay pickPart perfectDmg throwable thrownFar noCover sumCond note clear set act
  *   eff ฝั่งป้องกัน: adv evadeMeleeOk reflex pd armor reduce min1 tempHp note set evadeBy5
  * ความสามารถที่เกี่ยวกับการต่อสู้แต่ยังไม่มีกติกาในทะเบียน ขึ้นเป็นรายการเตือนในหน้าต่างเดียวกัน (Feats.remind) ผู้เล่นกับ GM ตัดสินเอง
  * จำนวนครั้งที่จำกัด: ต่อการพัก เก็บในชีท c.current.uses (รีเซ็ตตอนพัก) · ต่อการต่อสู้ ต่อรอบ ต่อเทิร์น เก็บบนหมาก t.used
@@ -45285,6 +45477,15 @@ function ftIsBeast(t){ return !!t && !t.charId && t.kind === 'npc' && t.nkind ==
 const FEAT_WEAPONS = {
   'Sharp Teeth': {name: 'เขี้ยวคม (Sharp Teeth)', effect: '1 PDMG (Piercing), Rip · ชนิด: อาวุธธรรมชาติ'},
   'Scythe Claw': {name: 'กรงเล็บเคียว (Scythe Claw)', effect: '1d3 PDMG (Slashing) · ชนิด: อาวุธ Unarmed', ignoreArmor: 1},
+};
+
+/* v1.32 (Non ถาม 17 พ.ย. 2026 เรื่อง Guard Break กับ Parry Dice): ทักษะที่ใช้แล้วให้คุณสมบัติกับการโจมตีครั้งต่อ ๆ ไปของผู้ใช้ชั่วระยะหนึ่ง (บัฟ)
+ * รุ่นก่อนไม่มีที่จำ ผู้เล่นต้องติ๊กคุณสมบัติเองทุกครั้ง · ใช้ทักษะแล้ว SkillUse เรียก Feats.buffStart จดไว้ที่หมาก t.buff[ชื่ออังกฤษ] = {at, until}
+ * until 'turn' = จนถึงเทิร์นถัดไปของผู้ใช้ (Act.startTurn ลบให้) · นอกฉากต่อสู้ไม่มีเทิร์น นับ 2 นาทีจากตอนใช้ · atk(x) คืนตัวเลือกแบบเดียวกับ FEAT_ATK
+ * ทะเบียนนี้มีเฉพาะบัฟที่ให้ Guard Break · ทักษะบัฟอื่น (หมัดทะลวง กรงเล็บพลาสม่า ลับคมเหล็กกล้า ร่างอสูรบรรพกาล ศาสตราเลือด) ยังต้องติ๊กเองในหน้าต่างโจมตี */
+const FEAT_BUFFS = {
+  'Unholy Strength': {until: 'turn', say: 'การโจมตีประชิดได้ +2 Might และ Guard Break จนถึงเทิร์นถัดไปของตน',
+    atk: (x)=> x.mode === 'melee' ? [{key: 'us', label: 'การโจมตีประชิด: Might +2 และ Guard Break (ทักษะที่ใช้ไว้ มีผลจนถึงเทิร์นถัดไปของผู้ใช้)', on: true, eff: {might: 2, gb: true}}] : []},
 };
 
 /* ---------- ทะเบียนฝั่งโจมตี ---------- */
@@ -45434,6 +45635,13 @@ const Feats = {
   of(t){ const c = (t && typeof Combat !== 'undefined') ? Combat.charOf(t) : null; if (!c || (c.shareMode === 'min' && !Store.isMine(c))) return {c: null, list: []}; return {c, list: this.list(c)}; },
   has(t, id){ return this.of(t).list.some(f=>f.id === id && (!f.stance || !!(t.stance && t.stance.id === id))); },
   weapons(c){ const out = []; for (const f of this.list(c)) if (Object.prototype.hasOwnProperty.call(FEAT_WEAPONS, f.id)) out.push(FEAT_WEAPONS[f.id]); return out; },
+  /* ---- บัฟจากทักษะ (FEAT_BUFFS) ---- */
+  buffOn(t, id){ const b = (t && t.buff && typeof t.buff === 'object') ? t.buff[id] : null; if (!b || typeof b !== 'object' || !Object.prototype.hasOwnProperty.call(FEAT_BUFFS, id)) return false; const r = Table.room; if (r && r.enc && r.enc.active) return true; return Date.now() - cbInt(b.at) < 120000; },
+  buffs(t){ const out = []; if (!t || !t.buff || typeof t.buff !== 'object') return out; for (const id of Object.keys(t.buff).slice(0, 8)){ if (!this.buffOn(t, id)) continue; const sk = Object.prototype.hasOwnProperty.call(SKILL_BY_NAME, id) ? SKILL_BY_NAME[id] : null; out.push({id, th: sk ? skTh(sk) : id, text: sk ? String(sk.effect || '') : '', src: 'ผลของทักษะที่ใช้ไว้', buff: true}); } return out; },
+  /* ใช้ทักษะบัฟ: จดไว้ที่หมาก คืนข้อความประกาศ ('' = ทักษะนี้ไม่อยู่ในทะเบียนบัฟ) · คนเรียกบันทึกห้องเอง */
+  buffStart(t, sk){ if (!t || !sk || !Object.prototype.hasOwnProperty.call(FEAT_BUFFS, sk.nameEn)) return ''; const spec = FEAT_BUFFS[sk.nameEn]; t.buff = (t.buff && typeof t.buff === 'object') ? t.buff : {}; t.buff[sk.nameEn] = {at: Date.now(), until: spec.until}; return `${t.name} ได้ผลของ ${skTh(sk)}: ${spec.say}`; },
+  /* ลบบัฟที่หมดอายุตามจังหวะ (when = 'turn' ตอนเริ่มเทิร์นของผู้ใช้) คืนชื่อไทยของบัฟที่หมด */
+  buffEnd(t, when){ const out = []; if (!t || !t.buff || typeof t.buff !== 'object') return out; for (const id of Object.keys(t.buff)){ const b = t.buff[id]; if (!b || b.until !== when) continue; delete t.buff[id]; const sk = Object.prototype.hasOwnProperty.call(SKILL_BY_NAME, id) ? SKILL_BY_NAME[id] : null; out.push(sk ? skTh(sk) : id); } if (!Object.keys(t.buff).length) delete t.buff; return out; },
   /* ---- ตัวนับจำนวนครั้ง ---- */
   useKey(f, o){ return (f.id + ':' + o.key).slice(0, 80); },
   usedN(t, c, f, o){
@@ -45465,7 +45673,8 @@ const Feats = {
     x.c = c; x.d = (c && typeof Combat !== 'undefined') ? Combat.derived(c) : null;
     x.sticky = (k)=>!!((t.used || {})['sticky:' + k]);
     x.flag = (k)=> (typeof Act !== 'undefined') ? Act.flag(t, k) : null;
-    for (const f of list){ const fn = Object.prototype.hasOwnProperty.call(reg, f.id) ? reg[f.id] : null; if (!fn) continue;
+    const all = (reg === FEAT_ATK) ? [...list, ...this.buffs(t)] : list; // v1.32: บัฟจากทักษะที่ใช้ไว้เข้าหน้าต่างโจมตีเหมือน Trait
+    for (const f of all){ const fn = f.buff ? FEAT_BUFFS[f.id].atk : (Object.prototype.hasOwnProperty.call(reg, f.id) ? reg[f.id] : null); if (!fn) continue;
       if (f.stance && !(t.stance && t.stance.id === f.id)) continue;
       let got = []; try { got = fn(x) || []; } catch(e){ console.warn('feat', f.id, e); got = []; }
       for (const o of got){ if (!o) continue; const id = f.id + ':' + o.key; if (done.has(id)) continue; done.add(id);
@@ -45540,6 +45749,8 @@ function cbFindConds(text){
 /* อ่านอาวุธจากชื่อและข้อความเอฟเฟกต์: ความเสียหายตั้งต้น ประเภท คุณสมบัติ (on = อยู่ในรายการคุณสมบัติหลัก ไม่มีเงื่อนไขนำหน้า) */
 const CB_PROPS = [['rip',/\bRip\b/],['ap',/\bArmor Penetrate\b/],['gb',/\bGuard Break\b/],['impact',/\bImpact\b/],['headshot',/\bHead\s?[Ss]hot\b/],['impale',/\bImpale\b/],['cleave',/\bCleave\b/],['delay',/\bDelay\b/],['throwable',/\bThrowable\b/],['reach',/\bReach\b/],['reload',/\bReload\b/],['cone',/\bCone Attack\b/]];
 const CB_PROP_LABEL = {rip:'Rip', ap:'Armor Penetrate', gb:'Guard Break', impact:'Impact', headshot:'Headshot', impale:'Impale', cleave:'Cleave', delay:'Delay', throwable:'Throwable', reach:'Reach', reload:'Reload', cone:'Cone Attack'};
+const CB_TECH_PROPS = ['gb', 'ap', 'rip', 'impact', 'impale']; // คุณสมบัติที่เทคนิคของอาวุธหรือข้อความทักษะมอบให้การโจมตีครั้งหนึ่งได้ (มีช่องติ๊กในหน้าต่างโจมตี)
+function cbPropRx(k){ const p = CB_PROPS.find(x=>x[0] === k); return p ? p[1] : /$^/; }
 const CB_COND_RX = /หาก|เมื่อ|สามารถ|เลือก|On-?[Hh]it|Perfect|มิฉะนั้น|ถ้า/;
 function cbItemCat(name){ if (!cbItemCat.map){ cbItemCat.map = {}; for (const it of DATA.items || []) cbItemCat.map[it.name] = it.cat || ''; } return cbItemCat.map[String(name || '')] || ''; }
 function cbParseWeaponText(name, effect){
@@ -45580,6 +45791,16 @@ function cbParseWeaponText(name, effect){
   const tsg = /เมื่อ Throw\s*:\s*\+\s*(\d+)\s*Sight/.exec(eff); if (tsg) w.throwSight = Math.min(9, +tsg[1]);
   const bmul = /ทำความเสียหายกับสัตว์\s*[x×]\s*(\d)/.exec(eff); if (bmul) w.beastMul = Math.max(2, Math.min(4, +bmul[1]));
   if (/Impale เมื่อขว้างโดน/.test(eff)) w.impaleThrown = true;
+  // v1.32 (Non ถาม 17 พ.ย. 2026 เรื่อง Guard Break กับ Parry Dice): คุณสมบัติที่อาวุธให้เมื่อผู้โจมตีเลือกเอง รุ่นก่อนต้องติ๊กเองในส่วนที่พับไว้ จึงมักไม่ถูกใช้
+  //   disOpt   กระบองไม้ "เลือกที่จะโจมตีด้วย Disadvantage เพื่อรับคุณสมบัติ Guard Break และ +1 Toughness Damage" (ชุดเริ่มต้นเขียน "ยอมตีด้วย Disadvantage เพื่อได้ ...")
+  //   focusOpt โอดาจิ "ประกาศ Focus ให้กับอาวุธนี้เพื่อเปลี่ยนการโจมตีเป็นแทง (Piercing) ทำให้ได้รับสถานะ Guard Break"
+  for (const cl of eff.split(/[.·]/)){
+    const dm2 = /(?:โจมตี|ตี)ด้วย Disadvantage\s*เพื่อ(?:ได้รับ|รับ|ได้)\s*(?:คุณสมบัติ|สถานะ)?\s*(.*)$/.exec(cl);
+    if (dm2){ const ks = CB_TECH_PROPS.filter(k=>cbPropRx(k).test(dm2[1])); const tx = /\+\s*(\d+)\s*Tough(?:ness)?\s*Damage/.exec(dm2[1]); if (ks.length) w.disOpt = {props: ks, tough: tx ? Math.min(6, cbInt(tx[1])) : 0}; }
+    const fm = /Focus(.*)$/.exec(cl);
+    if (fm){ const ks = ['gb', 'ap'].filter(k=>cbPropRx(k).test(fm[1])); if (ks.length){ const ty = /เปลี่ยน(?:การโจมตี)?เป็น[^()]{0,20}\((Piercing|Slashing|Blunt)\)/.exec(fm[1]); w.focusOpt = {props: ks, dtype: ty ? ty[1] : null}; } }
+  }
+  if (w.disOpt && w.disOpt.tough && w.toughOpt === w.disOpt.tough) w.toughOpt = 0; // Toughness Damage ของตัวเลือกนี้ระบบใส่ให้เองเมื่อติ๊ก
   const tarm = /โจมตีโดนส่วนที่มีเกราะ\s*\+\s*(\d+)\s*Tough(?:ness)?\s*Damage/.exec(eff); if (tarm){ w.toughArmored = Math.min(6, +tarm[1]); if (w.toughOpt === w.toughArmored) w.toughOpt = 0; }
   w.hits = cbHitRules(eff);
   w.strNeed = (typeof weaponStrNeed === 'function' ? weaponStrNeed(raw) : 0) || cbInt((/ต้องการ STR\s*(\d+)/.exec(raw) || [])[1]);
@@ -45590,7 +45811,7 @@ function cbParseWeaponText(name, effect){
 function cbBrokenWeapon(w){
   w.broken = true; if (/^\d+$/.test(w.dmg)) w.dmg = String(Math.floor(+w.dmg / 2)); else w.halve = true;
   for (const k of Object.keys(w.props)) w.props[k] = {on: false, lost: true};
-  w.sharpnel = 0; w.toughX = 0; w.toughOpt = 0; w.toughPerfect = 0; w.toughArmored = 0; w.conds = []; w.hits = []; return w;
+  w.sharpnel = 0; w.toughX = 0; w.toughOpt = 0; w.toughPerfect = 0; w.toughArmored = 0; w.conds = []; w.hits = []; delete w.disOpt; delete w.focusOpt; return w;
 }
 function cbBaseName(name){ const m = /\(([^()]+)\)\s*$/.exec(String(name || '')); return (m ? m[1] : String(name || '')).trim().toLowerCase(); }
 /* การโจมตีในสแตตบล็อกของ NPC (เอกสาร Fauna, Enemy & Companion) เช่น "CV Bonus +2, Damage 1d6 + Might Piercing (มีคุณสมบัติ Rip)"
@@ -45640,7 +45861,9 @@ function cbRangeVerdict(o){
 /* ---------- 2. ตัวช่วยสร้างช่องกรอก ---------- */
 function cbSelect(opts, val, on, attrs){ const el = h('select', attrs || null, opts.map(([v, l, dis])=>{ const o = h('option',{value:String(v), text:l}); if (dis) o.disabled = true; return o; })); el.value = String(val == null ? '' : val); el.onchange = ()=>on(el.value); return el; }
 function cbNum(val, on, attrs, live){ const el = h('input', Object.assign({type:'number'}, attrs || {})); el.value = (val == null || val === '') ? '' : String(val); const fire = ()=>on(el.value === '' ? null : +el.value); if (live) el.oninput = fire; else el.onchange = fire; return el; }
-function cbCheck(label, checked, on, attrs){ const box = h('input',{type:'checkbox'}); box.checked = !!checked; box.onchange = ()=>on(box.checked); return h('label', Object.assign({class:'fld chk'}, attrs || {}), box, h('span',{text:label})); }
+function cbCheck(label, checked, on, attrs){ const box = h('input',{type:'checkbox'}); box.checked = !!checked; box.onchange = ()=>on(box.checked); return h('label', Object.assign({class:'fld chk'}, attrs || {}), box, (label && typeof label === 'object') ? h('span',null, label) : h('span',{text:label})); }
+/* v1.32: ชื่อคุณสมบัติอาวุธในป้ายและการ์ดขีดเส้น กดแล้วขึ้นคำอธิบายจากคลังศัพท์ (TP ของ ui.js ขีดเฉพาะคุณสมบัติอาวุธ และไม่กดของที่ครอบอยู่) */
+function cbProp(text){ return (typeof TP === 'function') ? TP(text) : document.createTextNode(String(text == null ? '' : text)); }
 /* ลูกของ Element.append: แตกอาร์เรย์และข้ามค่าว่าง (append ของเบราว์เซอร์พิมพ์ null กับอาร์เรย์ออกมาเป็นข้อความ) */
 function cbKids(...a){ return a.flat(4).filter(x=>x != null && x !== false && x !== ''); }
 function cbRollOf(r){ return {dice: (r.dice || []).slice(), kept: (r.kept || []).slice(), keptIdx: (r.keptIdx || []).slice(), sum: r.sum, double: !!r.double}; }
@@ -45654,10 +45877,10 @@ function cbStatKind(w, mode){ const k = (w && w.statKind) || 'auto'; return k ==
 /* รวมผลของตัวเลือกความสามารถที่เปิดอยู่ (ทะเบียนใน feats.js) เป็นก้อนเดียว ใช้ทั้งฝั่งโจมตีและฝั่งป้องกัน */
 function cbMergeEff(opts){
   const E = {adv: false, dis: false, perfect: false, cv: 0, dice: 0, might: 0, sight: 0, dmg: 0, dmgDice: [], hpDice: [], mul: 2, perfectOn: [], ignoreArmor: 0, tough: 0, toughDice: [], hitCond: [], perfectCond: [], saveCond: [], sumCond: [], noDmgCond: null,
-    free: false, freeFocus: false, focusAnytime: false, impact: false, impactOnPerfect: false, rip: false, ap: false, noStr: false, noDelay: false, pickPart: false, perfectDmg: 0, throwable: false, thrownFar: false, noCover: false, notes: [], clear: [], set: [], act: null,
+    free: false, freeFocus: false, focusAnytime: false, impact: false, impactOnPerfect: false, rip: false, ap: false, gb: false, noStr: false, noDelay: false, pickPart: false, perfectDmg: 0, throwable: false, thrownFar: false, noCover: false, notes: [], clear: [], set: [], act: null,
     evadeMeleeOk: false, reflex: 0, pd: 0, armor: 0, reduce: 0, min1: false, tempHp: 0, evadeBy5: false, okTemp: 0, parryDmg: ''};
   for (const p of opts || []){ const e = (p && p.eff) || {};
-    for (const k of ['adv', 'dis', 'perfect', 'free', 'freeFocus', 'focusAnytime', 'impact', 'impactOnPerfect', 'rip', 'ap', 'noStr', 'noDelay', 'pickPart', 'throwable', 'thrownFar', 'noCover', 'evadeMeleeOk', 'min1', 'evadeBy5']) if (e[k]) E[k] = true;
+    for (const k of ['adv', 'dis', 'perfect', 'free', 'freeFocus', 'focusAnytime', 'impact', 'impactOnPerfect', 'rip', 'ap', 'gb', 'noStr', 'noDelay', 'pickPart', 'throwable', 'thrownFar', 'noCover', 'evadeMeleeOk', 'min1', 'evadeBy5']) if (e[k]) E[k] = true;
     for (const k of ['cv', 'dice', 'might', 'sight', 'dmg', 'ignoreArmor', 'tough', 'perfectDmg', 'reflex', 'pd', 'armor', 'reduce', 'tempHp', 'okTemp']) if (e[k]) E[k] += cbInt(e[k]);
     if (e.parryDmg && cbExprOk(e.parryDmg) && !E.parryDmg) E.parryDmg = String(e.parryDmg);
     if (e.mul) E.mul = Math.max(E.mul, Math.min(4, cbInt(e.mul, 2))); if (['s', 'b', 'c'].includes(e.act)) E.act = e.act;
@@ -45866,10 +46089,23 @@ const Combat = {
     s.props = {ap: !!(w.props.ap && w.props.ap.on), gb: !!(w.props.gb && w.props.gb.on), impact: !!(w.props.impact && w.props.impact.on), headshot: !!(w.props.headshot && w.props.headshot.on), impale: !!(w.props.impale && w.props.impale.on), rip: !!(w.props.rip && w.props.rip.on), wall: false, sharpnel: w.sharpnel || 0};
     s.mode = (s.preset && s.preset.mode && first) ? s.preset.mode : ((w.bomb || w.thrown) ? 'thrown' : (w.ranged ? 'ranged' : 'melee'));
     if (w.impaleThrown && s.mode === 'thrown') s.props.impale = true;
+    s.wopt = false; this.techApply(); // v1.32: คุณสมบัติที่ทักษะมอบให้การโจมตีนี้ และเทคนิคของอาวุธ เขียนลงช่องติ๊กให้ตรงกับที่จะใช้จริง
     if (!(first && s.preset && s.preset.act)) s.act = 'auto';
     s.cname = w.src === 'custom' ? (s.cname || '') : '';
   },
   setMode(k){ const s = this.comp; if (!s) return; const w = s.list[s.wi] || s.list[0]; s.mode = k; if (w && w.impaleThrown) s.props.impale = (k === 'thrown'); },
+  /* v1.32: คุณสมบัติที่การโจมตีครั้งนี้ได้นอกเหนือจากที่อาวุธมีติดตัว เขียนลง s.props (ช่องติ๊กในส่วนตัวปรับจึงตรงกับที่จะส่งให้ฝ่ายรับ ผู้ใช้ยังติ๊กออกเองได้)
+   *   ทักษะที่เปิดหน้าต่างนี้ (preset.props จากข้อความทักษะ) · เลือกโจมตีด้วย Disadvantage (w.disOpt) · Focus เทคนิคของอาวุธ (w.focusOpt) */
+  techApply(){
+    const s = this.comp; if (!s || !s.list) return; const w = s.list[s.wi] || s.list[0]; if (!w || !s.props) return;
+    const fromSkill = (s.preset && Array.isArray(s.preset.props)) ? s.preset.props : [];
+    const dOn = !!(s.wopt && w.disOpt), fOn = !!(s.focus === 'tech' && w.focusOpt);
+    for (const k of CB_TECH_PROPS){ const inD = !!(w.disOpt && w.disOpt.props.includes(k)), inF = !!(w.focusOpt && w.focusOpt.props.includes(k)); const sk = fromSkill.includes(k);
+      if (!inD && !inF && !sk) continue;
+      s.props[k] = !!(w.props[k] && w.props[k].on) || sk || (dOn && inD) || (fOn && inF); }
+    if (w.disOpt && w.disOpt.tough) s.toughX = Math.min(6, (w.toughX || 0) + (dOn ? w.disOpt.tough : 0));
+    if (w.focusOpt && w.focusOpt.dtype && w.src !== 'custom') s.dtype = fOn ? w.focusOpt.dtype : w.dtypes[0];
+  },
   /* คำนวณทุกอย่างของการโจมตีที่ตั้งอยู่ในหน้าต่าง: เหตุของ Advantage ความสามารถที่มีผล ค่าพลัง ระยะ Focus และ Action ที่ต้องใช้ */
   current(){
     const s = this.comp; const r = Table.room; if (!s || !r) return null; const a = this.tok(s.a); if (!a) return null; const t = s.t ? this.tok(s.t) : null;
@@ -45882,13 +46118,15 @@ const Combat = {
     const shield = !!(c && c.equip && c.equip.shield && String(c.equip.shield.name || '').trim());
     const fb = Feats.build(a, FEAT_ATK, {r, a, t, w, mode: s.mode, statKind, dtype: s.dtype, focus, cells, enc, myTurn, hidden, allies: this.alliesNear(r, a).length, shield, again: (s.preset && s.preset.again) || null}, s.feat);
     const E = cbMergeEff(fb.opts.filter(p=>p.on));
+    if (s.preset && Array.isArray(s.preset.dmgDice)) for (const e of s.preset.dmgDice.slice(0, 2)) if (cbExprOk(e)) E.dmgDice.push(String(e)); // ความเสียหายเพิ่มเติมที่ข้อความทักษะให้ทุกครั้งที่โดน (ลิ่มอัคคี +1d3)
+    if (s.wopt && w.disOpt) reasons.push({key: 'wopt', kind: 'dis', label: 'เทคนิคของอาวุธ: เลือกโจมตีด้วย Disadvantage', on: true, fixed: true});
     if (E.noStr) reasons = reasons.filter(x=>x.key !== 'str' && x.key !== 'strq');
     if (E.noCover) reasons = reasons.filter(x=>x.key !== 'cover');
     const impact = !!s.props.impact || E.impact;
     if (impact && s.mode === 'melee' && t && (this.has(t, 'Prone') || this.has(t, 'Stunned'))){ const x = {key: 'impactp', kind: 'perfect', label: 'Impact ใส่เป้าที่ติด Prone หรือ Stunned: Perfect Strike และความเสียหาย +1d3'}; x.on = isOn(x); reasons.push(x); }
     if (w.beastMul && t && !t.charId && t.kind === 'npc'){ const x = {key: 'beast', kind: 'mul', n: w.beastMul, def: t.nkind === 'fauna', label: `อาวุธนี้ทำความเสียหายกับสัตว์ ×${w.beastMul}`}; x.on = isOn(x); reasons.push(x); }
     // Action ที่การโจมตีครั้งนี้ใช้: เทิร์นของตัวเองใช้ Basic Action (หรือช่องที่อาวุธระบุ) นอกเทิร์นคือ Reaction หรือ Opportunity Attack ที่ไม่เสีย Action
-    const alts = Array.isArray(w.actAlt) ? w.actAlt : []; let actKind = null, altDis = false; const actDef = (s.preset && (s.preset.skill || s.preset.free)) ? 'free' : (myTurn ? (w.act || 'b') : 'free');
+    const alts = Array.isArray(w.actAlt) ? w.actAlt : []; let actKind = null, altDis = false; const actDef = (s.preset && (s.preset.skill || s.preset.free)) ? 'free' : ((myTurn || (enc && Act.nowLeft(a, w.act || 'b') > 0)) ? (w.act || 'b') : 'free'); // นอกเทิร์น: ถือ Action ที่ต้องใช้ทันทีชนิดเดียวกับที่อาวุธใช้ การโจมตีใช้ช่องนั้น
     if (enc){ actKind = E.free ? 'free' : (s.act === 'auto' ? (E.act || actDef) : s.act); altDis = actKind !== 'free' && actKind !== (w.act || 'b') && alts.some(x=>x.k === actKind && x.dis); }
     if (altDis) reasons.push({key: 'altact', kind: 'dis', label: `โจมตีด้วย ${ACT_DEF[actKind].full} แทน Basic Action: Disadvantage`, on: true, fixed: true});
     const act = (k)=>reasons.some(x=>x.kind === k && x.on);
@@ -45902,8 +46140,9 @@ const Combat = {
     const fcs = {kind: focus, cost: 0, block: ''};
     if (focus && enc){
       const rangedOk = s.mode !== 'melee' && st.rangeLv >= 2;
-      if (!myTurn && !E.focusAnytime) fcs.block = 'Focus เป็น Swift Action ใช้ได้ในเทิร์นของตัวเอง';
-      else if (cbInt(Act.flag(a, 'mv')) > 0 && !rangedOk && !E.focusAnytime) fcs.block = 'เคลื่อนที่ (Maneuver) ไปแล้วในเทิร์นนี้ จึง Focus ไม่ได้' + (s.mode !== 'melee' ? ' (อาวุธระยะไกลทำได้เมื่อ Range ถึงระดับ 2)' : '');
+      const nowS = !myTurn && Act.nowLeft(a, 's') > 0; // Swift Action ที่ต้องใช้ทันที (Perfect Parry / Perfect Evade) ใช้ Focus นอกเทิร์นได้
+      if (!myTurn && !E.focusAnytime && !nowS) fcs.block = 'Focus เป็น Swift Action ใช้ได้ในเทิร์นของตัวเอง';
+      else if (!nowS && cbInt(Act.flag(a, 'mv')) > 0 && !rangedOk && !E.focusAnytime) fcs.block = 'เคลื่อนที่ (Maneuver) ไปแล้วในเทิร์นนี้ จึง Focus ไม่ได้' + (s.mode !== 'melee' ? ' (อาวุธระยะไกลทำได้เมื่อ Range ถึงระดับ 2)' : '');
       fcs.cost = E.freeFocus ? 0 : 1;
     }
     const need = {}; const addNeed = (k)=>{ const kk = Act.kindFor(a, k); need[kk] = (need[kk] || 0) + 1; };
@@ -45970,10 +46209,11 @@ const Combat = {
         if (s.act !== 'auto' && !opts.some(o=>o[0] === s.act)) opts.splice(1, 0, kOpt(s.act));
         grid.append(...cbKids(h('label',{text:'ใช้ Action'}), h('div',{class:'row',style:'gap:6px'}, cbSelect(opts, s.act, (v)=>{ s.act = v; dyn(); }, {class:'atkc-act',title:'เทิร์นของตัวเองใช้ Basic Action (หรือ Action ที่อาวุธระบุ) · นอกเทิร์นคือ Reaction หรือ Opportunity Attack ที่ไม่เสีย Action'}), h('span',{class:'dim atkc-actnote'}))));
       }
-      const fSel = cbSelect([['', 'ไม่ Focus (ตำแหน่งตามเต๋า)'], ['precise', 'Precise: เล็งตำแหน่ง บวก CV ตาม Sight'], ['nl', 'Non-Lethal: เสียแค่ HP ไม่ติดสภาวะทางกาย'], ['tech', 'Equipment Technique: ใช้เทคนิคของอาวุธ']], s.focus, (v)=>{ s.focus = v; redraw(); }, {class:'atkc-focus',title:'Focus เป็น Swift Action เลือกได้หนึ่งอย่างต่อการโจมตี ใช้ไม่ได้ถ้า Maneuver ไปแล้วในเทิร์นนี้'});
+      const fSel = cbSelect([['', 'ไม่ Focus (ตำแหน่งตามเต๋า)'], ['precise', 'Precise: เล็งตำแหน่ง บวก CV ตาม Sight'], ['nl', 'Non-Lethal: เสียแค่ HP ไม่ติดสภาวะทางกาย'], ['tech', 'Equipment Technique: ใช้เทคนิคของอาวุธ']], s.focus, (v)=>{ s.focus = v; this.techApply(); redraw(); }, {class:'atkc-focus',title:'Focus เป็น Swift Action เลือกได้หนึ่งอย่างต่อการโจมตี ใช้ไม่ได้ถ้า Maneuver ไปแล้วในเทิร์นนี้'});
       const aimSel = (s.focus === 'precise' || cur.E.pickPart) ? cbSelect(DATA.meta.bodyParts.map(([k, l])=>[k, (s.focus === 'precise' ? 'เล็ง' : 'เลือก') + l]), s.aim, (v)=>{ s.aim = v; dyn(); }, {class:'atkc-aim',title:'ตำแหน่งที่จะโดน ไม่เปลี่ยนตามหน้าเต๋า ฝ่ายรับที่ Parry ยังดูกลุ่มจากเลขที่ทอยได้'}) : null;
       grid.append(...cbKids(h('label',{text:'Focus'}), h('div',{class:'row',style:'gap:6px'}, fSel, aimSel)));
-      body.append(...cbKids(grid, h('div',{class:'atkc-dyn1'})));
+      const woptEl = w.disOpt ? cbCheck(cbProp(`เทคนิคของอาวุธ: โจมตีด้วย Disadvantage เพื่อได้ ${w.disOpt.props.map(k=>CB_PROP_LABEL[k]).join(' และ ')}${w.disOpt.tough ? ` และ +${w.disOpt.tough} Toughness Damage` : ''}`), s.wopt, (v)=>{ s.wopt = v; this.techApply(); redraw(); }, {class:'fld chk atkc-wopt',title:'ตัวเลือกนี้มาจากข้อความเอฟเฟกต์ของอาวุธ ติ๊กแล้วระบบใส่ Disadvantage และคุณสมบัติให้เอง'}) : null;
+      body.append(...cbKids(grid, woptEl, h('div',{class:'atkc-dyn1'})));
       // ตัวปรับที่กรอกเองและคุณสมบัติของการโจมตีครั้งนี้ (พับไว้): ใช้เมื่อสกิล สถานการณ์ หรือคำตัดสินของ GM เปลี่ยนค่าจากที่ระบบคิดให้
       const adv = h('details',{class:'atkc-adv'}); adv.open = !!this.advOpen || w.src === 'custom'; adv.ontoggle = ()=>{ this.advOpen = adv.open; };
       adv.append(...cbKids(h('summary',{text:'ตัวปรับและคุณสมบัติเพิ่มเติม (สกิล สถานการณ์ หรือคำตัดสินของ GM)'})));
@@ -45981,10 +46221,10 @@ const Combat = {
         cbNum(s.cvX || '', (v)=>{ s.cvX = v || 0; dyn(); }, {class:'atkc-cvx',style:'width:92px',placeholder:'ตัวปรับ CV',title:'ตัวปรับ CV อื่นที่ระบบไม่ได้คิดให้'}, true),
         h('span',{class:'dim',text:'โบนัสความเสียหาย'}), cbNum(s.bonus || '', (v)=>{ s.bonus = v || 0; dyn(); }, {class:'atkc-bonus',style:'width:56px',placeholder:'0',title:'ความเสียหายเพิ่มจากสกิลหรือสถานการณ์ที่ระบบไม่ได้คิดให้'}, true),
         gm ? cbSelect([['', 'ค่าพลังตามกฎ'], ['might', `บวก Might ${signed(st.might)}`], ['sight', `บวก Sight ${signed(st.sight)}`], ['none', 'ไม่บวกค่าพลัง']], s.statOv, (v)=>{ s.statOv = v; dyn(); }, {class:'atkc-stat',title:'GM เปลี่ยนค่าพลังที่บวกความเสียหายของการโจมตีครั้งนี้ได้ (กฎ: ประชิดบวก Might ระยะไกลบวก Sight)'}) : null)));
-      const pr = h('div',{class:'atkc-props'}); const propBox = (k, label, tip, full)=>cbCheck(label, s.props[k], (v)=>{ s.props[k] = v; if (full) redraw(); else dyn(); }, {class:'fld chk pp' + (w.props[k] ? '' : ' off'),title:tip,dataset:{prop:k}});
+      const pr = h('div',{class:'atkc-props'}); const propBox = (k, label, tip, full)=>cbCheck(cbProp(label), s.props[k], (v)=>{ s.props[k] = v; if (full) redraw(); else dyn(); }, {class:'fld chk pp' + (w.props[k] ? '' : ' off'),title:tip,dataset:{prop:k}});
       pr.append(...cbKids(propBox('ap', 'Armor Penetrate', 'เกราะของจุดที่โดนเหลือครึ่งเดียว (ปัดลง)'), propBox('gb', 'Guard Break', 'ฝ่ายรับ Parry แบบ Advantage ไม่ได้ และไม่ได้ Parry Dice'), propBox('impact', 'Impact', 'โดนเป้าที่ติด Prone หรือ Stunned หรือผลักไปชนกำแพง = Perfect Strike และ +1d3', true), propBox('headshot', 'Headshot', 'เต๋าออกตำแหน่งศีรษะ (ไม่ได้เล็ง) = Perfect Strike'), propBox('impale', 'Impale', 'โดนแล้วเป้าติด Rooted'), propBox('rip', 'Rip', 'โดนส่วนที่ไม่มีเกราะ ผู้โจมตีเลือกเปลี่ยนความเสียหายที่เข้า HP เป็น Bleeding ได้ ระบบตรวจเกราะและถามหลังรู้ผล')));
       if (s.props.impact) pr.append(...cbKids(cbCheck('ผลักไปชนกำแพง', s.props.wall, (v)=>{ s.props.wall = v; dyn(); }, {class:'fld chk pp',dataset:{prop:'wall'}})));
-      pr.append(...cbKids(h('label',{class:'fld'}, h('span',{text:'Toughness Damage เพิ่ม'}), cbNum(s.toughX || '', (v)=>{ s.toughX = Math.max(0, Math.min(6, v || 0)); }, {class:'atkc-toughx',style:'width:52px',placeholder:'0',min:0,max:6}, true)), h('label',{class:'fld'}, h('span',{text:'Sharpnel'}), cbNum(s.props.sharpnel || '', (v)=>{ s.props.sharpnel = Math.max(0, Math.min(6, v || 0)); }, {class:'atkc-sharp',style:'width:52px',placeholder:'0',min:0,max:6}, true))));
+      pr.append(...cbKids(h('label',{class:'fld'}, h('span',{text:'Toughness Damage เพิ่ม'}), cbNum(s.toughX || '', (v)=>{ s.toughX = Math.max(0, Math.min(6, v || 0)); }, {class:'atkc-toughx',style:'width:52px',placeholder:'0',min:0,max:6}, true)), h('label',{class:'fld'}, h('span',null, cbProp('Sharpnel')), cbNum(s.props.sharpnel || '', (v)=>{ s.props.sharpnel = Math.max(0, Math.min(6, v || 0)); }, {class:'atkc-sharp',style:'width:52px',placeholder:'0',min:0,max:6}, true))));
       if (w.toughOpt) pr.append(...cbKids(h('span',{class:'dim',style:'font-size:11.5px',text:`อาวุธนี้มี +${w.toughOpt} Toughness Damage แบบมีเงื่อนไข ใส่ตัวเลขเองเมื่อเข้าเงื่อนไข`})));
       adv.append(...cbKids(pr, h('div',{class:'row atkc-xrow',style:'gap:10px;margin-top:6px'}, cbCheck('Advantage อื่น', s.advX, (v)=>{ s.advX = v; dyn(); }, {class:'fld chk atkc-advx'}), cbCheck('Disadvantage อื่น', s.disX, (v)=>{ s.disX = v; dyn(); }, {class:'fld chk atkc-disx'}), cbCheck('นับเป็น Perfect Strike', s.perfectX, (v)=>{ s.perfectX = v; dyn(); }, {class:'fld chk atkc-perfx',title:'สกิลหรือสถานการณ์ที่ให้ Perfect Strike โดยไม่ต้องทอยได้หน้าเหมือน'}))));
       body.append(...cbKids(adv));
@@ -46007,15 +46247,18 @@ const Combat = {
     const sf = root.querySelector('.atkc-statfix'); if (sf){ sf.textContent = statKind === 'none' ? 'ไม่บวกค่าพลัง' : `บวก ${statKind === 'sight' ? 'Sight' : 'Might'} ${signed(statVal)}`; sf.title = s.statOv ? 'GM เปลี่ยนค่าพลังของการโจมตีครั้งนี้' : (w.statKind === 'auto' || !w.statKind ? 'กฎ: การโจมตีระยะประชิดบวก Might อาวุธระยะไกลและการขว้างบวก Sight' : 'ตามสูตรที่บรรทัดการโจมตีนี้เขียนไว้'); }
     const an = root.querySelector('.atkc-actnote'); if (an){ const bits = []; if (actKind && actKind !== 'free') bits.push(ACT_DEF[Act.kindFor(a, actKind)].full); if (fcs.cost) bits.push('Swift Action (Focus)'); an.textContent = bits.length ? 'จะใช้ ' + bits.join(' และ ') : (myTurn ? 'ไม่เสีย Action' : 'นอกเทิร์น ไม่เสีย Action'); }
     clear(d1); clear(d2);
-    if (s.mode === 'thrown' && !w.props.throwable && w.src !== 'custom' && !w.bomb && !E.throwable) d1.append(...cbKids(h('div',{class:'atkc-note warn',text:'อาวุธนี้ไม่มีคุณสมบัติ Throwable ขว้างได้เมื่อมีความสามารถรองรับ (เช่น Trickster) หรือ GM อนุญาต'})));
+    if (s.mode === 'thrown' && !w.props.throwable && w.src !== 'custom' && !w.bomb && !E.throwable) d1.append(...cbKids(h('div',{class:'atkc-note warn'}, cbProp('อาวุธนี้ไม่มีคุณสมบัติ Throwable ขว้างได้เมื่อมีความสามารถรองรับ (เช่น Trickster) หรือ GM อนุญาต'))));
+    if (enc){ const wait = Act.nowHolders(r, a); if (wait.length) d1.append(...cbKids(h('div',{class:'atkc-note warn atkc-nowwait',text:`${wait.map(x=>x.name).slice(0, 3).join(', ')} ยังไม่ได้ใช้ Action ที่ต้องใช้ทันที ถ้าทอยโจมตีตอนนี้ช่องนั้นจะหายไป`}))); }
     if (w.broken) d1.append(...cbKids(h('div',{class:'atkc-note warn atkc-broken',text:'อาวุธนี้พัง (Durability 0): PDMG เหลือครึ่งปัดลง และคุณสมบัติพิเศษหาย'})));
     if (w.src === 'npc' && !w.found) d1.append(...cbKids(h('div',{class:'atkc-note warn',text:'ระบบอ่านสูตรความเสียหายจากบรรทัดการโจมตีนี้ไม่ออก ใส่ความเสียหายและประเภทเองได้ในช่องด้านบน'})));
     if (range) d1.append(...cbKids(h('div',{class:'atkc-range ' + range.cls,text:range.text})));
     if (range && !range.ok && gm) d1.append(...cbKids(cbCheck('โจมตีทั้งที่ไกลเกิน (GM อนุญาต)', s.far, (v)=>{ s.far = v; dyn(); }, {class:'fld chk atkc-far'})));
     if (t && !cur.los) d1.append(...cbKids(h('div',{class:'atkc-note warn',text:'มีสิ่งกีดขวางบังแนวยิงระหว่างสองหมาก ให้ GM ตัดสินว่ายิงได้ไหม'})));
-    if (w.props.delay && !E.noDelay && enc && !myTurn) d1.append(...cbKids(h('div',{class:'atkc-note warn',text:'อาวุธนี้มี Delay ใช้โจมตีได้เฉพาะในเทิร์นของตัวเอง'})));
+    if (w.props.delay && !E.noDelay && enc && !myTurn) d1.append(...cbKids(h('div',{class:'atkc-note warn'}, cbProp('อาวุธนี้มี Delay ใช้โจมตีได้เฉพาะในเทิร์นของตัวเอง'))));
     if (w.focusNeed && !focus) d1.append(...cbKids(h('div',{class:'atkc-note warn atkc-needfocus',text:`อาวุธนี้ต้อง Focus ก่อนโจมตี ยิงโดยไม่ Focus โดนลด CV ${w.focusNeed}`})));
-    if (focus === 'tech') d1.append(...cbKids(h('div',{class:'atkc-note',text:'Focus (Equipment Technique): ใช้ความสามารถของอาวุธตามข้อความเอฟเฟกต์ ผลที่ระบบไม่ได้คิดให้ ใส่ในตัวปรับเพิ่มเติม'})));
+    if (focus === 'tech' && w.focusOpt) d1.append(...cbKids(h('div',{class:'atkc-note atkc-ftech'}, cbProp(`Focus เทคนิคของอาวุธนี้: ${w.focusOpt.dtype ? 'เปลี่ยนเป็น ' + w.focusOpt.dtype + ' และ' : ''}ได้ ${w.focusOpt.props.map(k=>CB_PROP_LABEL[k]).join(' และ ')} ผลอื่นในข้อความเอฟเฟกต์ใส่เองในตัวปรับเพิ่มเติม`))));
+    else if (focus === 'tech') d1.append(...cbKids(h('div',{class:'atkc-note',text:'Focus (Equipment Technique): ใช้ความสามารถของอาวุธตามข้อความเอฟเฟกต์ ผลที่ระบบไม่ได้คิดให้ ใส่ในตัวปรับเพิ่มเติม'})));
+    if (s.preset && s.preset.skNote) d1.append(...cbKids(h('div',{class:'atkc-note atkc-sknote'}, cbProp(String(s.preset.skNote).slice(0, 240)))));
     if (a.hp != null && a.hp <= 0) d1.append(...cbKids(h('div',{class:'atkc-note warn',text:`${a.name} เหลือ HP 0 ให้ GM ตัดสินว่ายังลงมือได้ไหม`})));
     if (cur.actBlock) d1.append(...cbKids(h('div',{class:'atkc-note bad atkc-actblock',text:cur.actBlock}), gm ? cbCheck('ให้ลงมือได้โดยไม่หัก Action (GM อนุญาต)', s.force, (v)=>{ s.force = v; dyn(); }, {class:'fld chk atkc-force'}) : h('div',{class:'dim',style:'font-size:12px',text:'ขอให้ GM คืน Action ที่ Action Track ถ้าลงมือได้'})));
     const rs = h('div',{class:'atkc-reasons'});
@@ -46047,7 +46290,7 @@ const Combat = {
     if (willPay && actKind && actKind !== 'free') acts.push(ACT_DEF[Act.kindFor(a, actKind)].full); if (willPay && fcs.cost) acts.push('Swift Action (Focus)');
     const flow = {v: 2, type: 'attack', a: {id: a.id, name: who, kind: a.kind}, t: {id: t.id, name: t.name, kind: t.kind}, mode: s.mode, cells, m: cells * CELL_M, focus: focus || null,
       w: {name: wname, dmg: s.dmg, dtype: s.dtype, physical: cbIsPhysical(s.dtype), stat: statKind === 'none' ? 0 : statVal, statKind, bonus: (s.bonus || 0) + E.dmg + cur.dmgAdd, mul: E.mul, dmgMul: cur.dmgMul, dmgDice: E.dmgDice.slice(0, 4), hpDice: E.hpDice.slice(0, 4), perfectDmg: E.perfectDmg,
-        toughX: (s.toughX || 0) + E.tough, toughDice: E.toughDice.slice(0, 2), toughPerfect: w.toughPerfect || 0, toughArmored: w.broken ? 0 : (w.toughArmored || 0), sharpnel: s.props.sharpnel || 0, rip: (!!s.props.rip || E.rip) && !w.broken, ap: !!s.props.ap || E.ap, gb: !!s.props.gb, gbAbove: (!s.props.gb && !w.broken && w.gbAbove != null) ? cbInt(w.gbAbove) : null, impact, impactX: !!impactX, impactOnPerfect: E.impactOnPerfect,
+        toughX: (s.toughX || 0) + E.tough, toughDice: E.toughDice.slice(0, 2), toughPerfect: w.toughPerfect || 0, toughArmored: w.broken ? 0 : (w.toughArmored || 0), sharpnel: s.props.sharpnel || 0, rip: (!!s.props.rip || E.rip) && !w.broken, ap: !!s.props.ap || E.ap, gb: !!s.props.gb || E.gb, gbAbove: (!s.props.gb && !E.gb && !w.broken && w.gbAbove != null) ? cbInt(w.gbAbove) : null, impact, impactX: !!impactX, impactOnPerfect: E.impactOnPerfect,
         headshot: !!s.props.headshot, impale: !!s.props.impale, nonLethal, ignoreArmor: cbInt(w.ignoreArmor) + E.ignoreArmor, perfectOn: [...new Set(E.perfectOn)].slice(0, 4), noDmg: E.noDmgCond ? {id: E.noDmgCond.id, ends: E.noDmgCond.ends || null} : null, hits: rules,
         conds: (w.conds || []).filter(x=>!ruled.has(x.id)).slice(0, 6), halve: !!w.halve, broken: !!w.broken, skill: (s.preset && s.preset.skill) || null},
       perfect: !!perfect, reasons: reasons.filter(x=>x.on).map(x=>x.label).slice(0, 10), feats: fb.opts.filter(p=>p.on).map(p=>String(p.label).slice(0, 180)).slice(0, 10), adj: adj.slice(0, 8), acts, notes: E.notes.slice(0, 4), cvParts};
@@ -46058,6 +46301,7 @@ const Combat = {
       a.attacks = [{name: wname, text: line}, ...(Array.isArray(a.attacks) ? a.attacks : []).filter(x=>x && x.name !== wname)].slice(0, 12); }
     /* ก่อนทอย: หัก Action จำนวนครั้งของความสามารถ และธงบนหมาก (ทุกอย่างบันทึกพร้อมกันหลังโพสต์) */
     const pre = (known)=>{ const notes = [];
+      if (enc) Act.lapse(r, a); // การทอยโจมตีครั้งใหม่ = เกมเดินต่อ: Action ที่ต้องใช้ทันทีของหมากอื่นที่ยังไม่ได้ใช้หายไป (ของผู้โจมตีเองยังอยู่ให้ใช้กับครั้งนี้)
       if (willPay){ if (actKind && actKind !== 'free') Act.spend(a, actKind); if (fcs.cost) Act.spend(a, 's'); }
       if (enc){ Act.setFlag(a, 'atk', cbInt(Act.flag(a, 'atk')) + 1); if (focus) Act.setFlag(a, 'focus', 1); }
       for (const p of fb.opts) if (p.on && p.o.use){ const nt = Feats.spend(a, fb.c, p.f, p.o); if (nt) notes.push(nt); }
@@ -46092,7 +46336,7 @@ const Combat = {
     if (!Table.room) return; const now = Date.now(); const gm = Table.isGM(); const first = !this.ready; this.ready = true;
     const fresh = Table.chat.filter(m=>m && m.id && !this.seen.has(m.id)).sort((x, y)=>(x.ts || 0) - (y.ts || 0));
     for (const m of fresh){ this.seen.add(m.id); if (first || now - (m.ts || 0) > 20000) continue; if (m.gmOnly && !gm && m.authorId !== Store.me) continue;
-      if (m.kind === 'clash') DiceShow.enqueue(m);
+      if (m.kind === 'clash'){ DiceShow.enqueue(m); if (m.fol && m.fol.now && m.t){ const dt = this.tok(m.t.id); if (dt && this.controls(dt)) toast(`${dt.name} ได้ Action ที่ต้องใช้ทันที กดใช้ที่การ์ดผลหรือที่ช่อง Action ก่อนเกมเดินต่อ`); } }
       else if (m.kind === 'skill' && typeof SkillUse !== 'undefined') SkillUse.onMessage(m);
       else if (m.fx) setTimeout(()=>Fx.play(m.fx), m.kind === 'roll' ? ROLL_SHOW_MS : 0); }
     if (this.prompting){ const pm = Table.chat.find(x=>x.id === this.prompting); if (!pm || this.resolved(pm)){ this.prompting = null; modal(null); toast('การโจมตีนี้มีคนตัดสินผลไปแล้ว'); } }
@@ -46144,17 +46388,17 @@ const Combat = {
         for (const o of got){ const id = `${al.id}:${ff.id}:${o.key}`; fb.opts.push({id, f: ff, o, eff: o.eff || {}, label: `${ff.th}: ${o.label}`, on: own(st.feat, id) ? !!st.feat[id] : !!o.on, off: false, group: null, only: null}); } }
       const E = cbMergeEff(fb.opts.filter(p=>p.on)); const blaze = (enc && t.ablaze === r.enc.round) ? 2 : 0;
       return {fb, E, reflex: base.reflex + E.reflex + st.rx.reflex, pd: Math.max(0, base.pd + E.pd + Math.max(0, cbInt(t.pdx)) + st.pdGm), blaze}; };
-    const plan = (kind, K)=>{ K = K || calc(); const rs = this.defReasons(t, f, st, K.E, cv)[kind].map(x=>Object.assign(x, {on: !st.off[kind + x.key]})); const gb = rs.some(x=>x.kind === 'gb' && x.on); const dis = rs.some(x=>x.kind === 'dis' && x.on) || st.disX; const adv = (st.advX || K.E.adv) && !(kind === 'parry' && gb);
+    const plan = (kind, K)=>{ K = K || calc(); const rs = this.defReasons(t, f, st, K.E, cv)[kind].map(x=>Object.assign(x, {on: (x.kind === 'gb' && !gm) ? true : !st.off[kind + x.key]})); const gb = rs.some(x=>x.kind === 'gb' && x.on); /* v1.32: Guard Break มาจากการโจมตีของอีกฝ่าย ยกเว้นได้เฉพาะ GM */ const dis = rs.some(x=>x.kind === 'dis' && x.on) || st.disX; const adv = (st.advX || K.E.adv) && !(kind === 'parry' && gb);
       const mode = adv && dis ? 'normal' : adv ? 'adv' : dis ? 'dis' : 'normal'; const pd = (kind === 'parry' && !gb) ? K.pd : 0;
       const n = kind === 'parry' ? (mode === 'dis' ? 2 : parryDiceCount(pd, mode === 'adv')) : (mode === 'normal' ? 2 : 3);
-      return {rs, gb, mode, pd, n, reflex: K.reflex}; };
+      return {rs, gb, mode, pd, n, reflex: K.reflex, pdAll: K.pd}; };
     const used = !!(enc && t.pd && t.pd.round === r.enc.round);
     const lead = (kind)=> !pref || pref === 'both' || pref === kind; // ปุ่มที่ตรงกับสแตตบล็อกเป็นปุ่มเด่น
     const draw = ()=>{
       clear(box); const redraw = draw; const K = calc();
       box.append(...cbKids(h('h3',{class:'def-title',title:'ลากหัวข้อนี้เพื่อย้ายหน้าต่าง',text:`🛡 ${f.a.name} โจมตี ${t.name}`})));
       box.append(...cbKids(h('div',{class:'def-atk'}, h('div',{class:'row',style:'gap:8px;justify-content:center'}, renderDice({dice: m.roll.dice || [], keptIdx: m.roll.keptIdx || []}), h('b',{class:'num',text:`เต๋า ${sum}${cv !== sum ? ' → CV ' + cv : ''}`}), tag(partLabel(part) + (precise ? ' (เล็ง)' : ''), 'neg'), (m.roll.double || f.perfect) ? tag('Perfect Strike', 'prop') : null),
-        h('div',{class:'dim',style:'font-size:12.5px;margin-top:4px',text:`${f.w.name} · ${f.mode === 'melee' ? 'ประชิด' : f.mode === 'thrown' ? 'ขว้าง' : 'ยิง'} ระยะ ${f.m} ม. · ถ้าโดน ${f.w.dmg}${f.w.stat ? ' ' + signed(f.w.stat) + ((m.roll.double || f.perfect) ? '×' + (cbInt(f.w.mul, 2)) : '') : ''}${f.w.bonus ? ' ' + signed(f.w.bonus) : ''} ${f.w.dtype}${f.w.ap ? ' · Armor Penetrate' : ''}${f.w.gb ? ' · Guard Break' : ''}${f.w.nonLethal ? ' · Non-Lethal' : ''}`}))));
+        h('div',{class:'dim def-wline',style:'font-size:12.5px;margin-top:4px'}, `${f.w.name} · ${f.mode === 'melee' ? 'ประชิด' : f.mode === 'thrown' ? 'ขว้าง' : 'ยิง'} ระยะ ${f.m} ม. · ถ้าโดน ${f.w.dmg}${f.w.stat ? ' ' + signed(f.w.stat) + ((m.roll.double || f.perfect) ? '×' + (cbInt(f.w.mul, 2)) : '') : ''}${f.w.bonus ? ' ' + signed(f.w.bonus) : ''} ${f.w.dtype}`, cbProp(`${f.w.ap ? ' · Armor Penetrate' : ''}${f.w.gb ? ' · Guard Break' : ''}`), f.w.nonLethal ? ' · Non-Lethal' : ''))));
       if (st.view === 'skill'){ this.defSkillView(box, m, t, st, redraw, plan, go, a); return; }
       const why = blocked(); const lock = !!why && !st.force;
       if (why) box.append(...cbKids(h('div',{class:'atkc-note bad',text:`${t.name} ติด ${why} จึงป้องกันไม่ได้`}), gm ? cbCheck('ให้ป้องกันได้ (GM ตัดสิน)', st.force, (v)=>{ st.force = v; redraw(); }, {class:'fld chk def-force'}) : null));
@@ -46176,10 +46420,12 @@ const Combat = {
       const pText = (pp.mode === 'dis' ? `ทอย 2d6 ต้องได้ ${sum} พอดี (Perfect Parry)` : `ทอย ${pp.n}d6${pp.n > 2 ? ' เลือก 2 ลูก' : ''} กันได้เมื่อผลรวมเป็น ${nums.join(' หรือ ')}`) + aimNote;
       const eText = `ทอย ${ev.n}d6${ev.mode === 'dis' ? ' ใช้ 2 ลูกต่ำสุด' : ev.mode === 'adv' ? ' เลือก 2 ลูก' : ''} บวก Reflex ${signed(K.reflex)} ต้องถึง ${cv}`;
       const featBox = (p)=>{ const el = cbCheck(p.label, p.on, (v)=>{ st.feat[p.id] = v; redraw(); }, {class:'fld chk rs-feat' + (p.off ? ' off' : ''),dataset:{feat:p.id},title:String(p.f.text || '').slice(0, 500)}); if (p.off) el.querySelector('input').disabled = true; return el; };
-      const col = (kind, pl, title, text, extra)=>h('div',{class:'def-col'}, h('button',{class:(lead(kind) ? 'primary ' : '') + 'def-' + kind,disabled: lock,onclick:()=>go(kind),text:title}), h('div',{class:'dim def-how',text:text}), extra || null, pl.rs.map(x=>cbCheck(x.label, x.on, (v)=>{ st.off[kind + x.key] = !v; redraw(); }, {class:'fld chk rs-' + x.kind})), K.fb.opts.filter(p=>p.only === kind).map(featBox));
+      const col = (kind, pl, title, text, extra)=>h('div',{class:'def-col'}, h('button',{class:(lead(kind) ? 'primary ' : '') + 'def-' + kind,disabled: lock,onclick:()=>go(kind),text:title}), h('div',{class:'dim def-how',text:text}), extra || null, pl.rs.map(x=>{ const el = cbCheck(cbProp(x.label), x.on, (v)=>{ st.off[kind + x.key] = !v; redraw(); }, {class:'fld chk rs-' + x.kind,dataset:{key:x.key}}); if (x.kind === 'gb' && !gm){ el.querySelector('input').disabled = true; el.title = 'Guard Break มาจากการโจมตีของอีกฝ่าย GM เป็นคนยกเว้นให้ได้'; } return el; }), K.fb.opts.filter(p=>p.only === kind).map(featBox));
       // Parry Dice ตายตัว: อุปกรณ์และความสามารถ บวกที่ GM ให้เพิ่ม (ผู้เล่นไม่ได้เลือกจำนวนเอง)
       const pdBits = [`อุปกรณ์และความสามารถ ${base.pd + K.E.pd}`]; if (cbInt(t.pdx) > 0) pdBits.push(`GM ให้ไว้ที่หมาก ${cbInt(t.pdx)}`); if (st.pdGm) pdBits.push(`GM ให้ครั้งนี้ ${st.pdGm}`);
-      const pdRow = h('div',{class:'def-pdrow'}, h('span',{class:'dim',text:`Parry Dice ${pp.gb ? '0 (Guard Break)' : K.pd + ' ลูก'}${(cbInt(t.pdx) > 0 || st.pdGm) ? ' = ' + pdBits.join(' + ') : ''}`}),
+      // v1.32: บรรทัดนี้บอกจำนวนที่ใช้ทอยจริง · Guard Break ตัดทุกลูก · Parry ที่ติด Disadvantage ทอย 2d6 เปล่า Parry Dice จึงไม่ได้ใช้
+      const pdSay = pp.gb ? (K.pd > 0 ? `0 (Guard Break ตัด Parry Dice ${K.pd} ลูกจากอุปกรณ์และความสามารถ)` : '0 (Guard Break)') : (pp.mode === 'dis' && K.pd > 0) ? `${K.pd} ลูก ไม่ได้ใช้ครั้งนี้ (Parry ติด Disadvantage ทอย 2d6 เปล่า)` : `${K.pd} ลูก`;
+      const pdRow = h('div',{class:'def-pdrow'}, h('span',{class:'dim'}, 'Parry Dice ', cbProp(pdSay), (cbInt(t.pdx) > 0 || st.pdGm) ? ' = ' + pdBits.join(' + ') : ''),
         gm ? h('span',{class:'row def-pdgm',style:'gap:4px;display:inline-flex',title:'GM ให้ Parry Dice เพิ่มสำหรับการป้องกันครั้งนี้'}, h('button',{class:'small def-pdminus',disabled: st.pdGm <= 0,onclick:()=>{ st.pdGm = Math.max(0, st.pdGm - 1); redraw(); },text:'−'}), h('span',{class:'dim',text:'GM ให้เพิ่ม'}), h('button',{class:'small def-pdplus',disabled: st.pdGm >= 3,onclick:()=>{ st.pdGm = Math.min(3, st.pdGm + 1); redraw(); },text:'+'})) : null);
       box.append(...cbKids(h('div',{class:'def-cols'}, col('parry', pp, `🛡 Parry ${pp.n}d6`, pText, pdRow), col('evade', ev, `💨 Evade ${ev.n}d6${K.reflex ? ' ' + signed(K.reflex) : ''}`, eText, null))));
       const shared = K.fb.opts.filter(p=>!p.only); if (shared.length) box.append(...cbKids(h('div',{class:'def-feats'}, shared.map(featBox))));
@@ -46193,7 +46439,7 @@ const Combat = {
     /* ตัวเลือกที่ส่งให้ขั้นตัดสินผล: ตัวปรับความเสียหาย ผลของ Reaction และ Trait ที่ติ๊กไว้ */
     const optFor = (kind, K)=>{ const on = K.fb.opts.filter(p=>p.on && (!p.only || p.only === kind)); const onOk = on.filter(p=>p.o.use && p.eff.parryDmg); // จำนวนครั้งของผลที่เกิดเมื่อป้องกันสำเร็จ หักตอนผลนั้นเกิดจริง
       const now = on.filter(p=>p.o.use && !p.eff.tempHp && !p.eff.reduce && !p.eff.parryDmg), onHit = on.filter(p=>p.o.use && (p.eff.tempHp || p.eff.reduce)); const Ek = cbMergeEff(on);
-      const adjL = []; if (st.advX) adjL.push('Advantage'); if (st.disX) adjL.push('Disadvantage'); if (st.weak) adjL.push('แพ้ทาง ×2'); if (st.resist) adjL.push(`ลดเพิ่ม ${st.resist}`); if (st.pdGm) adjL.push(`GM ให้ Parry Dice +${st.pdGm}`); if (st.force) adjL.push('GM ให้ป้องกันได้');
+      const adjL = []; if (st.advX) adjL.push('Advantage'); if (st.disX) adjL.push('Disadvantage'); if (st.weak) adjL.push('แพ้ทาง ×2'); if (st.resist) adjL.push(`ลดเพิ่ม ${st.resist}`); if (st.pdGm) adjL.push(`GM ให้ Parry Dice +${st.pdGm}`); if (st.force) adjL.push('GM ให้ป้องกันได้'); if (kind === 'parry' && gm && st.off.parrygb && this.defReasons(t, f, st, K.E, cv).parry.some(x=>x.kind === 'gb')) adjL.push('GM ยกเว้น Guard Break');
       return {weak: st.weak, resist: st.resist + K.E.reduce + st.rx.reduce + K.blaze, min1: K.E.min1, armorAdd: K.E.armor + st.rx.armor, tempHp: st.rx.tempHp, tempKeep: K.E.tempHp, immune: st.rx.immune, absorb: st.rx.absorb, sanity: st.rx.sanity, skill: st.skill, flex: !!st.flex && kind === 'evade', evadeBy5: K.E.evadeBy5,
         feats: on.map(p=>String(p.label).slice(0, 180)).slice(0, 8), adj: adjL, pre: st.pre.slice(0, 6), flags: {boto: K.E.set.some(x=>x.k === 'boto'), iflame: K.E.set.some(x=>x.k === 'iflame'), rhythmUp: Ek.set.some(x=>x.k === 'rhythmUp'), mwater: Ek.set.some(x=>x.k === 'mwater')},
         okTemp: Ek.okTemp, okNotes: Ek.notes.slice(0, 3), parryDmg: Ek.parryDmg,
@@ -46220,7 +46466,7 @@ const Combat = {
           if (used && rr.sum === sum) j = total >= cv ? {cls: 'res-full', text: `Evade สำเร็จ (${total} ถึง ${cv})`} : {cls: 'res-fail', text: `Evade ไม่สำเร็จ (${total} ต่ำกว่า ${cv} และรอบนี้ใช้ Perfect Defense ไปแล้ว) โดน${partLabel(part)}`};
         }
         const ok = /res-(full|crit)/.test(j.cls || ''); const perfect = j.cls === 'res-crit';
-        this.resolve(m, {kind, success: ok, perfect, roll: cbRollOf(rr), mode: pl.mode, mod, total, text: j.text, cls: j.cls, label: lab, pd: pl.pd, skill: st.skill}, opt);
+        this.resolve(m, {kind, success: ok, perfect, roll: cbRollOf(rr), mode: pl.mode, mod, total, text: j.text, cls: j.cls, label: lab, pd: pl.pd, gbCut: (kind === 'parry' && pl.gb) ? pl.pdAll : null, skill: st.skill}, opt);
       }, label);
     };
     /* แสดงกรอบนี้ในหน้าต่าง: ปิดด้วยปุ่ม "ไว้ก่อน" เท่านั้น กันกดพลาดนอกกรอบ · เรียกซ้ำได้หลังหน้าต่างใช้ทักษะปิด · ลากหัวข้อเพื่อย้ายได้ */
@@ -46440,11 +46686,13 @@ const Combat = {
     } else {
       headline = def.kind === 'skill' ? `กันด้วย ${def.skill || 'ทักษะ'}` : def.perfect ? (def.kind === 'parry' ? 'Perfect Parry' : 'Perfect Evade') : (def.kind === 'parry' ? 'Parry สำเร็จ' : 'หลบพ้น');
       lines.push(def.text || headline);
-      if (def.perfect){ lines.push(`${t.name} ได้ 1 Swift Action ทันที`); if (enc){ t.pd = {round: r.enc.round}; Act.grant(t, 's', 1); } }
+      // v1.32 (Non ตัดสิน 17 พ.ย. 2026): Swift Action จาก Perfect Parry และ Perfect Evade ต้องใช้ทันที ไม่ใช้ก็หาย (Act.grantNow เก็บแยกจากช่องของเทิร์น ปุ่มใช้อยู่ที่การ์ดผลนี้)
+      if (def.perfect){ lines.push(`${t.name} ได้ 1 Swift Action ที่ต้องใช้ทันที ไม่ใช้จะหายไป`); if (enc){ t.pd = {round: r.enc.round}; if (Act.grantNow(t, 's', def.kind === 'parry' ? 'Perfect Parry' : 'Perfect Evade', 'clash-' + m.id)) fol.now = 1; } }
       if (def.kind === 'parry'){ for (const ln of this.parryNotes(t, def)) lines.push(ln);
         if (a && ['Large','Huge','Colossal'].includes(a.size)) lines.push(`Parry การโจมตีจากศัตรูขนาด ${a.size}: GM ตัดสินว่ารุนแรงพอให้อาวุธที่ใช้ Parry เสีย Durability 1 ไหม`);
         if ((Feats.has(t, 'Blade Master') || Feats.has(t, 'Blade Master II')) && this.weaponsOf(t).some(x=>x.props && x.props.rip && x.src !== 'custom' && !x.broken)){ t.bmps = 1; lines.push(`Blade Master: Parry ด้วยอาวุธมีคมสำเร็จ การโจมตีประชิดครั้งถัดไปของ ${t.name} ได้ผลของ Proficiency นี้`); } }
-      if (def.kind === 'evade' && o.evadeBy5 && def.total != null && def.total - cv >= 5 && enc){ Act.grant(t, 'b', 1); lines.push(`เมฆาไร้ลักษณ์: หลบได้สูงกว่า CV ${def.total - cv} แต้ม ${t.name} ได้ Basic Action 1 ทันที`); }
+      // กระบวนท่าเมฆาไร้ลักษณ์เขียนว่า "ได้รับ Basic Action (AP) 1 แต้ม ทันที" ถ้อยคำเดียวกับ Perfect Defense จึงใช้กติกาเดียวกัน: ต้องใช้ทันที (เว็บตีความ รอ Non ยืนยัน)
+      if (def.kind === 'evade' && o.evadeBy5 && def.total != null && def.total - cv >= 5 && enc){ if (Act.grantNow(t, 'b', 'เมฆาไร้ลักษณ์', 'clash-' + m.id)) fol.now = 1; lines.push(`เมฆาไร้ลักษณ์: หลบได้สูงกว่า CV ${def.total - cv} แต้ม ${t.name} ได้ Basic Action 1 ที่ต้องใช้ทันที ไม่ใช้จะหายไป`); }
       if (o.flags && o.flags.boto && a){ t.boto = a.id; lines.push(`ระวังพวกรุ่นเก่า: การโจมตีครั้งถัดไปของ ${t.name} ใส่ ${f.a.name} ได้ Advantage และเป็น Perfect Strike`); }
       if (a && Feats.has(a, 'Tactical Sence')) a.missed = t.id;
       if (def.rootFoe && a) after.push(()=>this.applyHitCond(a, r, t, 'Rooted', null, {until: t.id}));
@@ -46463,6 +46711,7 @@ const Combat = {
       if (a && f.mode === 'melee' && cellDist(a, t) <= 1 && Feats.has(t, 'Muscle Memory')) fol.mm = true;
       floats.push({x: t.x, y: t.y, text: def.perfect ? 'Perfect!' : (def.kind === 'parry' ? 'Parry' : def.kind === 'evade' ? 'Evade' : 'Block'), cls: 'miss'});
     }
+    if (def.kind === 'parry' && def.gbCut != null) lines.push(`Guard Break: ${t.name} Parry แบบ Advantage ไม่ได้${cbInt(def.gbCut) > 0 ? ` และ Parry Dice ${cbInt(def.gbCut)} ลูกจากอุปกรณ์และความสามารถไม่ได้ใช้` : ''}`);
     if (o.sanity && cbExprOk(o.sanity)){ const x = cbRollExpr(o.sanity); const s0 = cbInt(t.san); const s1 = Math.max(0, s0 - Math.max(0, x.total)); if (t.sanMax) tokenVitals(t, 'san', s1); lines.push(`${String(o.immune || 'ทักษะ').slice(0, 60)}: ${t.name} เสีย Sanity ${x.rolls.length ? x.text : x.total}${t.sanMax ? ` (Sanity ${s0} → ${s1})` : ''}`); }
     if (Array.isArray(o.feats) && o.feats.length) lines.push('ฝ่ายรับใช้: ' + o.feats.map(x=>String(x).slice(0, 180)).join(' · ').slice(0, 500));
     if (Array.isArray(o.adj) && o.adj.length) lines.push('ฝ่ายรับปรับเอง: ' + o.adj.join(', ').slice(0, 200));
@@ -46538,7 +46787,7 @@ const Combat = {
         h('b',{class: m.hit ? 'res-fail' : (def.perfect ? 'res-crit' : 'res-full'),text:m.headline || ''})));
     const body = h('div',{class:'clash-lines'}); const rows = [];
     const resLines = Array.isArray(res.lines) ? res.lines : []; if (def.roll && def.text && !resLines.includes(def.text)) rows.push(h('div',{class:'dim',text:String(def.text).slice(0, 300)})); // ข้อความผลการป้องกันที่อยู่ในบรรทัดผลแล้วไม่แสดงซ้ำ
-    for (const ln of (Array.isArray(res.lines) ? res.lines : []).slice(0, 18)) rows.push(h('div',{text:String(ln).slice(0, 500)}));
+    for (const ln of (Array.isArray(res.lines) ? res.lines : []).slice(0, 18)) rows.push(h('div',null, cbProp(String(ln).slice(0, 500))));
     for (const row of (Array.isArray(res.tough) ? res.tough : []).slice(0, 8)) if (row && row.wound && row.wound.text) rows.push(h('div',{class:'desc',style:'font-size:11.5px'}, T(`${row.part ? partLabel(row.part) : ''}: ${String(row.wound.text).slice(0, 300)}`)));
     body.append(...cbKids(rows.slice(0, 20)));
     el.append(...cbKids(body));
@@ -46560,6 +46809,13 @@ const Combat = {
     }
     // การกระทำต่อเนื่องหลังรู้ผล: โจมตีซ้ำ โจมตีสวน และ Reaction ที่ใช้หลังป้องกันสำเร็จ
     const fol = (m.fol && typeof m.fol === 'object') ? m.fol : {}; const acts = [];
+    // v1.32: Action ที่ได้จากการป้องกันครั้งนี้ต้องใช้ทันที แถวนี้อยู่จนกว่าจะใช้ เลือกไม่ใช้ หรือเกมเดินต่อ (ช่องเดียวกันอยู่ใน Action Track ด้วย)
+    if (t && fol.now && Act.on() && Act.st(t).nm === m.id){ const ks = ACT_ORDER.filter(k=>Act.kindFor(t, k) === k && Act.nowLeft(t, k) > 0);
+      if (ks.length){ const can = this.controls(t); const row = h('div',{class:'row sugg nowrow',style:'gap:6px;margin-top:4px;align-items:center'}, h('span',{class:'nowtag',text:`⚡ ${t.name} ต้องใช้ ${ks.map(k=>ACT_DEF[k].full + (Act.nowWhy(t, k) ? ' จาก ' + Act.nowWhy(t, k) : '')).join(' และ ')} ทันที`}));
+        if (can){ for (const k of ks){ const b = h('button',{class:'small primary now-use',dataset:{k},onclick:()=>Act.click(t, k, false, b),text:`${ACT_DEF[k].ico} ใช้ ${ACT_DEF[k].full}`}); row.append(...cbKids(b)); }
+          row.append(...cbKids(h('button',{class:'small ghost now-skip',onclick:()=>Act.forfeit(t),text:'ไม่ใช้'}))); }
+        else row.append(...cbKids(h('span',{class:'dim',style:'font-size:12px',text:'รอเจ้าของหมากเลือก เกมเดินต่อเมื่อไรช่องนี้หาย'})));
+        el.append(...cbKids(row)); } }
     if (fresh && !m.hit && fol.btf && src && t && this.controls(src) && Feats.has(src, 'Born to Fight')) acts.push(h('button',{class:'small fol-btn fol-btf',onclick:()=>this.openAttack(src.id, t.id, {again: 'btf', act: 'c', pick: (m.w && m.w.name) || ''}),text:'🔁 เกิดมาเพื่อรบ: โจมตีซ้ำ (Cast Action, Disadvantage)'}));
     if (fresh && !m.hit && fol.mm && src && t && this.controls(t) && Feats.has(t, 'Muscle Memory')) acts.push(h('button',{class:'small fol-btn fol-mm',onclick:()=>this.openAttack(t.id, src.id, {again: 'mm', act: 'free'}),text:'↺ ความจำกล้ามเนื้อ: โจมตีสวน (Reaction)'}));
     if (fresh && !m.hit && fol.mw && src && t && this.controls(t) && t.stance && t.stance.id === 'Mirroring Water Stance') acts.push(h('button',{class:'small fol-btn fol-mw',onclick:()=>this.openAttack(t.id, src.id, {again: 'mw', act: 'free'}),text:'🌊 วารีสะท้อนเงา: โจมตีฉวยโอกาส (ไม่เสีย Action)'}));
@@ -46672,16 +46928,20 @@ function suSelfOnly(sk, mech){
   return /คุณ/.test(eff) && !SU_OTHER_RX.test(eff);
 }
 function suParse(sk){
-  if (!sk) return {saves: [], clashes: [], checks: [], dmg: [], heal: [], conds: [], tough: null, attack: null, rangeM: null, area: null, passive: false, reaction: false, half: false, self: false};
+  if (!sk) return {saves: [], clashes: [], checks: [], dmg: [], heal: [], conds: [], tough: null, attack: null, props: [], rangeM: null, area: null, passive: false, reaction: false, half: false, self: false};
   const eff = String(sk.effect || '').replace(/\\/g, ''); const type = String(sk.type || ''); let x;
   const ck = (sk.npc || sk.synthetic) ? null : sk.nameEn; if (!suParse.cache) suParse.cache = new Map();
   if (ck){ const hit = suParse.cache.get(ck); if (hit && hit.eff === eff && hit.type === type) return hit.m; }
-  const m = {saves: [], clashes: [], checks: [], dmg: [], heal: [], conds: [], tough: null, attack: null, rangeM: null, area: null, passive: /Passive/i.test(type), reaction: /Reaction/i.test(type), half: /สำเร็จ[^.]{0,40}ครึ่ง/.test(eff), self: false};
+  const m = {saves: [], clashes: [], checks: [], dmg: [], heal: [], conds: [], tough: null, attack: null, props: [], rangeM: null, area: null, passive: /Passive/i.test(type), reaction: /Reaction/i.test(type), half: /สำเร็จ[^.]{0,40}ครึ่ง/.test(eff), self: false};
   const rxS = /([A-Za-z][A-Za-z&' ]*?) Saving Throw \(DC ?=? ?([^)]*)\)/g; while ((x = rxS.exec(eff)) && m.saves.length < 3) m.saves.push({stat: x[1].trim(), dc: x[2].trim()});
   const rxC = /([A-Za-z][A-Za-z&']*) (Clash|Challenge) ([A-Za-z][A-Za-z&']*)/g; while ((x = rxC.exec(eff)) && m.clashes.length < 2){ const alt = /^\s*หรือ\s*([A-Z]{3})\b/.exec(eff.slice(x.index + x[0].length)); m.clashes.push({a: x[1], kind: x[2], b: x[3], bAlt: (alt && alt[1] !== x[3]) ? alt[1] : null}); }
   const rxK = /([A-Za-z][A-Za-z&' ()]*?) Check \(DC ?=? ?([^)]*)\)/g; while ((x = rxK.exec(eff)) && m.checks.length < 3) m.checks.push({stat: x[1].trim(), dc: x[2].trim()});
   const rxD = /(\d+d\d+|\d+)\s*(?:\+\s*([A-Za-z]+)(?: Mod\.?)?\s*)?([A-Z][A-Za-z]+) (?:Damage|DMG)|(\d+d\d+|\d+)\s*PDMG/g;
-  while ((x = rxD.exec(eff)) && m.dmg.length < 4){ if (x[4]){ m.dmg.push({expr: x[4], mod: null, type: 'Physical'}); continue; } if (/^Tough/.test(x[3])){ if (!m.tough) m.tough = x[1]; continue; } if (x[3] === 'All') continue; m.dmg.push({expr: x[1], mod: x[2] || null, type: x[3] === 'Sanity' ? 'Sanity' : cbNormType(x[3])}); }
+  while ((x = rxD.exec(eff)) && m.dmg.length < 4){ if (x[4]){ m.dmg.push({expr: x[4], mod: null, type: 'Physical'}); continue; } if (/^Tough/.test(x[3])){ if (!m.tough) m.tough = x[1]; continue; } if (x[3] === 'All') continue;
+    // v1.32: "ทำ 1d3 Fire Damage เพิ่มเติม" (ลิ่มอัคคี) กับ "สร้างความเสียหายเพิ่มเติมอีก 2 Plasma Damage" (ศรพลาสม่า) คือความเสียหายที่เพิ่มจากการโจมตี ไม่ใช่ความเสียหายของการโจมตีเอง · sure = เกิดทุกครั้งที่โดน (ไม่มีเงื่อนไขอื่นนอกจาก On-Hit)
+    const aft = eff.slice(x.index + x[0].length, x.index + x[0].length + 14), bef = eff.slice(Math.max(0, x.index - 24), x.index); const extra = /^\s*เพิ่มเติม/.test(aft) || /เพิ่มเติม(?:อีก)?\s*$/.test(bef) || /เพิ่มอีก\s*$/.test(bef);
+    const hd0 = eff.slice(0, x.index); const snt = hd0.slice(Math.max(hd0.lastIndexOf('. '), hd0.lastIndexOf('·')) + 1); const sure = extra && !/(?:หาก|เมื่อ|ถ้า)(?!\s*(?:คุณ)?(?:ทำการ)?(?:โจมตี)?\s*(?:Attack\s*)?On-?[Hh]it)/.test(snt);
+    const dmo = {expr: x[1], mod: x[2] || null, type: x[3] === 'Sanity' ? 'Sanity' : cbNormType(x[3])}; if (extra){ dmo.extra = true; if (sure) dmo.sure = true; } m.dmg.push(dmo); }
   const rxH = /ฟื้นฟู\s*(?:(HP|MP|Sanity)\s*)?(\d+d\d+(?:\s*\+\s*\d+)?|\d+)\s*(HP|MP|Sanity)?/g; while ((x = rxH.exec(eff)) && m.heal.length < 2){ const res = x[1] || x[3]; if (!res) continue; m.heal.push({expr: x[2].replace(/\s+/g, ''), res: res === 'MP' ? 'mp' : res === 'HP' ? 'hp' : 'san'}); }
   // ทักษะที่ "ทำ Melee Attack" คือการโจมตี · ประโยคเงื่อนไข (หากทำ เมื่อทำ ทุกครั้งที่คุณทำ) เป็นบัฟของการโจมตีครั้งอื่น ไม่เปิดหน้าต่างโจมตี
   const rxA = /(?:^|ทำการ\s*|ทำ\s*|ด้วยการ\s*)(Melee|Rang(?:e|ed)) Attack/g; let am;
@@ -46689,6 +46949,11 @@ function suParse(sk){
     const head = eff.slice(0, am.index); const sent = head.slice(Math.max(head.lastIndexOf('.'), head.lastIndexOf('·')) + 1); if (/(?:เมื่อ|หาก|ถ้า|ทุกครั้งที่)\s*(?:ศัตรู|เป้าหมาย|มี|พันธมิตร|ตัวละคร)/.test(sent)) continue; // การโจมตีของคนอื่น (เช่น "เมื่อศัตรู...ทำการ Melee Attack") ไม่ใช่การโจมตีของผู้ใช้ทักษะ
     m.attack = am[1] === 'Melee' ? 'melee' : 'ranged'; break; }
   if (m.passive) m.attack = null; // ทักษะติดตัวไม่ใช่การกดโจมตี
+  // v1.32 (Non ถาม 17 พ.ย. 2026 "ทำไมเอฟเฟค Guard Break ไม่ยกเลิกผลของ Parry Dice ที่ได้รับจาก item"): คุณสมบัติอาวุธที่ข้อความทักษะให้กับการโจมตีของทักษะเอง ต้องติดไปถึงหน้าต่างโจมตี
+  //   "การโจมตีนี้ได้รับคุณสมบัติ Armor Penetrate และ Guard Break" (ลิ่มอัคคี) · "การโจมตีนี้จะมีสถานะ Guard Break ..." (ตัดคมวายุ) · "ทำ Range Attack Armor Penetrate ที่..." (ยิงทะลวง)
+  if (m.attack){ const segs = []; let pm; const rxP1 = /การโจมตี(?:นี้|ครั้งนี้)(?:จะ)?\s*(?:ได้รับ|มี)\s*(?:คุณสมบัติ|สถานะ)\s*([^.·]{0,80})/g; while ((pm = rxP1.exec(eff))) segs.push(pm[1].split(/หาก|เมื่อ|นอกจาก|ซึ่ง|แต่/)[0]);
+    const rxP2 = /(?:Melee|Rang(?:e|ed)) Attack\s+((?:(?:Armor Penetrate|Guard Break|Rip|Impact|Impale)(?:\s*(?:,|และ)\s*)?)+)/g; while ((pm = rxP2.exec(eff))) segs.push(pm[1]);
+    for (const [k, rx] of [['ap', /\bArmor Penetrate\b/], ['gb', /\bGuard Break\b/], ['rip', /\bRip\b/], ['impact', /\bImpact\b/], ['impale', /\bImpale\b/]]) if (segs.some(sg=>rx.test(sg))) m.props.push(k); }
   m.conds = cbFindConds(eff).slice(0, 5);
   const rg = /ระยะ(?:ไม่เกิน)?\s*(\d+)\s*เมตร/.exec(eff); if (rg) m.rangeM = +rg[1];
   const ar = /รัศมี\s*(\d+)\s*เมตร/.exec(eff); const sq = /(\d+)\s*x\s*(\d+)\s*เมตร/.exec(eff);
@@ -46770,7 +47035,7 @@ const SkillUse = {
     if (search){ search.value = this.q; search.oninput = ()=>{ this.q = search.value; drawChips(); }; }
     box.append(...cbKids(h('h3',{class:'row',style:'justify-content:space-between;gap:8px'}, h('span',{text:'🎮 แผงบังคับตัวละคร'}), h('span',{class:'row',style:'gap:6px'}, who, col ? null : search, h('button',{class:'small ghost skb-toggle',title: col ? 'กางแผงบังคับ' : 'พับแผงบังคับ',onclick:()=>{ this.setCollapsed(!col); renderTable(); },text: col ? '▸ กาง' : '▾ พับ'})))));
     // แถวสถานะ: ค่าชีวิต สภาวะ Action Track และปุ่มจบเทิร์น (เห็นแม้พับแผง)
-    const turnBtn = enc ? ((gm || Table.localMode) ? h('button',{class:'small primary dock-next',title:'จบเทิร์นของหมากปัจจุบัน แล้วเริ่มเทิร์นของหมากถัดไป',onclick:()=>advanceTurn(r),text:'เทิร์นถัดไป →'}) : (myTurn && ownsTok(Act.holder(t)) ? h('button',{class:'small primary dock-next endturn2',title:'จบเทิร์นของคุณ ส่งต่อให้หมากถัดไปในลำดับ',onclick:()=>advanceTurn(r),text:'จบเทิร์น →'}) : null)) : null;
+    const turnBtn = enc ? ((gm || Table.localMode) ? h('button',{class:'small primary dock-next',title:'จบเทิร์นของหมากปัจจุบัน แล้วเริ่มเทิร์นของหมากถัดไป',onclick:()=>advanceTurnAsk(r),text:'เทิร์นถัดไป →'}) : (myTurn && ownsTok(Act.holder(t)) ? h('button',{class:'small primary dock-next endturn2',title:'จบเทิร์นของคุณ ส่งต่อให้หมากถัดไปในลำดับ',onclick:()=>advanceTurnAsk(r),text:'จบเทิร์น →'}) : null)) : null;
     const curT = enc ? (r.tokens || []).find(x=>x.id === Act.curId(r)) : null;
     box.append(...cbKids(h('div',{class:'row dock-status'}, h('span',{class:'dock-vit num',title:'HP ของหมากที่บังคับอยู่',text:`HP ${cbInt(t.hp)}/${cbInt(t.hpMax)}`}), t.sanMax ? h('span',{class:'dock-vit num san',text:`SAN ${cbInt(t.san)}/${cbInt(t.sanMax)}`}) : null,
       (t.conds || []).length ? h('span',{class:'dock-conds',title:(t.conds || []).map(c=>c.id + (c.lv ? ' ' + c.lv : '')).join(', '),text:(t.conds || []).map(c=>condIcon(c.id) + (c.lv ? c.lv : '')).join(' ')}) : null,
@@ -46867,7 +47132,7 @@ const SkillUse = {
       const firstLeft = kinds.find(k=>Act.left(t, k) > 0) || kinds[0] || null;
       const def = react ? 'free' : (!myTurn && (ak.reaction || !kinds.length)) ? 'free' : comboOk ? 'free' : (firstLeft || 'free');
       out.kind = st.act === 'auto' ? def : st.act; if (!out.opts.some(o=>o[0] === out.kind)) out.kind = def;
-      if (!out.block && out.kind !== 'free' && !myTurn) out.block = `ยังไม่ถึงเทิร์นของ ${t.name} ทักษะนี้ใช้ ${ACT_DEF[Act.kindFor(t, out.kind)].full} จึงใช้ได้ในเทิร์นของตัวเอง`;
+      if (!out.block && out.kind !== 'free' && !myTurn && !(Act.nowLeft(t, out.kind) > 0)) out.block = `ยังไม่ถึงเทิร์นของ ${t.name} ทักษะนี้ใช้ ${ACT_DEF[Act.kindFor(t, out.kind)].full} จึงใช้ได้ในเทิร์นของตัวเอง`; // v1.32: ถือ Action ที่ต้องใช้ทันทีชนิดเดียวกัน ใช้ทักษะนอกเทิร์นได้ด้วยช่องนั้น
       if (!out.block && out.kind === 'free' && ak.combo && !ak.reaction && !react && cbInt(Act.flag(t, 'combo')) > 0 && !(typeof Feats !== 'undefined' && Feats.has(t, 'Bloodthirsty Beast Stance'))) out.block = 'ใช้ [คอมโบ] แบบ Free Action ไปแล้วในเทิร์นนี้ (ได้เทิร์นละครั้ง)';
     }
     const add = (k)=>{ const kk = Act.kindFor(t, k); out.need[kk] = (out.need[kk] || 0) + 1; };
@@ -47023,6 +47288,7 @@ const SkillUse = {
     const ap = this.actPlan(t, st); const forced = !!(ap.block && st.force && gm); if (ap.block && !forced){ toast(ap.block); return false; }
     const paid = this.pay(t, c, d, st); if (!paid.ok){ toast(paid.msg); return false; }
     // หัก Action ธงของเทิร์น ขีดจำกัดจำนวนครั้ง และตัวนับของสิ่งที่เปลี่ยนค่าร่าย
+    if (ap.enc && !(st.extra && st.extra.react) && !st.ak.reaction) Act.lapse(r, t); // v1.32: หมากนี้ใช้ทักษะที่ไม่ใช่การตอบโต้ = เกมเดินต่อ Action ที่ต้องใช้ทันทีของหมากอื่นหายไป
     if (ap.enc && !forced){ for (const [kk, n] of Object.entries(ap.need)) for (let i = 0; i < n; i++) Act.spend(t, kk); if (ap.kind === 'free' && st.ak.combo && !(st.extra && st.extra.react) && !st.ak.reaction) Act.setFlag(t, 'combo', 1); }
     this.limitMark(t, c, st);
     for (const md of st.costMods) if (st.mods[md.id]){ if (md.clear) delete t[md.clear]; if (md.use && c && Store.isMine(c) && Store.chars.includes(c) && c.current){ c.current.uses = (c.current.uses && typeof c.current.uses === 'object') ? c.current.uses : {}; c.current.uses[md.useKey || ('cost:' + md.id + ':' + (sk ? sk.nameEn : ''))] = {n: 1, per: md.use.per}; Store.upsert(c); } }
@@ -47044,13 +47310,18 @@ const SkillUse = {
     Table.post({kind: 'skill', who, text: `${who} ใช้ ${label}${tg.length ? ' ใส่ ' + tg.map(x=>x.name).join(', ') : ''}`, sk: (sk && !sk.npc && !sk.synthetic) ? sk.nameEn : null, label, hue, caster: {id: t.id, name: who}, targets: tg.map(x=>({id: x.id, name: x.name})), cell: st.cell || null,
       cost: paid.paid, costNote, mech, note: sk ? (sk.synthetic ? suClean(sk.effect, 600) : (sk.npc && st.reveal) ? suClean(sk.effect, 600) : '') : suClean(cu.text, 600), react: react || null, of: (st.extra && typeof st.extra.of === 'string') ? st.extra.of : null, fx, gmOnly: false});
     if (sk && st.ak.stance){ if (!(t.stance && t.stance.id === sk.nameEn)) delete t.rhythm; t.stance = {id: sk.nameEn, th: skTh(sk)}; if (!t.hidden) Table.post({kind: 'sys', who: '', text: `${t.name} ตั้งกระบวนท่า ${skTh(sk)}`}); }
+    if (sk && !sk.npc && !sk.synthetic && typeof Feats !== 'undefined'){ const bl = Feats.buffStart(t, sk); if (bl && !t.hidden) Table.post({kind: 'sys', who: '', text: bl}); } // v1.32: ทักษะบัฟที่ระบบจำให้ (พละกำลังเหนือธรรมชาติ)
     if (unhide){ for (const idc of ['Hidden', 'Invisible']){ const hc = (t.conds || []).find(x=>x.id === idc); if (hc) removeCond(t, r, hc, 'ร่ายเวทแล้ว'); } if (t.hidden){ t.hidden = false; Table.post({kind: 'sys', who: '', text: `${t.name} ปรากฏตัวที่ (${t.x},${t.y}) หลังร่ายเวทจากการซ่อนตัว`}); } }
     Table.save();
     const extra = st.extra; if (ui){ this.st = null; this.pick = false; this.hint(null); modal(null); }
     if (extra && extra.done){ extra.done(); return true; }
-    if (mech.attack && !react){ const dm = mech.dmg[0]; const target = tg.find(x=>x.id !== t.id); // Reaction ที่ใช้ตอบโต้การโจมตีไม่เปิดหน้าต่างโจมตีเอง (การโจมตีสวนมีปุ่มของมันในการ์ดผล)
+    if (mech.attack && !react){ const target = tg.find(x=>x.id !== t.id); // Reaction ที่ใช้ตอบโต้การโจมตีไม่เปิดหน้าต่างโจมตีเอง (การโจมตีสวนมีปุ่มของมันในการ์ดผล)
+      // v1.32: ความเสียหายของการโจมตีเอง = ก้อนแรกที่ไม่ใช่ "เพิ่มเติม" · ทักษะที่มีแต่ความเสียหายเพิ่มเติม (ลิ่มอัคคี) คือการโจมตีด้วยอาวุธของตัวเอง แล้วบวกลูกเต๋าเพิ่มเมื่อโดน
+      const all = ((src && src.dmg) || []).slice(0, 4).map(x=>{ const mv = x.mod ? suStatMod(x.mod, c, d, t) : 0; return {expr: x.expr, modVal: mv == null ? 0 : mv, type: x.type, extra: !!x.extra, sure: !!x.sure}; });
+      const dm = all.find(x=>!x.extra) || null; const plus = all.filter(x=>x.extra && x.sure && cbExprOk(x.expr)).slice(0, 2); const props = Array.isArray(src && src.props) ? src.props.slice(0, 5) : [];
       const weapon = dm ? Object.assign(cbParseWeapon(label, ''), {found: true, src: 'skill', dmg: dm.modVal ? (/d/i.test(dm.expr) ? `${dm.expr}${signed(dm.modVal)}` : String(cbInt(dm.expr) + dm.modVal)) : dm.expr, dtypes: [dm.type === 'Sanity' ? 'Physical' : dm.type], physical: cbIsPhysical(dm.type), statKind: 'none', conds: mech.conds, hits: [], text: sk ? (sk.effect || '') : cu.text}) : null;
-      setTimeout(()=>Combat.openAttack(t.id, target ? target.id : null, {weapon, mode: mech.attack, skill: label}), 60); }
+      const bits = []; if (props.length) bits.push('การโจมตีนี้ได้ ' + props.map(k=>CB_PROP_LABEL[k] || k).join(' และ ')); if (plus.length) bits.push('โดนแล้วความเสียหาย ' + plus.map(x=>`+${x.expr} ${x.type}`).join(' '));
+      setTimeout(()=>Combat.openAttack(t.id, target ? target.id : null, {weapon, mode: mech.attack, skill: label, props, dmgDice: plus.map(x=>x.expr), skNote: bits.length ? `${label}: ${bits.join(' · ')}` : ''}), 60); }
     return true;
   },
   /* ใช้ทักษะทันทีโดยไม่เปิดหน้าต่างยืนยัน (Reaction ที่ระบบรู้จักในหน้าต่างป้องกัน): ค่าร่ายที่มีทางเลือกหรือสิ่งที่เปลี่ยนค่าร่ายใช้ค่าตั้งต้น คืน true เมื่อใช้ได้ */
@@ -49018,7 +49289,7 @@ const FIGS = {
   move(){ return h('div',null, figTitle('ระยะต่อหนึ่ง Maneuver = ความเร็วของตัวละคร'), h('table',{class:'fig-table'}, [['Dash · 1 Swift','เท่าความเร็ว Dash ของวงศา'],['Run · 1 Swift + 1 AP','ความเร็ววิ่งของวงศา + AGI Mod'],['ออกจากเขตปะทะ','โดนโจมตีฉวยโอกาส'],['บนแผนที่','ช่องละ 2 ม. · ช่องช้านับ 2']].map(([a,b])=>h('tr',null, h('td',null, T(a)), h('td',{class:'dim'}, T(b))))), figNote('ตัวอย่าง วงศาวิ่งได้ 5 เมตร AGI Mod +1 ใช้ Run ไปได้ 6 เมตร หรือ 3 ช่อง')); },
   weapon(){ return h('div',null, figTitle('อาวุธกับเขต'), h('table',{class:'fig-table'}, [['ประชิด','เฉพาะเขตปะทะเดียวกัน'],['ระยะ → ปะทะ/ใกล้เคียง','ยิงได้ปกติ'],['ระยะ → ไกล','ยิงได้ เสีย CV ตามระยะ'],['เป้ามีที่กำบัง','ยิงได้ แต่ Disadvantage']].map(([a,b])=>h('tr',null, h('td',null, T(a)), h('td',{class:'dim'}, T(b)))))); },
   attack(){ return h('div',null, figTitle('Attack Roll'), h('div',{class:'fig-dice'}, dieFace(4,'ok'), dieFace(4,'ok'), h('span',{class:'fig-op',text:'='}), h('span',{class:'fig-big num hi',text:'8'}), h('span',{class:'fig-lbl',text:'CV'})), figNote('ออกคู่ = Perfect Strike (Might หรือ Sight ×2) · ฝ่ายรับเห็นผลแล้วประกาศ Parry หรือ Evade ไม่ประกาศ = โดนเต็ม · ตัวปรับ CV บวกทีหลัง ไม่ขยับตำแหน่งที่โดน')); },
-  parry(){ return h('div',null, figTitle('Parry: ทอย 2 + Parry Dice (สูงสุด 4 ลูก) แล้วเลือกเอง 2 ลูก'), h('div',{class:'fig-dice'}, dieFace(2,'ok'), dieFace(4,'dim'), dieFace(6,'ok'), h('span',{class:'fig-op',text:'→'}), h('span',{class:'fig-big num hi',text:'8'})), figNote('ผู้โจมตีได้ CV 8 เข้าลำตัว (กลุ่ม 6 · 7 · 8) · เลือก 2+6 = 8 เท่ากันพอดี = Perfect Parry ได้ 1 Swift Action · เลือก 2+4 = 6 อยู่กลุ่มลำตัวเหมือนกัน กันได้ · เลือก 4+6 = 10 เป็นกลุ่มซีกซ้าย กันไม่ได้ · Disadvantage ทอย 2d6 เปล่า ต้องได้ 8 พอดี')); },
+  parry(){ return h('div',null, figTitle('Parry: ทอย 2 + Parry Dice (สูงสุด 4 ลูก) แล้วเลือกเอง 2 ลูก'), h('div',{class:'fig-dice'}, dieFace(2,'ok'), dieFace(4,'dim'), dieFace(6,'ok'), h('span',{class:'fig-op',text:'→'}), h('span',{class:'fig-big num hi',text:'8'})), figNote('ผู้โจมตีได้ CV 8 เข้าลำตัว (กลุ่ม 6 · 7 · 8) · เลือก 2+6 = 8 เท่ากันพอดี = Perfect Parry ได้ 1 Swift Action ที่ต้องใช้ทันที · เลือก 2+4 = 6 อยู่กลุ่มลำตัวเหมือนกัน กันได้ · เลือก 4+6 = 10 เป็นกลุ่มซีกซ้าย กันไม่ได้ · Disadvantage ทอย 2d6 เปล่า ต้องได้ 8 พอดี')); },
   hitloc(){ const s = svg('svg',{viewBox:'0 0 56 96',class:'fig-doll'}); s.append(svg('circle',{cx:28,cy:12,r:8,class:'bp hi'}), svg('rect',{x:17,y:23,width:22,height:30,rx:4,class:'bp'}), svg('rect',{x:5,y:24,width:9,height:28,rx:4,class:'bp'}), svg('rect',{x:42,y:24,width:9,height:28,rx:4,class:'bp'}), svg('rect',{x:17,y:56,width:9,height:34,rx:4,class:'bp'}), svg('rect',{x:30,y:56,width:9,height:34,rx:4,class:'bp'})); return h('div',null, figTitle('ตำแหน่งที่โดน จากผลรวมลูกเต๋าโจมตี'), h('div',{class:'fig-row'}, s, h('table',{class:'fig-table'}, h('tr',null, h('td',{class:'dim',text:'ส่วน'}), h('td',{class:'dim',text:'โดน'}), h('td',{class:'dim',text:'Parry ด้วย'})), HIT_ORDER.map(k=>h('tr',null, h('td',{text:partLabel(k)}), h('td',{class:'num',text:HIT_ATTACK[k].join(' · ')}), h('td',{class:'num dim',text:HIT_DEFEND[k].join(' · ')}))))), figNote('ผลรวมเต๋าโจมตี 2 ลูกชี้ตำแหน่งตรง ๆ แขนเลขคู่ ขาเลขคี่ · Parry ได้เมื่อผลรวมของฝ่ายรับเป็นเลขใดเลขหนึ่งในช่องขวา')); },
   damage(){ return h('div',null, figTitle('ลำดับการหักความเสียหาย'), h('div',{class:'fig-flow'}, h('span',{class:'tag',text:'ความเสียหาย 5'}), '→', h('span',{class:'tag prop',text:'เกราะลำตัว A 2'}), '→', h('span',{class:'tag neg',text:'HP −3'}), '+', h('span',{class:'tag neg',text:'Toughness ลำตัว −1'})), figNote('เกราะหักความเสียหายก่อน ที่เหลือหัก HP · แพ้ทางธาตุ ×2 · Toughness ของอวัยวะนั้นลด 1 เว้นแต่เกราะรับความเสียหายกายภาพไว้ได้หมด')); },
   wound(){ return h('div',null, figTitle('Toughness ของอวัยวะหมด'), h('div',{class:'fig-tough'}, [['ศีรษะ',3,3],['ลำตัว',3,3],['แขนขวา',0,3],['แขนซ้าย',3,3],['ขาขวา',2,3],['ขาซ้าย',3,3]].map(([n,v,m])=>h('div',{class:'fig-tbox'+(v===0?' out':'')}, h('div',{class:'k',text:n}), h('div',{class:'num',text:`${v}/${m}`})))), figNote('แขนขวา 0 = ทอยตารางบาดแผลฉกรรจ์ · ติดลบจนถึง −3 (เท่าค่าเต็ม) = แขนขาขาด ส่วนหัวหรือลำตัวให้ผลเท่า Mortal Wound')); },
@@ -49122,7 +49393,7 @@ const LESSONS = [
     ['mad', 'ถ้าไม่ประกาศ ก็โดนเต็ม ไม่มีต่อรอง เราพูดเรื่องนี้กับทหารใหม่ทุกคน คนที่ไม่ฟังก็ไม่ได้กลับมาฟังซ้ำ'],
     ['think', 'ผลรวมของคนตีบอกด้วยว่าจะโดนตรงไหน สอง สาม สิบเอ็ด สิบสอง คือหัว หก เจ็ด แปด คือลำตัว สี่คือแขนขวา เก้าคือขาขวา สิบคือแขนซ้าย ห้าคือขาซ้าย จำง่าย ๆ ว่าแขนเลขคู่ ขาเลขคี่ ตัวบวกลบของ CV ไม่ทำให้ตำแหน่งเปลี่ยน เว้นแต่คนตีเล็งไว้ก่อนด้วย Focus', 'hitloc'],
     ['explain', 'Parry ทอยสองลูก บวกลูกเพิ่มตามจำนวน Parry Dice จากโล่ แล้วเจ้าเลือกเองว่าจะใช้สองลูกไหน กันได้เมื่อผลรวมของเจ้าอยู่กลุ่มเดียวกับตำแหน่งที่จะโดน แขนกับขาข้างเดียวกันใช้เลขร่วมกัน ข้างขวาสี่กับเก้า ข้างซ้ายห้ากับสิบ ทอยได้มากสุดสี่ลูก ถ้าได้เท่ากับผลของคนตีพอดี นั่นคือ Perfect Parry', 'parry'],
-    ['explain', 'Evade ทอยสองลูกบวก Reflex ได้ถึง CV ของคนตีก็หลบพ้น ใช้หลบการตีประชิดจะติด Disadvantage ถ้าได้ Advantage ก็เลือกลูกเองเหมือนกัน ส่วน Parry ที่ติด Disadvantage ได้ทอยสองลูกเปล่า ๆ โล่ช่วยไม่ได้ และต้องได้เท่าคนตีพอดีเท่านั้น เต๋าสองลูกรวมเท่ากับเต๋าของคนตีพอดีคือ Perfect ได้ Swift Action เพิ่มอีกหนึ่งครั้งทันที และ Perfect Evade หลบพ้นเสมอแม้แต้มรวมยังไม่ถึง CV'],
+    ['explain', 'Evade ทอยสองลูกบวก Reflex ได้ถึง CV ของคนตีก็หลบพ้น ใช้หลบการตีประชิดจะติด Disadvantage ถ้าได้ Advantage ก็เลือกลูกเองเหมือนกัน ส่วน Parry ที่ติด Disadvantage ได้ทอยสองลูกเปล่า ๆ โล่ช่วยไม่ได้ และต้องได้เท่าคนตีพอดีเท่านั้น เต๋าสองลูกรวมเท่ากับเต๋าของคนตีพอดีคือ Perfect ได้ Swift Action เพิ่มอีกหนึ่งครั้ง ต้องใช้เดี๋ยวนั้นเลย ไม่ใช้ก็หายไป และ Perfect Evade หลบพ้นเสมอแม้แต้มรวมยังไม่ถึง CV'],
     ['explain', 'โดนหนึ่งครั้ง เกราะของอวัยวะนั้นรับไปก่อน HP หักเท่าความเสียหายที่เหลือ ถ้าแพ้ทางธาตุ ความเสียหายคูณสอง แล้ว Toughness ของอวัยวะนั้นลดหนึ่ง เว้นแต่เกราะรับความเสียหายกายภาพไว้ได้หมด ครั้งนั้น Toughness ไม่ลด', 'damage'],
     ['guilty', 'Toughness ของอวัยวะไหนเหลือศูนย์ ต้องทอยตารางบาดแผลฉกรรจ์ของอวัยวะนั้นทันที โดนซ้ำก็ติดลบต่อไปได้ ถ้าติดลบจนเท่าค่าเต็ม แขนหรือขาข้างนั้นขาด ถ้าเป็นหัวหรือลำตัวก็ล้มลงใกล้ตายทันที เราเคยนำทัพในสงครามร้อยปีนะลูกรัก แขนที่หายไปไม่งอกกลับมาเพราะได้พัก คิดก่อนยืนรับดาบ', 'wound'],
     ['explain', 'พักสั้นคืน HP กับ MP ครึ่งหนึ่งของค่าเต็ม พักยาวคืนเต็ม และคืน Toughness หนึ่งแต้มในอวัยวะที่เจ้าเลือก ถ้าในวงมีคนรู้การแพทย์ เขาทอย Medical ให้เจ้าได้คืนละครั้ง ผ่านแล้วได้คืนอีกหนึ่งแต้ม ทุกการพักต้องมีเสบียงหนึ่งอัตรา ปุ่มพักอยู่ในกล่องทรัพยากรของชีท'],
@@ -51150,7 +51421,7 @@ function drawSets(toc, list){
   const tl = h('ol',{class:'cx-tocl'}); toc.append(tl);
   const common = DATA.sets.common;
   const itemBtn = (x)=>{ const full = (DATA.items||[]).find(it=>it.name===cleanAltName(x.name).replace(/\s*×\s*\d+/, '').trim());
-    return h('button',{class:'cx-setit',onclick:()=>itemInfoModal(full || {name: cleanAltName(x.name), effect: x.effect||'', weight: x.weight, price: x.price ? x.price + ' เกรฟ' : ''})}, h('span',{text:x.name}), x.effect ? h('span',{class:'dim',text:' · '+(x.effect.length > 70 ? x.effect.slice(0, 70) + '…' : x.effect)}) : null); };
+    return h('button',{class:'cx-setit',onclick:()=>itemInfoModal(full || {name: cleanAltName(x.name), effect: x.effect||'', weight: x.weight, price: x.price ? x.price + ' เกรฟ' : ''})}, h('span',{text:x.name}), x.effect ? h('span',{class:'dim'}, ' · ', TS(x.effect.length > 70 ? x.effect.slice(0, 70) + '…' : x.effect)) : null); };
   const secCommon = h('section',{class:'cx-group'}, h('div',{class:'cx-ghead'}, h('h3',null, 'ชุดยังชีพ', h('span',{class:'en',text:'ทุกตัวละครได้รับ'})), h('div',{class:'gives'}, tag(`${common.items.length} ชิ้น`), common.money ? tag(`เงินติดตัว ${common.money} เกรฟ`,'prop') : null)),
     h('div',{class:'cx-setlist'}, common.items.map(itemBtn)));
   list.append(secCommon); tl.append(h('li',null, h('button',{class:'linkish',onclick:()=>cxScrollTo(secCommon),text:'ชุดยังชีพ'})));
@@ -51743,7 +52014,7 @@ function renderRules(){
     h('li',null, T('Attack Roll: Combat Dice (2d6) เลือก 2 ลูกเป็น CV เทียบค่าป้องกัน · คู่เลขเดียวกัน = Perfect Strike (Might/Sight ×2) · ตัวปรับ CV บวกทีหลังและไม่ขยับตำแหน่งที่โดน CV ใช้ตัดสินเฉพาะ Evade')),
     h('li',null, T('ความเสียหาย: การโจมตีระยะประชิดบวก Might · อาวุธระยะไกลและการขว้างบวก Sight · ระเบิดไม่บวกค่าพลัง')),
     h('li',null, T('Focus ใช้ 1 Swift Action (เล็งตำแหน่ง Non-Lethal หรือเทคนิคของอาวุธ) ใช้ไม่ได้ถ้า Maneuver ไปแล้วในเทิร์นนั้น · โจมตีจากสถานะซ่อนตัวได้ Advantage และนับเป็น Perfect Strike · โจมตีหรือร่ายเวทแล้วหลุดจากสถานะซ่อนตัว')),
-    h('li',null, T('ไม่ประกาศ Parry/Evade = โดนเต็ม · ฝ่ายรับประกาศวิธีป้องกันหลังเห็นผลทอยโจมตี · Perfect Parry/Evade (ผลรวมเต๋าเท่าผู้โจมตี) ได้ 1 Swift Action ทันที และ Perfect Evade นับว่าหลบสำเร็จเสมอ')),
+    h('li',null, T('ไม่ประกาศ Parry/Evade = โดนเต็ม · ฝ่ายรับประกาศวิธีป้องกันหลังเห็นผลทอยโจมตี · Perfect Parry/Evade (ผลรวมเต๋าเท่าผู้โจมตี) ได้ 1 Swift Action ที่ต้องใช้ทันที ไม่ใช้ก็หายไป และ Perfect Evade นับว่าหลบสำเร็จเสมอ')),
     h('li',{text:'Hit Location เมื่อโจมตี (ผลรวมเต๋า 2 ลูก): '+hitListText(HIT_ATTACK)+' · แขนเลขคู่ ขาเลขคี่ · เล็งด้วย Focus (Precise) ใช้ตำแหน่งที่ประกาศ ส่วนฝ่ายรับที่ Parry ยังดูกลุ่มจากเลขที่ทอยได้'}),
     h('li',null, T('Parry เมื่อป้องกัน: สำเร็จเมื่อผลรวม 2 ลูกที่เลือกอยู่กลุ่มเดียวกับตำแหน่งที่ถูกโจมตี · ' + hitListText(HIT_DEFEND) + ' · ทอยได้สูงสุด 4 ลูก · ติด Disadvantage ทอย 2d6 เปล่าและต้องได้ Perfect Parry เท่านั้น')),
     h('li',null, T('Evade เมื่อป้องกัน: 2d6 + Reflex สูงกว่าหรือเท่ากับ CV ของผู้โจมตี = หลบได้ · ใช้กับการโจมตีระยะประชิดติด Disadvantage')),
