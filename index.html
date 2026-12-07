@@ -41605,6 +41605,8 @@ async function initFirebase(cfg){
   const docRef = path => { const ref = F.doc(fdb, path); return {
     set: d => F.setDoc(ref, plain(d)), update: d => F.updateDoc(ref, plain(d)), delete: () => F.deleteDoc(ref),
     setStamped: (d, field) => F.setDoc(ref, Object.assign(plain(d), { [field]: F.serverTimestamp() })), touch: (field) => F.updateDoc(ref, { [field]: F.serverTimestamp() }), updateStamped: (d, field) => F.updateDoc(ref, Object.assign(plain(d), { [field]: F.serverTimestamp() })), /* v1.33: เวลาของเซิร์ฟเวอร์ (อายุห้อง) */
+    /* v1.35: อ่านเอกสารในธุรกรรม ส่งให้ fn รวมกับของเรา แล้วเขียนผลกลับ · fn คืน null = ไม่เขียน (เอกสารถูกลบไปแล้ว) · เซิร์ฟเวอร์เปลี่ยนระหว่างทาง SDK เรียก fn ใหม่กับสภาพล่าสุด */
+    saveMerged: (fn, field) => F.runTransaction(fdb, async (tx) => { const snap = await tx.get(ref); const out = fn(snap.exists() ? plain(snap.data()) : null); if (!out) return null; tx.set(ref, Object.assign(plain(out), { [field]: F.serverTimestamp() })); return out; }),
     get: async () => wrapDoc(await F.getDoc(ref)),
     onSnapshot: (ok, err) => F.onSnapshot(ref, s => ok(wrapDoc(s)), err) }; };
   const coll = (path, cons=[]) => ({
@@ -41642,7 +41644,7 @@ let FB = null;
 /* ===== v1.33 เลขรุ่นของเว็บ =====
  * roster/site.latest = รุ่นล่าสุดที่ปล่อย · roster/site.min = รุ่นต่ำสุดที่ยังใช้ได้ (ผู้พัฒนาตั้งจากหน้าผู้พัฒนา)
  * ทุกเครื่องอ่านสมุดลงชื่อนาทีละครั้งอยู่แล้ว จึงรู้ว่ามีรุ่นใหม่โดยไม่เสียการอ่านเพิ่ม · เก่ากว่า latest ขึ้นแถบให้รีเฟรช · เก่ากว่า min บังทั้งจอจนกว่าจะรีเฟรช */
-const APP_VERSION = '1.34.0';
+const APP_VERSION = '1.35.0';
 function cmpVer(a, b){ const pa = String(a||'0').split('.').map(x=>parseInt(x,10)||0), pb = String(b||'0').split('.').map(x=>parseInt(x,10)||0); for (let i = 0; i < Math.max(pa.length, pb.length); i++){ const d = (pa[i]||0) - (pb[i]||0); if (d) return d < 0 ? -1 : 1; } return 0; }
 let verShown = '';
 function versionCheck(latest, min){
@@ -44699,6 +44701,53 @@ function makeThumb(dataUrl){
 /* ===== Online table: rooms, 20×20 grid combat map, encounter order, shared chat & dice, fate clocks ===== */
 function newRoom(name){ const id = uid(); return {id, name, gmId: Store.me||'local', gmName: Store.displayName||'', gmKey: uid().slice(0,6).toUpperCase(), hasKey:false, createdAt:Date.now(), updatedAt:Date.now(), map: generateMap('field', id), tokens:[], enc:{active:false, round:0, turnIdx:0, order:[]}, clocks:[], scene:''}; }
 /* ห้องรุ่นเก่าที่ใช้โซน: สร้างแผนที่ให้ และวางหมากเดิมลงกริด (GM บันทึกครั้งถัดไปจึงติดถาวร) */
+/* ---------- v1.35 การบันทึกห้องแบบรวมสามทาง ----------
+ * รุ่นก่อนเขียนเอกสารห้องทั้งก้อนทับของเดิม สองเครื่องที่แก้พร้อมกันทำให้การแก้ของฝ่ายหนึ่งหายเงียบ ๆ (ตรวจระบบ 6 ธ.ค. 2026 ข้อ 9)
+ *   base   = สภาพล่าสุดจากเซิร์ฟเวอร์ที่ห้องในเครื่องนี้ต่อยอดมา (Table.base)
+ *   local  = ห้องในเครื่องนี้ (base บวกการแก้ที่ยังไม่ถึงเซิร์ฟเวอร์)
+ *   server = สภาพบนเซิร์ฟเวอร์ตอนจะเขียน (อ่านในธุรกรรม) หรือสแนปช็อตที่เข้ามาระหว่างรอ
+ * ช่องที่เราไม่ได้แก้ใช้ของเซิร์ฟเวอร์ ช่องที่เราแก้ใช้ของเรา ถ้าแก้ทั้งสองฝั่งและเป็นวัตถุหรือรายการที่ทุกตัวมี id ให้ลงไปรวมชั้นถัดไป
+ * หมากจึงรวมรายตัว แล้วรวมรายช่องของหมาก (ตำแหน่ง HP สภาวะ ช่อง Action) · แก้ช่องเดียวกันทั้งสองฝั่ง ของคนที่บันทึกทีหลังชนะ
+ * การลบชนะการแก้: หมากหรือสภาวะที่ฝ่ายหนึ่งลบ จะไม่ถูกการแก้ของอีกฝ่ายปลุกกลับมา */
+const RM_SKIP = ['seenAt', 'gmKey', 'zones'];
+function rmEq(a, b){ return a === b || JSON.stringify(a === undefined ? null : a) === JSON.stringify(b === undefined ? null : b); }
+function rmIsObj(v){ return !!v && typeof v === 'object' && !Array.isArray(v); }
+function rmIdList(v){ if (!Array.isArray(v)) return false; const seen = new Set(); for (const x of v){ if (!rmIsObj(x) || typeof x.id !== 'string' || !x.id || seen.has(x.id)) return false; seen.add(x.id); } return true; }
+function rmMerge(base, local, server, depth){
+  if (rmEq(local, base)) return server;
+  if (rmEq(server, base) || rmEq(local, server)) return local;
+  if (depth > 0 && rmIsObj(base) && rmIsObj(local) && rmIsObj(server)){
+    const out = {}; for (const k of new Set([...Object.keys(server), ...Object.keys(local)])){ const v = rmMerge(base[k], local[k], server[k], depth - 1); if (v !== undefined) out[k] = v; }
+    return out;
+  }
+  if (depth > 0 && rmIdList(base) && rmIdList(local) && rmIdList(server)){
+    const ix = (a)=>new Map(a.map(x=>[x.id, x])); const B = ix(base), L = ix(local), S = ix(server); const ids = (a, M)=>a.map(x=>x.id).filter(id=>M.has(id)).join('|');
+    const mine = ids(local, B) !== ids(base, L) && ids(server, B) === ids(base, S); /* เราเรียงลำดับใหม่และอีกฝั่งไม่ได้เรียง: ใช้ลำดับของเรา */
+    const order = mine ? [...local, ...server] : [...server, ...local]; const out = []; const done = new Set();
+    for (const x of order){ const id = x.id; if (done.has(id)) continue; done.add(id); const b = B.get(id), l = L.get(id), sv = S.get(id);
+      if (b && (!l || !sv)) continue;
+      if (!b && !(l && sv)){ out.push(l || sv); continue; }
+      out.push(rmMerge(b || {}, l, sv, depth - 1)); }
+    return out;
+  }
+  return local;
+}
+/* v1.35: เทสภาพใหม่ของห้องลงในวัตถุเดิม (ห้อง หมาก และรายการที่ทุกตัวมี id) แทนการเปลี่ยนวัตถุทั้งก้อน
+ * ปุ่มและหน้าต่างที่เปิดค้างไว้ (ใส่สภาวะ มอบไอเทม เปลี่ยนชื่อโต๊ะ โอนสิทธิ์ GM) ถือวัตถุห้องกับหมากไว้ตั้งแต่ตอนวาด ทุกรุ่นก่อนหน้านี้ สแนปช็อตที่เข้ามาระหว่างนั้นทำให้การกดครั้งถัดไปลงที่วัตถุเก่าแล้วหายเงียบ ๆ
+ * หลังเท ลำดับคีย์และเนื้อหาตรงกับสภาพใหม่ทุกประการ (JSON เท่ากัน) ต่างกันอย่างเดียวคือตัววัตถุยังเป็นตัวเดิม · ค่าที่ไม่ใช่วัตถุธรรมดา (เวลาของเซิร์ฟเวอร์) ถูกวางทับทั้งค่า */
+function rmPlain(v){ return rmIsObj(v) && typeof v.toMillis !== 'function'; }
+function rmSyncInto(dst, src){
+  if (dst === src || !rmPlain(dst) || !rmPlain(src)) return src;
+  const old = {}; for (const k of Object.keys(dst)){ old[k] = dst[k]; delete dst[k]; }
+  for (const k of Object.keys(src)){ const a = old[k], b = src[k];
+    if (rmPlain(a) && rmPlain(b)) dst[k] = rmSyncInto(a, b);
+    else if (Array.isArray(a) && Array.isArray(b) && a !== b){ const ids = (rmIdList(a) && rmIdList(b)) ? new Map(a.map(x => [x.id, x])) : null; const next = b.map(x => { const o = ids ? ids.get(x.id) : null; return (o && o !== x) ? rmSyncInto(o, x) : x; }); a.length = 0; for (const x of next) a.push(x); dst[k] = a; }
+    else dst[k] = b; }
+  return dst; }
+function rmStrip(o){ const c = Object.assign({}, o); for (const k of RM_SKIP) delete c[k]; return c; }
+function roomMerge3(base, local, server){ if (!base || !server) return rmStrip(local); return rmMerge(rmStrip(base), rmStrip(local), rmStrip(server), 6); }
+/* ความล้มเหลวที่ลองใหม่ได้ (เครือข่ายหลุด เซิร์ฟเวอร์ไม่ว่าง ชนกันเกินจำนวนรอบของ SDK) */
+function rmTransient(e){ const c = String((e && e.code) || '').replace(/^firestore\//, ''); return ['unavailable', 'deadline-exceeded', 'aborted', 'cancelled', 'internal', 'unknown', 'failed-precondition'].includes(c); }
 function migrateRoom(r){ if (!r) return r; if (Store.db) delete r.gmKey; /* v1.33: รหัส GM เลิกใช้ (ผู้เล่นอ่านได้จากเอกสารห้อง) บันทึกครั้งถัดไปจึงหายจากเซิร์ฟเวอร์ */ if (!r.map){ r.map = generateMap('field', r.id); } if (!r.tokens) r.tokens = []; for (const t of r.tokens){ if (t.x==null || t.y==null){ const pos = freeCell(r.map, r.tokens, t.kind==='npc' ? [0,1,2,3] : [16,17,18,19]); t.x = pos.x; t.y = pos.y; } } delete r.zones; return r; }
 function gmKeys(){ try { return JSON.parse(localStorage.getItem('kirana.gmkeys')||'{}'); } catch(e){ return {}; } }
 function rememberGmKey(roomId, key){ const k = gmKeys(); k[roomId] = key; try { localStorage.setItem('kirana.gmkeys', JSON.stringify(k)); } catch(e){} }
@@ -44725,7 +44774,7 @@ const Table = {
     } catch(e){ console.warn('lobby', e); }
     if (this.roomId !== id) return;
     try {
-      const u1 = Store.db.doc('rooms/'+id).onSnapshot(snap => { const d = docData(snap); if (d){ const first = !this.room; this.room = migrateRoom(d); this.missing = false; if (first && ttlOnline() && roomTtl(this.room).expired){ this.expiredOut(); return; } /* รายการล็อบบี้ตามไม่ทัน: เอกสารห้องบอกว่าหมดอายุแล้ว */ this.noteLobby(this.room); if (typeof Roster !== 'undefined' && Roster.room === id) Roster.setRoom(id, d.name||''); if (first) this.touchSeen(); renderTable(); }
+      const u1 = Store.db.doc('rooms/'+id).onSnapshot(snap => { const d = docData(snap); if (d){ const first = !this.room; this.absorb(migrateRoom(d)); this.missing = false; if (first && ttlOnline() && roomTtl(this.room).expired){ this.expiredOut(); return; } /* รายการล็อบบี้ตามไม่ทัน: เอกสารห้องบอกว่าหมดอายุแล้ว */ this.noteLobby(this.room); if (typeof Roster !== 'undefined' && Roster.room === id) Roster.setRoom(id, d.name||''); if (first) this.touchSeen(); renderTable(); }
         else if (this.room && this.roomId === id){ toast('ห้องนี้ถูกลบแล้ว'); this.close(); if (location.hash === '#room-' + id) location.hash = '#table'; }
         else if (this.roomId === id){ this.missing = true; renderTable(); } /* ลิงก์ของห้องที่ไม่มีแล้ว */ /* v1.33: ห้องถูกลบระหว่างที่เปิดอยู่ (GM ลบ หรือหมดอายุ) */ }, err=>{ console.warn(err); toast('อ่านห้องไม่ได้'); });
       const u4 = Store.db.collection('rooms/'+id+'/chars').onSnapshot(snap => { this.roomChars = snapDocs(snap).filter(Boolean); if (location.hash.startsWith('#sheet-')) { const sid = location.hash.slice(7); if (!Store.chars.some(c=>c.id===sid) && this.roomChars.some(c=>c.id===sid)) renderSheet(sid); } }, err=>console.warn('roomchars', err));
@@ -44740,7 +44789,7 @@ const Table = {
     if (Store.room){ try { const r = await Store.room.join('kirana-'+id); this.presence = r; const me = Store.me||'guest'; r.presence({who: me, name: Store.displayName||'', at: Date.now()}); r.onPeers(p=>{ this.peers = Array.isArray(p)? p : Object.values(p||{}); renderPeers(); }); } catch(e){ console.warn('room', e); } }
     renderTable();
   },
-  close(){ for (const u of this.unsub) try{ typeof u==='function' && u(); }catch(e){} this.unsub=[]; if (this.presence){ try{ this.presence.leave(); }catch(e){} this.presence=null; } this.roomId=null; this.room=null; this.chat=[]; this.peers=[]; this.roomChars=[]; this.sel=null; this.measure=null; this.brush=null; this.chatWho=null; this.diceWho=null; this.rollLock=null; this.rolling=false; this.seenRolls=new Set(); this.chatReady=false; this._lobby=null; this._stamps=[]; this._touchAt=0; this.missing=false; DiceShow.clear(); updateRollLockUI(); clearTwins(); if (typeof Combat !== 'undefined') Combat.reset(); },
+  close(){ for (const u of this.unsub) try{ typeof u==='function' && u(); }catch(e){} this.unsub=[]; if (this.presence){ try{ this.presence.leave(); }catch(e){} this.presence=null; } this.roomId=null; this.room=null; this.chat=[]; this.peers=[]; this.roomChars=[]; this.sel=null; this.measure=null; this.brush=null; this.chatWho=null; this.diceWho=null; this.rollLock=null; this.rolling=false; this.seenRolls=new Set(); this.chatReady=false; this._lobby=null; this._stamps=[]; this._touchAt=0; this.missing=false; this.base=null; this.unsaved=false; this.saveFails=0; this.writing=false; this.pending=false; if (this.retryT){ clearTimeout(this.retryT); this.retryT=null; } DiceShow.clear(); updateRollLockUI(); clearTwins(); if (typeof Combat !== 'undefined') Combat.reset(); },
   /* ---- ด่านล็อกการทอย: ทอยได้ทีละคน ระหว่างเต๋าเด้งอยู่บนจอทุกคน คนอื่นกดทอยไม่ได้ ----
    * v1.33: ล็อกของคนอื่นดูจากข้อความทอยล่าสุดในแชต (detectNewRolls ตั้ง rollLock ตอนข้อความมาถึง) ไม่มีเอกสาร rooms/<id>/meta/roll อีก
    * รุ่นก่อนอ่านและเขียนเอกสารล็อกสามคำขอต่อการทอย เขียนซ้ำทุก 3 วินาทีระหว่างเลือกเต๋า และทุกคนในห้องฟังเอกสารนั้นอยู่
@@ -44790,9 +44839,33 @@ const Table = {
     if (this.localMode){ const rooms = loadLocalRooms(); const i=rooms.findIndex(x=>x.id===r.id); if(i>=0) rooms[i]=r; else rooms.push(r); saveLocalRooms(rooms); renderTable(); return; }
     renderTable();
     if (this.writing){ this.pending = true; return; }
-    this.writing = true;
-    try { const doc = JSON.parse(JSON.stringify(r)); delete doc.gmKey; delete doc.seenAt; this._stamps = (this._stamps||[]).concat(doc.updatedAt).slice(-30); const ref = Store.db.doc('rooms/'+r.id); await (ref.setStamped ? ref.setStamped(doc, 'seenAt') : ref.set(doc)); this.syncLobby(doc); /* seenAt = เวลาของเซิร์ฟเวอร์ ณ ตอนบันทึก (อายุห้องนับจากตรงนี้) */ } catch(e){ console.warn('save room', e); toast('บันทึกห้องไม่ได้ (สิทธิ์ไม่พอ?)'); }
+    this.writing = true; const rid = r.id;
+    try { const doc = JSON.parse(JSON.stringify(r)); delete doc.gmKey; delete doc.seenAt; this._stamps = (this._stamps||[]).concat(doc.updatedAt).slice(-30); const ref = Store.db.doc('rooms/'+r.id); /* seenAt = เวลาของเซิร์ฟเวอร์ ณ ตอนบันทึก (อายุห้องนับจากตรงนี้) */
+      const base = this.base ? JSON.parse(this.base) : null; let wrote = doc;
+      if (ref.saveMerged && base){ /* v1.35: อ่านสภาพล่าสุดในธุรกรรมแล้วรวมสามทาง การแก้ของคนอื่นที่เรายังไม่เห็นจึงไม่ถูกทับ */
+        const res = await ref.saveMerged((server)=> server ? roomMerge3(base, doc, server) : null, 'seenAt');
+        if (this.roomId !== rid) return;
+        if (res === null){ wrote = null; this.unsaved = false; } /* เอกสารห้องไม่อยู่แล้ว (ถูกลบ) ไม่เขียนให้ฟื้น ตัวฟังของห้องเป็นคนแจ้งและพาออก */
+        else { wrote = res; this.mergedSaves = (this.mergedSaves||0) + (rmEq(res, doc) ? 0 : 1); this.absorb(migrateRoom(Object.assign({}, res, { seenAt: Date.now() }))); } }
+      else await (ref.setStamped ? ref.setStamped(doc, 'seenAt') : ref.set(doc));
+      this.unsaved = false; this.saveFails = 0; if (wrote) this.syncLobby(wrote);
+    } catch(e){ console.warn('save room', e); if (this.roomId !== rid) return;
+      if (rmTransient(e)){ /* การแก้ยังอยู่ในเครื่อง สแนปช็อตที่เข้ามาระหว่างรอถูกรวมเข้ากับการแก้นี้ แล้วลองบันทึกใหม่เอง
+         * หกครั้งแรกถี่ (1.5 วินาทีคูณจำนวนครั้ง) จากนั้นทุกครึ่งนาทีจนกว่าจะต่อได้ ไม่ทิ้งการแก้เพราะเน็ตหลุดนาน · เบราว์เซอร์แจ้งว่ากลับมาออนไลน์เมื่อไร ลองทันที (ดูตัวฟัง online ท้ายไฟล์) */
+        this.saveFails = (this.saveFails||0) + 1; this.unsaved = true;
+        if (this.saveFails === 1) toast('การเชื่อมต่อมีปัญหา ระบบจะบันทึกห้องอีกครั้งให้เอง'); else if (this.saveFails === 7) toast('ยังบันทึกห้องไม่ได้ การแก้ยังอยู่ในเครื่องนี้ ระบบจะลองใหม่ทุกครึ่งนาทีจนกว่าจะต่อได้');
+        const wait = this.saveFails <= 6 ? (this.retryMs || 1500) * this.saveFails : (this.retryLongMs || 30000);
+        if (this.retryT) clearTimeout(this.retryT); this.retryT = setTimeout(()=>{ this.retryT = null; if (this.room && this.roomId === rid && this.unsaved && !this.writing) this.save(); }, wait); }
+      else { this.unsaved = false; this.saveFails = 0; toast('บันทึกห้องไม่ได้ (สิทธิ์ไม่พอ?)');
+        if (this.base && Store.db && Store.db.doc('rooms/'+rid).saveMerged){ const keep = this.room ? this.room.seenAt : null; const back = migrateRoom(JSON.parse(this.base)); if (keep != null) back.seenAt = keep; this.room = this.room ? rmSyncInto(this.room, back) : back; renderTable(); } } /* ธุรกรรมไม่มีสแนปช็อตถอยกลับเหมือนการเขียนตรง จึงคืนห้องในเครื่องเป็นสภาพของเซิร์ฟเวอร์เอง */ }
     this.writing = false; if (this.pending){ this.pending=false; this.save(); }
+  },
+  /* v1.35: รับสภาพจากเซิร์ฟเวอร์เข้าห้องในเครื่อง · ระหว่างที่มีการบันทึกค้างอยู่ (กำลังเขียน รอคิว หรือรอลองใหม่) การแก้ที่ยังไม่ถึงเซิร์ฟเวอร์ถูกวางลงบนสภาพใหม่ ไม่หายไปกับสแนปช็อต
+   * นอกช่วงนั้นสแนปช็อตแทนที่ห้องทั้งก้อนเหมือนเดิม */
+  absorb(d){
+    const base = this.base ? JSON.parse(this.base) : null;
+    if (d && this.room && base && (this.writing || this.pending || this.unsaved) && Store.db){ const local = JSON.parse(JSON.stringify(this.room)); if (!rmEq(rmStrip(local), base)){ const m = roomMerge3(base, local, JSON.parse(JSON.stringify(d))); m.seenAt = d.seenAt != null ? d.seenAt : this.room.seenAt; this.room = rmSyncInto(this.room, migrateRoom(m)); this.base = JSON.stringify(rmStrip(d)); return; } }
+    this.base = d ? JSON.stringify(rmStrip(d)) : null; this.room = (d && this.room) ? rmSyncInto(this.room, d) : d; /* base คิดก่อนเท: หลังเทแล้ว d กับห้องอาจถือวัตถุย่อยร่วมกัน */
   },
   async post(msg){
     msg.id = msg.fixedId || uid(); delete msg.fixedId; msg.ts = Date.now(); msg.authorId = Store.me||'local'; // fixedId: ผลของการเลือกเต๋าให้การโจมตีใช้ id ตายตัว สองคนกดพร้อมกันจึงเหลือผลเดียว
@@ -44827,6 +44900,8 @@ const Table = {
   lastAttack(){ const gm = this.isGM(); let best = null; for (const m of this.chat){ if (m.kind!=='roll' || !m.atk) continue; if (m.gmOnly && !gm && m.authorId!==Store.me) continue; if (!best || (m.ts||0) > (best.ts||0)) best = m; } return best ? Object.assign({who: best.who, ts: best.ts}, best.atk) : null; },
 };
 /* ชื่อการทอยเป็น Parry หรือ Evade ไหม (ตัวเลขที่แนบมาคือผลโจมตีของอีกฝ่าย ไม่ใช่ DC) */
+/* v1.35: เน็ตกลับมา ห้องที่ยังมีการแก้ค้างในเครื่องถูกบันทึกทันที ไม่รอรอบลองใหม่ */
+try { window.addEventListener('online', ()=>{ if (Table.room && !Table.localMode && Table.unsaved && !Table.writing){ if (Table.retryT){ clearTimeout(Table.retryT); Table.retryT = null; } Table.save(); } }); } catch(e){}
 function isDefenseRollText(text){ return /^(.*· )?(Parry|Evade)(\b|$)/.test(String(text||'')); }
 const ROLL_SHOW_MS = 4200;      // เต๋าค้างบนจอ
 const ROLL_LOCK_TTL = 8000;     // ล็อกหมดอายุเองถ้าคนทอยหลุดก่อนปล่อย
@@ -44883,7 +44958,7 @@ function ttlOnline(){ return !!Store.db && Store.backend === 'firebase'; }
 function lobbyTtlTag(r, now){ if (!ttlOnline()) return null; now = now || Date.now(); const t = roomTtl(r, now); if (!t.seen) return null;
   if (!t.on) return t.left <= 0 ? tag(`นิ่ง ${Math.floor((now - t.seen) / 86400000)} วัน · จะถูกลบ 14 ธ.ค. ถ้าไม่มีใครเข้า`, 'warn') : null;
   return t.left < 86400000 ? tag(`จะถูกลบใน ${ttlText(t.left)}`, 'warn') : null; }
-const ROOM_TTL_NOTE = 'ห้องเล่นมีอายุสองวันนับจากครั้งล่าสุดที่มีคนเข้าหรือเล่น ครบสองวันแล้วไม่มีใครเข้า ห้องจะถูกลบพร้อมแชตและสำเนาชีทในห้อง ตัวละครของคุณไม่หาย';
+const ROOM_TTL_NOTE = 'ห้องเล่นมีอายุสองวันนับจากครั้งล่าสุดที่มีคนเข้าหรือเล่น ครบสองวันแล้วไม่มีใครเข้า ห้องจะถูกลบพร้อมแชตและสำเนาชีทในห้อง ตัวละครของคุณไม่หาย GM เก็บห้องไว้ได้ด้วยปุ่ม 💾 เซฟห้องลงเครื่อง ในห้อง แล้วโหลดกลับที่หน้านี้';
 /* กวาดห้องหมดอายุ: อ่านเอกสารห้องยืนยันด้วยเวลาของเซิร์ฟเวอร์ก่อนเสมอ (รายการล็อบบี้เป็นแค่ตัวบอกใบ้) · ผล: deleted ลบแล้ว · orphan เหลือแต่รายการล็อบบี้ · fresh ยังไม่หมดอายุ
  * stamped ห้องรุ่นเก่าที่ยังไม่มีเวลาของเซิร์ฟเวอร์ ประทับไว้แล้วเริ่มนับสองวันจากตรงนี้ · skip ตรวจหรือลบไม่ได้ (ห้องมีรหัสที่เราไม่ใช่สมาชิก หรือเน็ตมีปัญหา) */
 const sweepState = new Map();
@@ -44926,6 +45001,110 @@ async function deleteRoomDeep(r, quiet){
   try { await Store.db.doc('lobby/'+r.id).delete(); } catch(e){}
   return true;
 }
+/* ===== v1.35 เซฟห้องลงเครื่องเป็นไฟล์ json และโหลดกลับเป็นห้องใหม่ (Non สั่ง 7 ธ.ค. 2026 · เซฟได้เฉพาะ GM ของห้อง) =====
+ * ไฟล์: {kind:'kirana-room', format:1, app, savedAt, savedBy, online, room, chat[], chars[]}
+ *   room  = เอกสารห้องทั้งก้อน รวมหมากที่ซ่อนและบันทึกของ GM เว้นรหัส GM รุ่นเก่า รหัสเข้าห้องของโหมดออฟไลน์ และเวลาของเซิร์ฟเวอร์
+ *   chat  = ข้อความที่ห้องโชว์อยู่ (120 ข้อความล่าสุด อยู่ในหน่วยความจำแล้ว การเซฟจึงไม่เสียการอ่านเพิ่ม)
+ *   chars = สำเนาชีทที่ผู้เล่นแชร์ไว้ในห้อง เฉพาะตัวที่ยังมีหมากอยู่บนบอร์ด
+ * ปุ่มเซฟขึ้นให้ Table.ownsRoom(): GM ของห้อง (ช่อง gmId) กับบัญชีผู้พัฒนาที่ดูแลทุกห้องอยู่แล้ว ผู้เล่นคนอื่นไม่มีปุ่ม และ roomSaveFile ปฏิเสธเองอีกชั้น
+ * โหลด: ได้ห้องใหม่ id ใหม่ คนโหลดเป็น GM ไม่มีรหัสเข้าห้อง ห้องเดิมบนเซิร์ฟเวอร์ไม่ถูกแตะ หมากยังผูกกับเจ้าของเดิม (ownerId กับ charId คงเดิม)
+ *   ข้อความแชตที่โหลดกลับลง authorId ของคนโหลด เพราะกฎ v1.8 ให้เขียนแชตได้ในนามตัวเองเท่านั้น ชื่อผู้พูดในข้อความคงเดิม
+ * ไฟล์มาจากนอกระบบ ทุกค่าจึงผ่านตัวกรองก่อนเขียน: ขนาด ความลึก จำนวน รูปฝังต้องผ่าน safeImg คีย์ที่แตะ prototype ถูกทิ้ง แผนที่ผิดรูปถูกแทนด้วยแผนที่ใหม่ */
+const ROOMFILE = { KIND:'kirana-room', FORMAT:1, MAX_BYTES: 12 * 1024 * 1024, MAX_DOC: 950000, MAX_TOKENS: 300, MAX_CHAT: 120, MAX_CHARS: 60, MAX_STR: 400000, MAX_ARR: 5000, MAX_DEPTH: 14,
+  DROP: ['id','gmId','gmName','gmKey','hasKey','joinKey','seenAt','seen','createdAt','updatedAt','zones'],
+  TOK: [['kind','string'],['charId','string'],['ownerId','string'],['thumb','string'],['body','string'],['inside','string'],['turnWith','string'],['hp','number'],['hpMax','number'],['san','number'],['sanMax','number'],['hidden','boolean'],['gmRun','boolean'],['tough','o'],['act','o']] };
+function roomFileBuild(){ const r = Table.room; if (!r) return null;
+  const room = JSON.parse(JSON.stringify(r)); for (const k of ['gmKey','joinKey','seenAt','seen']) delete room[k];
+  const chat = JSON.parse(JSON.stringify((Table.chat || []).slice().sort((a, b) => (b.ts || 0) - (a.ts || 0)).slice(0, ROOMFILE.MAX_CHAT)));
+  const ids = new Set((r.tokens || []).map(t => t.charId).filter(Boolean));
+  const chars = Table.localMode ? [] : JSON.parse(JSON.stringify((Table.roomChars || []).filter(c => c && ids.has(c.id)).slice(0, ROOMFILE.MAX_CHARS)));
+  return { kind: ROOMFILE.KIND, format: ROOMFILE.FORMAT, app: APP_VERSION, savedAt: Date.now(), savedBy: Store.displayName || '', online: !Table.localMode, room, chat, chars }; }
+function roomFileName(b){ const d = new Date(b.savedAt); const p = (x) => String(x).padStart(2, '0');
+  const nm = String((b.room && b.room.name) || '').replace(/[\\\/:*?"<>|\u0000-\u001f]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 40) || 'room';
+  return `kirana-room-${nm}-${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}.json`; }
+function roomSaveFile(){
+  if (!Table.room || !Table.ownsRoom()){ toast('เซฟห้องลงเครื่องได้เฉพาะ GM ของห้อง'); return false; }
+  const b = roomFileBuild(); if (!b) return false; const name = roomFileName(b);
+  const blob = new Blob([JSON.stringify(b)], {type:'application/json'}); const a = h('a', {href: URL.createObjectURL(blob), download: name}); document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 2000);
+  toast(`เซฟห้องลงเครื่องแล้ว: ${name}`);
+  // บรรทัดแจ้งในแชต: ผู้เล่นในห้องรู้ว่ามีสำเนาของห้อง (รวมสำเนาชีทของตัวเอง) ออกไปอยู่ในเครื่องของ GM
+  if (!Table.localMode) Table.post({kind:'sys', who:'', text:`${Table.isGM() ? 'GM' : 'ผู้พัฒนา'} เซฟสำเนาห้องนี้ลงเครื่อง (แผนที่ หมาก แชต และสำเนาชีทในห้อง)`});
+  return { name, bytes: blob.size, tokens: (b.room.tokens || []).length, chat: b.chat.length, chars: b.chars.length }; }
+function roomFileClean(v, depth){ depth = depth || 0; if (depth > ROOMFILE.MAX_DEPTH) return null;
+  if (v === null || typeof v === 'boolean') return v;
+  if (typeof v === 'number') return Number.isFinite(v) ? v : 0;
+  if (typeof v === 'string'){ if (/^\s*data:/i.test(v)) return safeImg(v); /* รูปฝัง: รับเฉพาะ png jpg webp gif แบบ base64 อย่างอื่นกลายเป็นค่าว่าง */ return v.length > ROOMFILE.MAX_STR ? v.slice(0, ROOMFILE.MAX_STR) : v; }
+  if (Array.isArray(v)) return v.slice(0, ROOMFILE.MAX_ARR).map(x => roomFileClean(x, depth + 1)).filter(x => x !== undefined);
+  if (typeof v === 'object'){ const o = {}; for (const k of Object.keys(v)){ if (k === '__proto__' || k === 'constructor' || k === 'prototype') continue; if ((k === 'thumb' || k === 'portrait') && typeof v[k] === 'string'){ o[k] = safeImg(v[k]); continue; } /* ช่องรูปของหมากกับชีท: รับเฉพาะรูปฝังที่ผ่านตัวกรอง ลิงก์ภายนอกถูกทิ้ง */ const c = roomFileClean(v[k], depth + 1); if (c !== undefined) o[k] = c; } return o; }
+  return undefined; }
+function roomFileBytes(o){ try { return new Blob([JSON.stringify(o)]).size; } catch(e){ return Infinity; } }
+function roomFileParse(text){
+  if (typeof text !== 'string' || !text.trim()) throw new Error('ไฟล์ว่าง');
+  if (text.length > ROOMFILE.MAX_BYTES) throw new Error('ไฟล์ใหญ่เกิน 12 MB');
+  let b; try { b = JSON.parse(text); } catch(e){ throw new Error('ไฟล์นี้อ่านเป็น json ไม่ได้'); }
+  const isObj = (x) => !!x && typeof x === 'object' && !Array.isArray(x);
+  if (!isObj(b) || b.kind !== ROOMFILE.KIND || !isObj(b.room)) throw new Error('ไฟล์นี้ไม่ใช่ไฟล์ห้องของ Kirana TTRPG Online');
+  if (!(Number(b.format) >= 1)) throw new Error('ไฟล์นี้ไม่ใช่ไฟล์ห้องของ Kirana TTRPG Online');
+  if (Number(b.format) > ROOMFILE.FORMAT) throw new Error('ไฟล์นี้มาจากเว็บรุ่นใหม่กว่า รีเฟรชหน้าเว็บให้เป็นรุ่นล่าสุดก่อน');
+  const src = roomFileClean(b.room) || {}; const skipped = { tokens: 0, chat: 0, chars: 0 };
+  const room = {}; for (const k of Object.keys(src)) if (!ROOMFILE.DROP.includes(k)) room[k] = src[k];
+  room.name = cleanRoomName(typeof src.name === 'string' ? src.name : '') || 'โต๊ะจากไฟล์';
+  // หมาก: วัตถุที่มี id เป็นข้อความสั้นและไม่ซ้ำ ตำแหน่งต้องอยู่ในแผนที่ (ค่าที่ใช้ไม่ได้ปล่อยว่าง ให้ migrateRoom หาช่องให้)
+  const seen = new Set(); const toks = []; const srcToks = Array.isArray(src.tokens) ? src.tokens : [];
+  for (const t of srcToks){ if (!isObj(t) || typeof t.id !== 'string' || !t.id || t.id.length > 64 || seen.has(t.id) || toks.length >= ROOMFILE.MAX_TOKENS){ skipped.tokens++; continue; }
+    seen.add(t.id); for (const [k, max] of [['x', MAP_W], ['y', MAP_H]]){ const n = t[k]; t[k] = (typeof n === 'number' && Number.isFinite(n)) ? Math.max(0, Math.min(max - 1, Math.round(n))) : null; }
+    if (t.conds !== undefined && !Array.isArray(t.conds)) t.conds = []; else if (Array.isArray(t.conds)) t.conds = t.conds.filter(c => isObj(c) && typeof c.id === 'string');
+    if (typeof t.name !== 'string') t.name = (t.name == null || typeof t.name === 'object') ? '' : String(t.name).slice(0, 120);
+    for (const [k, ty] of ROOMFILE.TOK) if (t[k] != null && (ty === 'o' ? !isObj(t[k]) : typeof t[k] !== ty)) delete t[k]; /* ช่องที่ชนิดผิดถูกทิ้ง เว็บใช้ค่าตั้งต้นแทน */
+    toks.push(t); }
+  room.tokens = toks;
+  const e = isObj(src.enc) ? src.enc : {}; const nn = (x) => (typeof x === 'number' && x >= 0) ? Math.floor(x) : 0;
+  const order = (Array.isArray(e.order) ? e.order : []).filter(x => typeof x === 'string' && seen.has(x));
+  room.enc = Object.assign({}, e, { active: e.active === true && order.length > 0, round: nn(e.round), turnIdx: Math.min(nn(e.turnIdx), Math.max(0, order.length - 1)), order });
+  room.clocks = Array.isArray(src.clocks) ? src.clocks.filter(isObj) : [];
+  room.scene = typeof src.scene === 'string' ? src.scene.slice(0, 20000) : '';
+  if (!isObj(src.map) || typeof src.map.cells !== 'string' || src.map.cells.length !== MAP_W * MAP_H) delete room.map; /* ผิดรูป: ห้องใหม่ได้แผนที่ทุ่งโล่งแทน */
+  else room.map = Object.assign({}, src.map, { w: MAP_W, h: MAP_H });
+  if (roomFileBytes(room) > ROOMFILE.MAX_DOC) throw new Error('ห้องในไฟล์ใหญ่เกินที่ฐานข้อมูลรับได้ (เอกสารห้องต้องไม่เกิน 1 MB)');
+  // แชต: เก็บ 120 ข้อความล่าสุด id เดิมใช้ต่อเมื่อเป็นข้อความสั้นที่ปลอดภัยต่อ path ของฐานข้อมูล
+  const chat = []; const cid = new Set(); const srcChat = (Array.isArray(b.chat) ? b.chat : []).slice(0, ROOMFILE.MAX_ARR).filter(isObj).sort((x, y) => (Number(y.ts) || 0) - (Number(x.ts) || 0));
+  for (const raw of srcChat){ if (chat.length >= ROOMFILE.MAX_CHAT){ skipped.chat++; continue; } const m = roomFileClean(raw); if (!isObj(m) || roomFileBytes(m) > 200000){ skipped.chat++; continue; }
+    let id = (typeof m.id === 'string' && /^[A-Za-z0-9_-]{1,64}$/.test(m.id) && !cid.has(m.id)) ? m.id : uid(); cid.add(id); m.id = id;
+    m.ts = (typeof m.ts === 'number' && m.ts > 0) ? m.ts : (Date.now() - chat.length); m.kind = typeof m.kind === 'string' ? m.kind.slice(0, 20) : 'say'; for (const k of ['who','text']) m[k] = typeof m[k] === 'string' ? m[k].slice(0, k === 'who' ? 120 : 8000) : ''; delete m.authorId;
+    if (m.kind === 'roll' && !(isObj(m.roll) && Array.isArray(m.roll.dice) && (m.roll.kept == null || Array.isArray(m.roll.kept)) && (m.roll.keptIdx == null || Array.isArray(m.roll.keptIdx)))){ delete m.roll; m.kind = 'say'; } /* ข้อความทอยที่ไม่มีเต๋าให้วาด เหลือเป็นข้อความธรรมดา */
+    if (m.kind === 'pick' && !Array.isArray(m.dice)) m.dice = []; chat.push(m); }
+  // สำเนาชีท: เฉพาะตัวที่มีหมากอยู่ในห้องของไฟล์
+  const charIds = new Set(toks.map(t => t.charId).filter(x => typeof x === 'string' && x)); const chars = []; const gotC = new Set();
+  for (const raw of (Array.isArray(b.chars) ? b.chars : []).slice(0, ROOMFILE.MAX_ARR)){ const c = isObj(raw) ? roomFileClean(raw) : null;
+    if (!isObj(c) || typeof c.id !== 'string' || !/^[A-Za-z0-9_-]{1,64}$/.test(c.id) || !charIds.has(c.id) || gotC.has(c.id) || chars.length >= ROOMFILE.MAX_CHARS || roomFileBytes(c) > ROOMFILE.MAX_DOC){ skipped.chars++; continue; }
+    gotC.add(c.id); chars.push(c); }
+  return { meta: { app: String(b.app || '').slice(0, 20), savedAt: Number(b.savedAt) > 0 ? Number(b.savedAt) : 0, savedBy: String(b.savedBy || '').slice(0, 80) }, room, chat, chars, skipped }; }
+async function roomFileCreate(p){ // p = ผลของ roomFileParse · คืน {id, chat, chars, bad}
+  const r = Object.assign(newRoom(p.room.name), JSON.parse(JSON.stringify(p.room))); migrateRoom(r);
+  if (!Store.db){ rememberGmKey(r.id, r.gmKey); const rooms = loadLocalRooms(); rooms.push(r); saveLocalRooms(rooms); saveLocalChat(r.id, p.chat.map(m => Object.assign({}, m, {authorId:'local'}))); return { id: r.id, chat: p.chat.length, chars: 0, bad: 0 }; }
+  delete r.gmKey; const ref = Store.db.doc('rooms/' + r.id);
+  await (ref.setStamped ? ref.setStamped(r, 'seenAt') : ref.set(r)); // เอกสารห้องก่อน: กฎตัดสินสิทธิ์ของของย่อยจากเอกสารนี้ ถ้าถูกปฏิเสธจะยังไม่มีอะไรถูกเขียน
+  let bad = 0; const put = async (path, d) => { try { await Store.db.doc(path).set(d); } catch(e){ bad++; console.warn('roomfile', path, e); } };
+  await put('lobby/' + r.id, lobbyDoc(r));
+  const me = Store.me; const jobs = [...p.chars.map(c => [`rooms/${r.id}/chars/${c.id}`, c]), ...p.chat.map(m => [`rooms/${r.id}/chat/${m.id}`, Object.assign({}, m, {authorId: me})])];
+  for (let i = 0; i < jobs.length; i += 20) await Promise.all(jobs.slice(i, i + 20).map(([path, d]) => put(path, d)));
+  return { id: r.id, chat: p.chat.length, chars: p.chars.length, bad }; }
+function roomLoadPick(inp){ const f = inp && inp.files && inp.files[0]; if (inp) inp.value = ''; if (!f) return;
+  if (f.size > ROOMFILE.MAX_BYTES){ toast('โหลดห้องไม่ได้: ไฟล์ใหญ่เกิน 12 MB'); return; }
+  const fr = new FileReader(); fr.onerror = () => toast('อ่านไฟล์ไม่ได้');
+  fr.onload = () => { let p; try { p = roomFileParse(String(fr.result || '')); } catch(e){ toast('โหลดห้องไม่ได้: ' + ((e && e.message) || e)); return; } roomLoadModal(p); };
+  fr.readAsText(f); }
+function roomLoadModal(p){
+  const nameInp = h('input', {class:'roomload-name', value: p.room.name, maxlength: String(ROOM_NAME_MAX), style:'width:100%'});
+  const when = p.meta.savedAt ? new Date(p.meta.savedAt).toLocaleString('th-TH') : 'ไม่ทราบเวลา'; const sk = p.skipped.tokens + p.skipped.chat + p.skipped.chars; let busy = false;
+  const go = h('button', {class:'primary roomload-go', onclick: async () => { if (busy) return; busy = true; go.disabled = true; p.room.name = cleanRoomName(nameInp.value) || p.room.name;
+    try { const res = await roomFileCreate(p); modal(null); toast(res.bad ? `โหลดห้องแล้ว แต่มี ${res.bad} รายการที่เขียนไม่สำเร็จ` : 'โหลดห้องจากไฟล์แล้ว คุณเป็น GM ของห้องนี้'); location.hash = '#room-' + res.id; }
+    catch(e){ console.warn('roomfile', e); busy = false; go.disabled = false; toast('โหลดห้องจากไฟล์ไม่ได้ (สิทธิ์ไม่พอ?)'); } }, text:'โหลดเป็นห้องใหม่ (คุณเป็น GM)'});
+  modal(h('div', {class:'roomload'}, h('h3', {text:'โหลดห้องจากไฟล์'}),
+    h('p', {class:'desc roomload-sum', text:`เซฟเมื่อ ${when}${p.meta.savedBy ? ' โดย ' + p.meta.savedBy : ''} · หมาก ${p.room.tokens.length} ตัว · แชต ${p.chat.length} ข้อความ · สำเนาชีท ${p.chars.length} ใบ`}),
+    h('label', {text:'ชื่อห้อง'}), nameInp,
+    h('p', {class:'dim', style:'font-size:13px', text:'ระบบสร้างห้องใหม่ที่คุณเป็น GM ห้องเดิมบนเว็บไม่ถูกแตะ หมากยังเป็นของเจ้าของเดิม เจ้าของเข้าห้องนี้เมื่อไร ชีทของเขาซิงก์เข้าห้องเอง' + (Store.db ? '' : ' ตอนนี้ไม่มีการเชื่อมต่อ ห้องจะอยู่ในเครื่องนี้เท่านั้น') + (sk ? ` รายการที่ใช้ไม่ได้ ${sk} รายการถูกข้าม` : '')}),
+    h('div', {class:'row', style:'margin-top:10px'}, go))); }
 /* v1.24 (Non สั่ง 15 พ.ย. 2026): GM ตั้งชื่อหรือเปลี่ยนชื่อโต๊ะได้หลังสร้างห้อง ชื่อใหม่ลงทั้งห้องและล็อบบี้ผ่าน Table.save และแจ้งในแชต
  * ไม่ต้องแก้ Firestore Rules: rooms/ กับ lobby/ ให้คนที่เข้าห้องได้แก้อยู่แล้ว ปุ่มขึ้นเฉพาะ GM */
 const ROOM_NAME_MAX = 60;
@@ -45082,7 +45261,7 @@ function renderTableHome(){
       home.append(h('div',{class:'warnbox',style:'margin-bottom:12px'}, 'คุณเปิดเพจแบบดูอย่างเดียว: อ่านห้องได้แต่ย้ายตัวละครหรือส่งข้อความไม่ได้ ขอให้เจ้าของเพจแชร์ให้คุณเป็น Contributor'));
     }
     const nameInp = h('input',{placeholder:'ชื่อห้อง (ชื่อโต๊ะ) เช่น คืนวันสถาปนา',maxlength:String(ROOM_NAME_MAX),title:'ตั้งชื่อโต๊ะตอนสร้าง เปลี่ยนทีหลังได้ที่ปุ่ม ✏️ ชื่อโต๊ะ ในห้อง',style:'min-width:240px'});
-    home.append(h('div',{class:'card',style:'margin-bottom:14px'}, h('div',{class:'row'}, nameInp, h('button',{class:'primary',onclick:async()=>{ const nm = cleanRoomName(nameInp.value)||'โต๊ะใหม่'; const r = newRoom(nm); if (!Store.db){ rememberGmKey(r.id, r.gmKey); const rooms=loadLocalRooms(); rooms.push(r); saveLocalRooms(rooms); } else { delete r.gmKey; try{ const ref = Store.db.doc('rooms/'+r.id); await (ref.setStamped ? ref.setStamped(r, 'seenAt') : ref.set(r)); await Store.db.doc('lobby/'+r.id).set(lobbyDoc(r)); }catch(e){ toast('สร้างห้องไม่ได้ (สิทธิ์ไม่พอ?)'); return; } } location.hash='#room-'+r.id; },text:'สร้างห้อง (คุณเป็น GM)'}))));
+    home.append(h('div',{class:'card',style:'margin-bottom:14px'}, h('div',{class:'row'}, nameInp, h('button',{class:'primary',onclick:async()=>{ const nm = cleanRoomName(nameInp.value)||'โต๊ะใหม่'; const r = newRoom(nm); if (!Store.db){ rememberGmKey(r.id, r.gmKey); const rooms=loadLocalRooms(); rooms.push(r); saveLocalRooms(rooms); } else { delete r.gmKey; try{ const ref = Store.db.doc('rooms/'+r.id); await (ref.setStamped ? ref.setStamped(r, 'seenAt') : ref.set(r)); await Store.db.doc('lobby/'+r.id).set(lobbyDoc(r)); }catch(e){ toast('สร้างห้องไม่ได้ (สิทธิ์ไม่พอ?)'); return; } } location.hash='#room-'+r.id; },text:'สร้างห้อง (คุณเป็น GM)'}), ...(Store.canWrite===false ? [] : (()=>{ const loadInp = h('input',{type:'file',accept:'.json,application/json',class:'sr roomload-file',onchange:(e)=>roomLoadPick(e.target)}); return [h('button',{class:'ghost roomload-btn',title:'เปิดไฟล์ห้องที่ GM เซฟไว้ในเครื่อง ระบบสร้างห้องใหม่ที่คุณเป็น GM ห้องเดิมบนเว็บไม่ถูกแตะ',onclick:()=>loadInp.click(),text:'📂 โหลดห้องจากไฟล์'}), loadInp]; })()))));
     if (ttlOnline()) home.append(h('p',{class:'dim ttl-note',style:'font-size:13px;margin:-6px 0 12px',text: ROOM_TTL_NOTE + (Date.now() < ROOM_TTL_FROM ? ' (เริ่มใช้ 14 ธันวาคม 2026)' : '')})); // v1.33 อายุห้อง
     home.append(h('div',{class:'lobby-wrap'}, h('div',{class:'lobby-rooms'}, h('div',{class:'grid two',id:'lobby-list'})), h('div',{class:'lobby-chat'})));
   }
@@ -45109,7 +45288,7 @@ function renderTableInner(){
   const gm = Table.isGM();
   const myChars = Store.chars.filter(c=>c.done && Store.isMine(c));
   // หมากของฉันที่ยังไม่มีสำเนาชีทในห้อง (วางไว้ตั้งแต่รุ่นก่อน) → แชร์ให้ GM เห็นได้
-  if (!Table.localMode) for (const t of r.tokens||[]) if (t.charId && t.ownerId===Store.me && !Table.roomChars.some(x=>x.id===t.charId)){ const c = Store.chars.find(x=>x.id===t.charId); if (c && !(c.roomIds||[]).includes(r.id)) Store.shareToRoom(c, r.id); }
+  if (!Table.localMode) for (const t of r.tokens||[]) if (t.charId && t.ownerId===Store.me){ const c = Store.chars.find(x=>x.id===t.charId); if (c && !(c.roomIds||[]).includes(r.id)) Store.shareToRoom(c, r.id); } /* v1.35: ไม่ดูว่าห้องมีสำเนาอยู่แล้วหรือไม่ ห้องที่โหลดจากไฟล์มีสำเนารุ่นตอนเซฟ เจ้าของเข้าห้องแล้วสำเนาต้องเป็นรุ่นปัจจุบันและซิงก์ต่อ */
   // ห้องรุ่นก่อนไม่มีเอกสารล็อบบี้: GM เขียนให้ครั้งแรกที่เปิด
   if (gm && !Table.localMode && Table.lobbyWritten !== r.id){ Table.lobbyWritten = r.id; Store.db.doc('lobby/'+r.id).set(lobbyDoc(r)).catch(()=>{}); }
   // ตัวละครของฉันที่ยังซิงก์กับห้องนี้แต่หมากถูกเอาออกไปแล้ว → เลิกซิงก์และลบสำเนา
@@ -45125,7 +45304,7 @@ function renderTableInner(){
   const mySheetBtns = (r.tokens||[]).filter((t,i,arr)=>t.charId && (t.ownerId===Store.me || Table.localMode) && arr.findIndex(x=>x.charId===t.charId)===i).map(t=>h('button',{class:'small',title:'เปิดชีทตัวละครของคุณ (มีปุ่มกลับโต๊ะที่หัวชีท)',onclick:()=>{ location.hash='#sheet-'+t.charId; },text:'📜 ชีท: '+((Store.get(t.charId)||{}).name||t.name)}));
   const shareBtn = h('button',{class:'small ghost',onclick:()=>{ const url = location.href.split('#')[0] + '#room-' + r.id; navigator.clipboard.writeText(url).then(()=>toast('คัดลอกลิงก์ห้องแล้ว')).catch(()=>modal(h('div',null, h('h3',{text:'ลิงก์ห้อง'}), h('input',{style:'width:100%',value:url,readonly:true})))); },text:'ลิงก์ห้อง'});
   const head = h('div',{class:'stephead'}, h('div',null, h('h2',gm ? {text:r.name||'(ไม่มีชื่อ)',class:'room-name gm',title:'คลิกเพื่อเปลี่ยนชื่อโต๊ะ',onclick:()=>roomNameModal(r)} : {text:r.name||'(ไม่มีชื่อ)',class:'room-name'}), h('p',null, gm? tag('คุณเป็น GM','prop') : tag('ผู้เล่น'), ' ', h('span',{id:'peers',class:'dim',style:'font-size:13px'}), Table.localMode? [' ', tag('ห้องในเครื่องนี้','warn')] : null)),
-    h('div',{class:'row'}, ...mySheetBtns, gm ? h('button',{class:'small ghost',title:'ตั้งชื่อหรือเปลี่ยนชื่อโต๊ะ ผู้เล่นและล็อบบี้เห็นชื่อใหม่',onclick:()=>roomNameModal(r),text:'✏️ ชื่อโต๊ะ'}) : null, shareBtn, keyBtn, transferBtn, owner? h('button',{class:'small ghost room-del',onclick:async()=>{ if(!confirm(`ลบห้อง "${r.name}" ถาวร? แชต บอร์ด และสำเนาชีทในห้องจะหายทั้งหมด`)) return; const id=r.id; const snapshot = JSON.parse(JSON.stringify(r)); Table.close(); if (!Store.db){ saveLocalRooms(loadLocalRooms().filter(x=>x.id!==id)); for (const t of snapshot.tokens||[]){ const mine = Store.chars.find(c=>c.id===t.charId); if (mine) Store.unshareFromRoom(mine, id); } } else { toast('กำลังลบห้องและสำเนาชีท…'); await deleteRoomDeep(snapshot); } location.hash='#table'; },text:'ลบห้อง'}) : null, h('button',{class:'small ghost',onclick:()=>{ Table.close(); location.hash='#table'; },text:'← ออกจากห้อง'})));
+    h('div',{class:'row'}, ...mySheetBtns, gm ? h('button',{class:'small ghost',title:'ตั้งชื่อหรือเปลี่ยนชื่อโต๊ะ ผู้เล่นและล็อบบี้เห็นชื่อใหม่',onclick:()=>roomNameModal(r),text:'✏️ ชื่อโต๊ะ'}) : null, shareBtn, keyBtn, transferBtn, owner ? h('button',{class:'small ghost room-save',title:'เซฟสำเนาห้องนี้เป็นไฟล์ลงเครื่องของคุณ: แผนที่ หมาก ลำดับเทิร์น แชต 120 ข้อความล่าสุด และสำเนาชีทในห้อง โหลดกลับเป็นห้องใหม่ได้ที่หน้าโต๊ะเล่น',onclick:()=>roomSaveFile(),text:'💾 เซฟห้องลงเครื่อง'}) : null, owner? h('button',{class:'small ghost room-del',onclick:async()=>{ if(!confirm(`ลบห้อง "${r.name}" ถาวร? แชต บอร์ด และสำเนาชีทในห้องจะหายทั้งหมด`)) return; const id=r.id; const snapshot = JSON.parse(JSON.stringify(r)); Table.close(); if (!Store.db){ saveLocalRooms(loadLocalRooms().filter(x=>x.id!==id)); for (const t of snapshot.tokens||[]){ const mine = Store.chars.find(c=>c.id===t.charId); if (mine) Store.unshareFromRoom(mine, id); } } else { toast('กำลังลบห้องและสำเนาชีท…'); await deleteRoomDeep(snapshot); } location.hash='#table'; },text:'ลบห้อง'}) : null, h('button',{class:'small ghost',onclick:()=>{ Table.close(); location.hash='#table'; },text:'← ออกจากห้อง'})));
   root.append(head);
   const left = h('div'); const right = h('div');
   // scene text
@@ -45794,7 +45973,7 @@ function renderChatOnly(){
   const gm = Table.isGM();
   const items = Table.chat.filter(m => !m.gmOnly || gm || m.authorId===Store.me || (m.toId && m.toId===Store.me));
   if (!items.length) log.append(h('div',{class:'dim',text:'ยังไม่มีข้อความ'}));
-  for (const m of items){
+  for (const m of items){ try { // v1.35: ข้อความที่รูปผิด (เขียนตรงเข้าฐานข้อมูล หรือมากับไฟล์ห้องที่ถูกแก้) เคยทำให้แชตของทั้งห้องหยุดวาดที่ข้อความนั้น ตอนนี้ขึ้นบรรทัดแทนแล้ววาดต่อ
     const time = new Date(m.ts||0).toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'});
     const cx = (typeof Combat !== 'undefined') ? Combat.chatEl(m, time) : null; if (cx){ log.append(cx); continue; } // v1.28: การ์ดผลโจมตี การ์ดสกิล และการ์ดเลือกเต๋าของการโจมตีแบบมีขั้นตอน
     if (m.kind==='roll' && m.roll){
@@ -45809,6 +45988,7 @@ function renderChatOnly(){
           done ? h('span',{class:'dim',text:'เลือกแล้ว ดูผลในข้อความถัดไป'}) : (can ? h('button',{class:'small primary pickbtn',onclick:()=>Table.resolvePick(m),text:'เลือก 2 ลูกให้การโจมตีนี้'}) : h('span',{class:'dim',text:'รอฝ่ายรับหรือ GM เลือก 2 ลูก'})))));
     } else if (m.kind==='sys') log.append(h('div',{class:'e dim',style:'font-size:12px'}, m.gmOnly? h('span',{class:'gm',text:'ลับ '}):null, h('span',{text:m.text||''}), h('span',{class:'dim',style:'font-size:11px;float:right',text:time})));
     else log.append(h('div',{class:'e'}, chatWho(m, ': '), h('span',{text:m.text||''}), m.gmOnly? h('span',{class:'gm',text:' (ลับ)'}):null, h('span',{class:'dim',style:'font-size:11px;float:right',text:time})));
+    } catch(e){ console.warn('chat row', m && m.id, e); log.append(h('div',{class:'e dim chat-bad',style:'font-size:12px',text:'ข้อความหนึ่งรายการเสียรูป แสดงไม่ได้'})); }
   }
 }
 /* v1.33: โอนสิทธิ์ GM ให้ผู้เล่นที่อยู่ในห้องหรือมีหมากบนบอร์ด (แทนรหัส GM ของรุ่นก่อน) กฎฝั่งเซิร์ฟเวอร์ให้แก้ช่อง gmId ได้เฉพาะ GM ปัจจุบันกับผู้พัฒนา */
@@ -50059,10 +50239,11 @@ const POLICY_NOTICE = { on:'7 ธันวาคม 2026', effective:'14 ธั�
     'เว็บเลิกถามที่อยู่ไอพีของผู้ใช้จากบริการภายนอก (มีผลแล้ว)',
     'ผู้พัฒนาอาจเก็บสำเนาสำรองของฐานข้อมูลไว้ในเครื่องของผู้พัฒนา เพื่อกู้ตัวละครหรือห้องเมื่อข้อมูลเสียหาย ข้อมูลที่ลบไปแล้วจึงอาจค้างอยู่ในสำเนาที่ทำไว้ก่อนหน้า (มีผล 14 ธันวาคม 2026)',
     'ห้องเล่นมีอายุสองวันนับจากครั้งล่าสุดที่มีคนเข้าหรือเล่น ครบสองวันแล้วไม่มีใครเข้า ห้องจะถูกลบถาวรพร้อมแชตและสำเนาชีทในห้อง ตัวละครของคุณไม่ถูกลบ (มีผล 14 ธันวาคม 2026)',
+    'GM ของห้องเซฟสำเนาห้องเป็นไฟล์ลงเครื่องของตัวเองได้ และโหลดกลับเป็นห้องใหม่ได้ ไฟล์มีแชต 120 ข้อความล่าสุดและสำเนาชีทที่ผู้เล่นแชร์ไว้ในห้อง ทุกครั้งที่เซฟ ห้องมีบรรทัดแจ้งในแชต (มีผลแล้ว)',
   ] };
 function policyNoticeOn(now){ return (now || Date.now()) < POLICY_NOTICE.until; }
 function policyNoticeCard(withLink){ if (!policyNoticeOn()) return null;
-  return h('div',{class:'card policy-notice'}, h('div',{class:'kicker',text:`ประกาศ ${POLICY_NOTICE.on}: นโยบายเปลี่ยนสี่ข้อ`}), h('ul',null, POLICY_NOTICE.lines.map(t=>h('li',{text:t}))), withLink ? h('a',{href:'#policy',text:'อ่านนโยบายฉบับเต็ม'}) : null); }
+  return h('div',{class:'card policy-notice'}, h('div',{class:'kicker',text:`ประกาศ ${POLICY_NOTICE.on}: นโยบายเปลี่ยน${['', 'หนึ่ง', 'สอง', 'สาม', 'สี่', 'ห้า', 'หก', 'เจ็ด'][POLICY_NOTICE.lines.length] || POLICY_NOTICE.lines.length}ข้อ`}), h('ul',null, POLICY_NOTICE.lines.map(t=>h('li',{text:t}))), withLink ? h('a',{href:'#policy',text:'อ่านนโยบายฉบับเต็ม'}) : null); }
 const POLICY = [
   { id:'intro', title:'นโยบายและมาตรฐานการใช้งาน Kirana TTRPG Online', body:[
     `ปรับปรุงล่าสุด ${POLICY_UPDATED} · ดูแลโดย Unilight Games`,
@@ -50088,8 +50269,9 @@ const POLICY = [
     'สำเนาสำรอง (มีผล 14 ธันวาคม 2026): ผู้พัฒนาอาจดาวน์โหลดสำเนาของฐานข้อมูลเก็บไว้ในเครื่องของผู้พัฒนา เพื่อกู้ตัวละครหรือห้องเมื่อข้อมูลเสียหาย สำเนานี้ไม่ส่งต่อให้ใคร ข้อมูลที่คุณลบไปแล้วอาจยังอยู่ในสำเนาที่ทำไว้ก่อนหน้า จนกว่าสำเนานั้นจะถูกลบ',
   ]},
   { id:'visibility', title:'3. ใครเห็นอะไร', body:[
-    'ชีทตัวละครเป็นของคุณคนเดียว ไม่มีผู้เล่นคนอื่นเห็น จนกว่าคุณจะวางตัวละครลงบอร์ดในห้องใดห้องหนึ่ง เมื่อนั้นสมาชิกของห้องนั้นจะเห็นสำเนาชีท คุณเลือกได้ในชีทว่าจะให้เห็นทั้งชีท หรือเฉพาะค่าหลักอย่างชื่อ รูป วงศา HP Sanity และเกราะ เมื่อถอนหมากออกหรือห้องถูกลบ สำเนานั้นหายไปด้วย',
+    'ชีทตัวละครเป็นของคุณคนเดียว ไม่มีผู้เล่นคนอื่นเห็น จนกว่าคุณจะวางตัวละครลงบอร์ดในห้องใดห้องหนึ่ง เมื่อนั้นสมาชิกของห้องนั้นจะเห็นสำเนาชีท คุณเลือกได้ในชีทว่าจะให้เห็นทั้งชีท หรือเฉพาะค่าหลักอย่างชื่อ รูป วงศา HP Sanity และเกราะ เมื่อถอนหมากออกหรือห้องถูกลบ สำเนานั้นหายไปจากเว็บด้วย (สำเนาที่ติดไปกับไฟล์ห้องที่ GM เซฟไว้ก่อนหน้ายังอยู่ในเครื่องของ GM ดูย่อหน้าเซฟห้องลงเครื่องด้านล่าง)',
     'แชต ผลทอยเต๋า และบอร์ด เห็นได้เฉพาะคนที่อยู่ในห้อง ห้องที่ GM ตั้งรหัสไว้ต้องกรอกรหัสก่อนถึงจะเข้าได้ ข้อความที่ส่งด้วยคำสั่ง /gm เห็นได้เฉพาะ GM กับคนส่ง',
+    'เซฟห้องลงเครื่อง: GM ของห้องเซฟสำเนาห้องเป็นไฟล์ลงเครื่องของตัวเองได้ ผู้เล่นคนอื่นทำไม่ได้ ไฟล์นี้มีแผนที่ หมาก (รวมหมากที่ซ่อน) ลำดับเทิร์น บันทึกฉาก แชต 120 ข้อความล่าสุด (รวมข้อความ /gm) และสำเนาชีทที่ผู้เล่นแชร์ไว้ในห้อง ทั้งหมดเป็นสิ่งที่ GM เห็นในห้องอยู่แล้ว ทุกครั้งที่เซฟ ห้องมีบรรทัดแจ้งในแชตให้ทุกคนรู้ ไฟล์อยู่ในเครื่องของ GM เว็บมองไม่เห็นและลบให้ไม่ได้ การลบห้องหรือการหมดอายุของห้องจึงไม่ลบไฟล์นี้ GM โหลดไฟล์กลับมาเปิดเป็นห้องใหม่ได้ ห้องใหม่นั้นได้แชตและสำเนาชีทจากไฟล์ และใช้กติกาเดียวกับห้องทั่วไป บัญชีผู้พัฒนาเซฟได้ทุกห้องตามสิทธิ์ดูแลระบบ',
     'รายชื่อห้องแสดงชื่อห้อง ชื่อ GM และฉากย่อให้ทุกคนที่เข้าสู่ระบบเห็น เพื่อให้หาโต๊ะเจอ',
     'แผนที่ในคลังเป็นส่วนตัว จนกว่าคุณจะกดเผยแพร่ แผนที่ที่เผยแพร่แล้วทุกคนค้นหาได้ เห็นชื่อผู้สร้าง และเก็บสำเนาไปแก้ใช้เองได้ การกดเผยแพร่จึงเท่ากับอนุญาตให้ผู้เล่นคนอื่นใช้แผนที่นั้นภายในเว็บนี้',
     'รายการในคลัง NPC และ Asset เป็นส่วนตัวแบบเดียวกัน เมื่อกดเผยแพร่ ทุกคนค้นหาได้ เห็นชื่อผู้สร้าง และเก็บสำเนาไปใช้ได้ สำเนานั้นได้คำอธิบายและบันทึกของ GM ไปด้วย ส่วนภาพหมากไม่ติดไปกับการเผยแพร่ คนอื่นเห็นภาพนั้นเฉพาะในห้องที่คุณวางหมากลงบอร์ด',
@@ -50100,8 +50282,8 @@ const POLICY = [
     'บัญชีผู้พัฒนาเห็นข้อมูลทั้งหมดเพื่อการดูแลระบบ',
   ]},
   { id:'delete', title:'4. การลบและการควบคุมข้อมูล', body:[
-    'ลบตัวละครได้ที่หน้า "ตัวละครของฉัน" ลบห้องได้ด้วยปุ่ม "ลบห้อง" ของ GM (ลบแชต บอร์ด และสำเนาชีททั้งหมดในห้อง) ลบแผนที่ได้ในคลังแผนที่ ลบ NPC และ Asset ได้ในคลัง NPC / Asset ทุกอย่างลบแล้วลบเลย ระบบไม่มีถังขยะ มีข้อยกเว้นเดียวคือสำเนาสำรองของผู้พัฒนาตามข้อ 2',
-    'อายุห้อง (มีผล 14 ธันวาคม 2026): ห้องเล่นมีอายุสองวันนับจากครั้งล่าสุดที่มีคนเข้าหรือเล่น ครบสองวันโดยไม่มีใครเข้า ระบบลบห้องนั้นพร้อมแชต บอร์ด สำเนาชีทในห้อง ของขวัญที่ยังไม่มีคนรับ และรหัสเข้าห้อง ตัวละครในหน้า "ตัวละครของฉัน" ไม่ถูกลบ อยากเก็บห้องไว้ให้เข้าห้องอย่างน้อยทุกสองวัน',
+    'ลบตัวละครได้ที่หน้า "ตัวละครของฉัน" ลบห้องได้ด้วยปุ่ม "ลบห้อง" ของ GM (ลบแชต บอร์ด และสำเนาชีททั้งหมดในห้อง) ลบแผนที่ได้ในคลังแผนที่ ลบ NPC และ Asset ได้ในคลัง NPC / Asset ทุกอย่างลบแล้วลบเลย ระบบไม่มีถังขยะ มีข้อยกเว้นสองอย่าง คือสำเนาสำรองของผู้พัฒนาตามข้อ 2 และไฟล์ห้องที่ GM เซฟลงเครื่องของตัวเองตามข้อ 3',
+    'อายุห้อง (มีผล 14 ธันวาคม 2026): ห้องเล่นมีอายุสองวันนับจากครั้งล่าสุดที่มีคนเข้าหรือเล่น ครบสองวันโดยไม่มีใครเข้า ระบบลบห้องนั้นพร้อมแชต บอร์ด สำเนาชีทในห้อง ของขวัญที่ยังไม่มีคนรับ และรหัสเข้าห้อง ตัวละครในหน้า "ตัวละครของฉัน" ไม่ถูกลบ อยากเก็บห้องไว้ให้เข้าห้องอย่างน้อยทุกสองวัน หรือให้ GM เซฟห้องลงเครื่องแล้วโหลดกลับเมื่อจะเล่นต่อ',
     'แก้หรือลบดาวและคอมเมนต์ของคุณได้ทุกเมื่อ ที่หน้าต่างดาวและคอมเมนต์ของผลงานนั้น หรือที่ปุ่ม "รีวิวของฉัน" ในหน้าแผนที่และหน้า NPC / Asset ปุ่มนี้แสดงทุกรายการที่คุณเคยให้ รวมถึงของผลงานที่เลิกเผยแพร่ไปแล้ว',
     'แก้หรือลบโปรไฟล์ได้ที่หน้า "โปรไฟล์ของฉัน" (กดชื่อบัญชีที่มุมบน) ลบแล้วเว็บกลับไปใช้ชื่อจากบัญชี ข้อความของคุณในแชตกลางลบได้ทีละข้อความด้วยปุ่มลบท้ายข้อความนั้น',
     'การออกจากระบบจะล้างสำเนาในเครื่องนั้น แต่ข้อมูลบนเว็บยังอยู่ เข้าสู่ระบบใหม่ก็กลับมา',
