@@ -221,6 +221,18 @@ body.paper #hud .hud-win .termchip.prop{border-color:var(--mana)}
 .pop-b{color:var(--bone)}
 .pop-c{color:var(--bone-mute);font-size:11px;margin-top:6px}
 .gate{max-width:420px}
+/* v1.33: แถบรุ่นใหม่ · หน้าลองเชื่อมต่อใหม่ · สำเนาสำรอง · ประกาศนโยบาย · โอนสิทธิ์ GM */
+.verbar{position:fixed;left:50%;transform:translateX(-50%);bottom:14px;z-index:1200;display:flex;gap:10px;align-items:center;background:var(--ink-3);border:1px solid var(--gold);border-radius:10px;padding:8px 12px;box-shadow:0 10px 30px rgba(0,0,0,.55);font-size:14px;max-width:calc(100vw - 24px)}
+.verbar.block{inset:0;left:0;bottom:0;transform:none;border:0;border-radius:0;background:rgba(8,10,14,.96);flex-direction:column;justify-content:center;text-align:center;font-size:17px;padding:24px;max-width:none}
+.cfg-retry h2{color:var(--gold)}
+.devbackup-pick{font-size:13px;color:var(--bone-dim)}
+.devbackup-list{max-height:340px;overflow:auto;margin-top:8px}
+.devbackup-list h3{margin:10px 0 4px;font-size:15px}
+.devbackup-row{display:flex;gap:8px;align-items:center;padding:5px 2px;border-bottom:1px solid var(--line);font-size:13px}
+.devbackup-row button{margin-left:auto}
+.policy-notice{border-color:var(--gold);margin:14px 0}
+.policy-notice ul{margin:6px 0 6px 18px;padding:0;font-size:14px;line-height:1.7;color:var(--bone-dim)}
+.gmtransfer .gmt-row{display:flex;gap:8px;align-items:center}
 /* personality bar */
 .pbar{height:14px;border-radius:7px;overflow:hidden;display:flex;background:var(--ink);border:1px solid var(--line-2)}
 .pbar .warm{background:linear-gradient(90deg,#e5484d,#f08c2e)}
@@ -40845,7 +40857,7 @@ async function removeTokensOf(rid, charId){
   const tokens = r.tokens.filter(t=>t.charId!==charId).map(t=> ids.includes(t.inside) ? Object.assign({}, t, {inside:null}) : t);
   const enc = r.enc ? Object.assign({}, r.enc, {order: (r.enc.order||[]).filter(x=>!ids.includes(x))}) : null;
   const patch = {tokens, updatedAt: Date.now()}; if (enc){ if (enc.turnIdx >= enc.order.length) enc.turnIdx = 0; patch.enc = enc; }
-  await ref.update(patch);
+  await (ref.updateStamped ? ref.updateStamped(patch, 'seenAt') : ref.update(patch)); // v1.33: กฎ v1.8 ให้ทุกการแก้เอกสารห้องลงเวลาของเซิร์ฟเวอร์
 }
 /* รวมรายการตัวละครจากเซิร์ฟเวอร์เข้ากับของในเครื่อง (เรียกทุกครั้งที่ snapshot มา; แยกเป็นฟังก์ชันให้ทดสอบได้) */
 function applyCharsSnapshot(snap){
@@ -40855,7 +40867,7 @@ function applyCharsSnapshot(snap){
   // เซิร์ฟเวอร์ยืนยันรายการแล้ว: ตัวละครที่เคยบันทึกขึ้นเว็บ (มี ownerId) แต่ไม่อยู่ในรายการ = ถูกลบจากเครื่องอื่นหรือโดยผู้พัฒนา ต้องหายจากเครื่องนี้ด้วย
   // (เดิมเครื่องที่ยังถือสำเนาจะเซฟกลับขึ้นไปใหม่ ทำให้ดูเหมือนลบไม่ได้) สำเนาเก็บไว้ใน kirana.chars.trash เผื่อกู้
   if (snap && snap.fromCache === false){
-    const gone = Store.chars.filter(c => c.ownerId && !ids.has(c.id) && (Store.isDevUid || c.ownerId === Store.me));
+    const gone = Store.chars.filter(c => c.ownerId && !ids.has(c.id) && (Store.backend === 'firebase' ? c.ownerId === Store.me : (Store.isDevUid || c.ownerId === Store.me)));
     if (gone.length){ stashTrash(gone); Store.chars = Store.chars.filter(c => !gone.includes(c)); changed = true;
       toast(`ซิงก์: ${gone.map(c=>c.name||'ตัวละคร').join(', ')} ถูกลบไปแล้วจากเครื่องอื่น`);
       const m = location.hash.match(/^#sheet-([a-z0-9]+)$/); if (m && gone.some(c=>c.id===m[1])) location.hash = '#chars'; }
@@ -40995,11 +41007,13 @@ function loadLocal(){ try { return JSON.parse(localStorage.getItem(LS_KEY)||'[]'
 function saveLocal(list){ try { localStorage.setItem(LS_KEY, JSON.stringify(list)); } catch(e){} }
 const Store = {
   chars: loadLocal(), db:null, user:null, room:null, me:null, isOwner:false, canWrite:null, online:false, backend:null,
-  displayName:'', isDevUid:false, onlineUsers:[],
+  displayName:'', isDevUid:false, onlineUsers:[], others:[], othersAt:0,
   listeners: new Set(),
   notify(){ for (const f of this.listeners) try{ f(); }catch(e){ console.error(e);} },
-  upsert(c){ c.updatedAt = Date.now(); const i=this.chars.findIndex(x=>x.id===c.id); if(i>=0) this.chars[i]=c; else this.chars.push(c); saveLocal(this.chars); this.notify();
-    if (this.db && this.me && this.canWrite!==false){ const copy = JSON.parse(JSON.stringify(c)); copy.ownerId = copy.ownerId || this.me; if (!c.ownerId) c.ownerId = copy.ownerId; copy.ownerName = this.displayName||copy.ownerName||''; this.db.doc('chars/'+c.id).set(copy).then(()=>{ c.synced = true; }).catch(e=>{ console.warn('db set', e); toast('บันทึกตัวละครขึ้นเว็บไม่สำเร็จ ('+(e && e.code || e)+')'); });
+  upsert(c){ c.updatedAt = Date.now(); const oi = this.others.findIndex(x=>x.id===c.id);
+    if (oi >= 0 && c.ownerId && this.me && c.ownerId !== this.me){ this.others[oi] = c; this.notify(); } // v1.33: ตัวละครของคนอื่นที่ผู้พัฒนาเปิดแก้ อยู่ในรายการ others ไม่ปนกับของตัวเอง
+    else { if (oi >= 0) this.others.splice(oi, 1); const i=this.chars.findIndex(x=>x.id===c.id); if(i>=0) this.chars[i]=c; else this.chars.push(c); saveLocal(this.chars); this.notify(); }
+    if (this.db && this.me && this.canWrite!==false){ const copy = JSON.parse(JSON.stringify(c)); copy.ownerId = copy.ownerId || this.me; if (!c.ownerId) c.ownerId = copy.ownerId; if (copy.ownerId === this.me) copy.ownerName = this.displayName||copy.ownerName||''; /* v1.33: ผู้พัฒนาแก้ชีทของคนอื่น ชื่อเจ้าของคงเดิม (รุ่นก่อนเขียนชื่อผู้พัฒนาทับ) */ this.db.doc('chars/'+c.id).set(copy).then(()=>{ c.synced = true; }).catch(e=>{ console.warn('db set', e); toast('บันทึกตัวละครขึ้นเว็บไม่สำเร็จ ('+(e && e.code || e)+')'); });
       const roomCopy = JSON.parse(JSON.stringify(roomCopyOf(copy))); for (const rid of c.roomIds||[]) this.db.doc(`rooms/${rid}/chars/${c.id}`).set(roomCopy).catch(()=>{}); } },
   /* ตัวละครอยู่ในแคมเปญ (ถูกวางลงบอร์ดห้องใดห้องหนึ่ง) → ล็อกไม่ให้กลับไปแก้ในวิซาร์ด */
   inCampaign(c){ return !!(c && (c.roomIds||[]).length); },
@@ -41008,11 +41022,22 @@ const Store = {
   /* ถอนตัวละครออกจากห้อง: เลิกซิงก์และลบสำเนาในห้อง */
   unshareFromRoom(c, rid){ if (!c) return; c.roomIds = (c.roomIds||[]).filter(x=>x!==rid); if (this.isMine(c)) this.upsert(c); if (this.db) this.db.doc(`rooms/${rid}/chars/${c.id}`).delete().catch(()=>{}); },
   /* ลบตัวละคร: ลบในเครื่อง ลบบนเว็บ ลบสำเนาในห้อง และถอนหมากออกจากบอร์ดของห้องที่อยู่ (ล้มเหลวบนเว็บจะบอก ไม่เงียบ) */
-  remove(id){ const c = this.get(id); this.chars = this.chars.filter(x=>x.id!==id); saveLocal(this.chars); this.notify(); if (c) stashTrash([c]);
+  remove(id){ const c = this.get(id); this.chars = this.chars.filter(x=>x.id!==id); this.others = this.others.filter(x=>x.id!==id); saveLocal(this.chars); this.notify(); if (c) stashTrash([c]);
     if (!this.db && typeof loadLocalRooms==='function'){ const rooms = loadLocalRooms(); let touched=false; for (const r of rooms){ if ((r.tokens||[]).some(t=>t.charId===id)){ const ids = r.tokens.filter(t=>t.charId===id).map(t=>t.id); r.tokens = r.tokens.filter(t=>t.charId!==id).map(t=> ids.includes(t.inside) ? Object.assign({}, t, {inside:null}) : t); if (r.enc) r.enc.order = (r.enc.order||[]).filter(x=>!ids.includes(x)); touched=true; } } if (touched){ saveLocalRooms(rooms); if (typeof Table!=='undefined' && Table.room && rooms.some(r=>r.id===Table.room.id)) Table.room = rooms.find(r=>r.id===Table.room.id); } }
     if (this.db){ this.db.doc('chars/'+id).delete().catch(e=>{ console.warn('delete char', e); toast('ลบบนเว็บไม่สำเร็จ ('+(e && e.code || e)+') ตัวละครอาจกลับมาเมื่อซิงก์'); });
       for (const rid of (c&&c.roomIds)||[]){ this.db.doc(`rooms/${rid}/chars/${id}`).delete().catch(()=>{}); removeTokensOf(rid, id).catch(()=>{}); } } },
-  get(id){ return this.chars.find(x=>x.id===id) || (typeof Table!=='undefined' && Table.roomChars.find(x=>x.id===id)) || null; },
+  get(id){ return this.chars.find(x=>x.id===id) || this.others.find(x=>x.id===id) || (typeof Table!=='undefined' && Table.roomChars.find(x=>x.id===id)) || null; },
+  /* v1.33 ผู้พัฒนา: โหลดตัวละครของทุกบัญชีครั้งเดียวเมื่อกด (อ่านเท่าจำนวนตัวละคร) · โหลดตัวเดียวเมื่อเปิดลิงก์ชีทของคนอื่น */
+  async loadOthers(){ if (!this.db || !this.isDevUid) return 0; const snap = await this.db.collection('chars').get(); this.others = snapDocs(snap).filter(d => d && d.id && d.ownerId && d.ownerId !== this.me); this.othersAt = Date.now(); this.notify(); return this.others.length; },
+  async fetchOther(id){ if (!this.db || !this.isDevUid || !id) return null; try { const d = docData(await this.db.doc('chars/' + id).get()); if (!d || !d.id) return null; if (d.ownerId && d.ownerId !== this.me && !this.others.some(x=>x.id===d.id)){ this.others.push(d); this.notify(); } return d; } catch(e){ return null; } },
+  /* v1.33: ห้องที่ถูกลบไปแล้ว (GM ลบ หรือหมดอายุ) ตัวละครของเราที่เคยลงบอร์ดห้องนั้นยังจำรหัสห้องไว้ ป้าย อยู่ในแคมเปญ จึงค้างและกลับไปแก้ในหน้าสร้างไม่ได้
+   * ตรวจว่าทั้งรายการล็อบบี้และเอกสารห้องไม่มีแล้วจริง จึงถอนรหัสห้องนั้นออกจากตัวละคร · known = รหัสห้องที่รู้ว่ายังอยู่ (จากล็อบบี้) ไม่ต้องอ่านซ้ำ */
+  _pruned: new Set(),
+  async pruneRoomIds(known){ if (!this.db || this.backend !== 'firebase') return 0; const ids = [...new Set(this.chars.filter(c => this.isMine(c)).flatMap(c => c.roomIds || []))]; let n = 0;
+    for (const rid of ids){ if ((known && known.has(rid)) || this._pruned.has(rid)) continue; this._pruned.add(rid); let gone = false;
+      try { const a = await this.db.doc('lobby/' + rid).get(); if (!a.exists){ const b = await this.db.doc('rooms/' + rid).get(); gone = !b.exists; } } catch(e){ gone = false; }
+      if (gone) for (const c of this.chars.filter(c => this.isMine(c) && (c.roomIds || []).includes(rid))){ this.unshareFromRoom(c, rid); n++; } }
+    return n; },
   isMine(c){ return !c.ownerId || !this.me || c.ownerId===this.me; },
   canEdit(c){ return this.isMine(c) || this.isDevUid; },
 };
@@ -41031,7 +41056,8 @@ async function initCapabilities(){
     // ตัวละครที่แชร์ในโต๊ะเดียวกัน: ทุกคนอ่านได้ (GM ต้องเห็นชีทผู้เล่น)
     try {
       // ตัวละครของฉันเท่านั้น (ผู้พัฒนาเห็นทั้งหมด) — ชีทของคนอื่นเห็นได้ผ่านสำเนาในห้องที่เขาหยิบตัวละครมาเล่น
-      const q = (Store.backend==='firebase' && !Store.isDevUid) ? Store.db.collection('chars').where('ownerId','==',Store.me) : Store.db.collection('chars');
+      // v1.33: บัญชีผู้พัฒนาก็ฟังเฉพาะตัวละครของตัวเอง (รุ่นก่อนโหลดตัวละครของทุกคนทุกครั้งที่เปิดเว็บ และได้การอ่านเพิ่มทุกครั้งที่ใครบันทึกตัวละคร)
+      const q = Store.backend==='firebase' ? Store.db.collection('chars').where('ownerId','==',Store.me) : Store.db.collection('chars');
       q.onSnapshot(snap => applyCharsSnapshot(snap), err => console.warn('chars snapshot', err));
     } catch(e){ console.warn(e); }
   }
@@ -41039,7 +41065,7 @@ async function initCapabilities(){
 }
 /* ---- Firebase backend (GitHub Pages): Firestore + Anonymous auth ห่อให้หน้าตาเหมือน db/user/room ของ claude.ai ---- */
 async function initFirebase(cfg){
-  const V = cfg.sdkVersion || '11.0.1';
+  const V = cfg.sdkVersion || '11.10.0'; // v1.33: จาก 11.0.1 เป็นรุ่นสุดท้ายของสาย 11 (ลองโหลดบนเว็บจริงแล้ว 7 ธ.ค. 2026) ถอยกลับได้ด้วย sdkVersion ใน firebase-config.js
   const base = `https://www.gstatic.com/firebasejs/${V}/`;
   const [{initializeApp}, A, F] = await Promise.all([import(base+'firebase-app.js'), import(base+'firebase-auth.js'), import(base+'firebase-firestore.js')]);
   const app = initializeApp(cfg);
@@ -41049,7 +41075,9 @@ async function initFirebase(cfg){
   const plain = o => JSON.parse(JSON.stringify(o)); // Firestore ไม่รับ undefined
   const wrapDoc = snap => ({ exists: snap.exists(), id: snap.id, data: () => snap.data() });
   const docRef = path => { const ref = F.doc(fdb, path); return {
-    set: d => F.setDoc(ref, plain(d)), update: d => F.updateDoc(ref, plain(d)), delete: () => F.deleteDoc(ref), get: async () => wrapDoc(await F.getDoc(ref)),
+    set: d => F.setDoc(ref, plain(d)), update: d => F.updateDoc(ref, plain(d)), delete: () => F.deleteDoc(ref),
+    setStamped: (d, field) => F.setDoc(ref, Object.assign(plain(d), { [field]: F.serverTimestamp() })), touch: (field) => F.updateDoc(ref, { [field]: F.serverTimestamp() }), updateStamped: (d, field) => F.updateDoc(ref, Object.assign(plain(d), { [field]: F.serverTimestamp() })), /* v1.33: เวลาของเซิร์ฟเวอร์ (อายุห้อง) */
+    get: async () => wrapDoc(await F.getDoc(ref)),
     onSnapshot: (ok, err) => F.onSnapshot(ref, s => ok(wrapDoc(s)), err) }; };
   const coll = (path, cons=[]) => ({
     orderBy: (f, d) => coll(path, [...cons, F.orderBy(f, d||'asc')]), limit: n => coll(path, [...cons, F.limit(n)]), where: (a, op, v) => coll(path, [...cons, F.where(a, op, v)]),
@@ -41057,67 +41085,111 @@ async function initFirebase(cfg){
     get: async () => ({ docs: (await F.getDocs(cons.length ? F.query(F.collection(fdb, path), ...cons) : F.collection(fdb, path))).docs.map(wrapDoc) }),
     onSnapshot: (ok, err) => F.onSnapshot(cons.length ? F.query(F.collection(fdb, path), ...cons) : F.collection(fdb, path), s => ok({ docs: s.docs.map(wrapDoc), fromCache: !!(s.metadata && s.metadata.fromCache), pending: !!(s.metadata && s.metadata.hasPendingWrites) }), err) });
   const db = { doc: docRef, collection: coll };
-  // ---- login gate: config/site = {requireLogin, devUids, devIps} ----
+  // ---- v1.33 ด่านล็อกอิน: โหมด Firebase ต้องล็อกอิน Google ทุกเครื่อง (Non เคาะ 6 ธ.ค. 2026 แทนทางเข้าด้วย IP ที่เคาะไว้ 7 พ.ย.) ----
+  // กฎ v1.8 ไม่รับบัญชีนิรนาม ทางเข้าด้วย IP กับการเข้าแบบนิรนามจึงเลิกทั้งคู่ และเว็บไม่ถามบริการภายนอกเรื่อง IP อีก
+  // อ่าน config/site ไม่ได้ = ยังไม่ปล่อยเข้า ขึ้นหน้าลองใหม่ (รุ่นก่อนถือว่าไม่ต้องล็อกอินแล้วพาเข้าแบบนิรนาม)
   let site = null;
-  try { const sn = await F.getDoc(F.doc(fdb, 'config/site')); if (sn.exists()) site = sn.data(); } catch(e){ console.warn('config read', e); }
+  for (let n = 0; ; n++){ try { const sn = await F.getDoc(F.doc(fdb, 'config/site')); site = sn.exists() ? sn.data() : null; break; } catch(e){ console.warn('config read', e); await configRetryGate(e, n); } }
   Store.site = site;
   const current = await new Promise(res => { const stop = A.onAuthStateChanged(auth, u => { stop(); res(u); }); setTimeout(()=>res(auth.currentUser), 6000); });
   let user = current;
-  const needLogin = !!(site && site.requireLogin);
-  if (needLogin){
-    if (user && !user.isAnonymous) { /* ล็อกอิน Google อยู่แล้ว */ }
-    else {
-      const ip = await fetchPublicIp();
-      Store.ip = ip;
-      if (ip && (site.devIps||[]).includes(ip)){
-        Store.isDevIp = true;
-        if (!user) user = (await A.signInAnonymously(auth)).user;
-      } else {
-        user = await loginGate(A, auth); // รอจนกว่าจะล็อกอินสำเร็จ
-      }
-    }
-  } else {
-    if (!user) user = (await A.signInAnonymously(auth)).user;
-  }
+  if (!user || user.isAnonymous) user = await loginGate(A, auth); // บัญชีนิรนามของรุ่นก่อน: ด่านผูกบัญชีเดิมเข้ากับ Google ให้ ตัวละครจึงตามมาด้วย
   Store.authUser = user;
   Store.db = db;
   Store.user = { id: async () => user.uid, isOwner: () => false, canEdit: () => false, can: () => true };
   Store.me = user.uid; Store.canWrite = true; Store.backend = 'firebase';
   Store.isDevUid = !!(site && (site.devUids||[]).includes(user.uid));
-  Store.isDev = Store.isDevUid || Store.isDevIp;
-  Store.displayName = user.isAnonymous ? (localStorage.getItem('kirana.nick') || 'ผู้เล่น-' + user.uid.slice(0,4)) : (user.displayName || (user.email||'').split('@')[0] || 'ผู้เล่น');
+  Store.isDev = Store.isDevUid; Store.isDevIp = false;
+  Store.displayName = user.displayName || (user.email||'').split('@')[0] || 'ผู้เล่น';
   Store.baseName = Store.displayName; // v1.20: ชื่อจากบัญชี เก็บไว้ต่างหาก เพราะ Store.displayName จะถูกแทนด้วยชื่อโปรไฟล์ถ้าผู้ใช้ตั้งไว้ (ProfileLib ใน social.js)
-  // แคชในเครื่องอาจมีตัวละครของคนอื่นจากรุ่นก่อน (ตอนนั้นทุกคนเห็นทุกตัว) เก็บเฉพาะของฉัน
-  if (!Store.isDevUid) { Store.chars = Store.chars.filter(c => !c.ownerId || c.ownerId === user.uid); saveLocal(Store.chars); }
-  startSitePresence(F, fdb, user);
+  // v1.33: แคชในเครื่องเก็บเฉพาะตัวละครของบัญชีนี้ ทุกบัญชีรวมผู้พัฒนา · ตัวละครของคนอื่น ผู้พัฒนากดโหลดเองเมื่อต้องการ (Store.loadOthers)
+  Store.chars = Store.chars.filter(c => !c.ownerId || c.ownerId === user.uid); saveLocal(Store.chars);
+  Roster.start(F, fdb, user);
   Store.login = async () => { try { const prov = new A.GoogleAuthProvider(); prov.setCustomParameters({prompt:'select_account'}); if (auth.currentUser && auth.currentUser.isAnonymous){ try { await A.linkWithPopup(auth.currentUser, prov); } catch(e){ if (e && /credential-already-in-use|email-already-in-use/.test(e.code||'')) await A.signInWithPopup(auth, prov); else throw e; } } else await A.signInWithPopup(auth, prov); location.reload(); } catch(e){ toast('ล็อกอินไม่สำเร็จ: ' + (e && e.code || e)); } };
-  Store.logout = async () => { try { await F.deleteDoc(F.doc(fdb, 'presence/' + user.uid)); } catch(e){} try { await A.signOut(auth); } catch(e){} try { localStorage.removeItem(LS_KEY); } catch(e){} location.reload(); };
-  // presence ผ่าน Firestore: rooms/<id>/presence/<uid> อัปเดตทุก 40 วิ ถือว่าออนไลน์ถ้าไม่เกิน 100 วิ
-  Store.room = { join: async (name) => {
-    const path = 'rooms/' + name.replace(/^kirana-/, '') + '/presence';
-    let state = {}; let timer = null; let unsub = null;
-    const push = () => F.setDoc(F.doc(fdb, path + '/' + user.uid), plain({ ...state, at: Date.now() })).catch(()=>{});
-    return {
-      presence: (patch) => { state = { ...state, ...patch }; push(); if (!timer) timer = setInterval(push, 40000); },
-      onPeers: (fn) => { unsub = F.onSnapshot(F.collection(fdb, path), s => { const now = Date.now(); fn(s.docs.map(d => d.data()).filter(p => p && (now - (p.at||0)) < 100000)); }, ()=>{}); },
-      leave: () => { if (timer) clearInterval(timer); if (unsub) unsub(); F.deleteDoc(F.doc(fdb, path + '/' + user.uid)).catch(()=>{}); },
-      emit: () => {}, on: () => {} };
-  } };
+  Store.logout = async () => { try { await Roster.leave(); } catch(e){} try { await A.signOut(auth); } catch(e){} try { localStorage.removeItem(LS_KEY); } catch(e){} location.reload(); };
+  // v1.33: รายชื่อคนในห้องอ่านจากสมุดลงชื่อเล่มเดียวกับรายชื่อออนไลน์ทั้งเว็บ ไม่มีช่อง rooms/<id>/presence แยกอีก
+  Store.room = { join: async (name) => Roster.joinRoom(String(name).replace(/^kirana-/, '')) };
 }
 let FB = null;
-/* ---- ผู้เล่นที่ออนไลน์ทั้งเว็บ: presence/<uid> อัปเดตทุก 40 วิ (ถือว่าออนไลน์ถ้าไม่เกิน 100 วิ) ---- */
-function startSitePresence(F, fdb, user){
-  const plain = o => JSON.parse(JSON.stringify(o));
-  const push = () => F.setDoc(F.doc(fdb, 'presence/' + user.uid), plain({ uid: user.uid, name: Store.displayName, anon: !!user.isAnonymous, dev: !!Store.isDevUid, room: (typeof Table!=='undefined' && Table.roomId) || null, roomName: (typeof Table!=='undefined' && Table.room && Table.room.name) || '', at: Date.now() })).catch(()=>{});
-  Store.pushPresence = push; // v1.20: เปลี่ยนชื่อโปรไฟล์แล้วส่งชื่อใหม่ขึ้นรายชื่อคนออนไลน์ทันที
-  push(); setInterval(push, 40000); window.addEventListener('hashchange', ()=>setTimeout(push, 800));
-  window.addEventListener('beforeunload', ()=>{ try { F.deleteDoc(F.doc(fdb, 'presence/' + user.uid)); } catch(e){} });
-  try { F.onSnapshot(F.collection(fdb, 'presence'), s => { const now = Date.now(); Store.onlineUsers = s.docs.map(d=>Object.assign({}, d.data(), {uid: d.id})).filter(p => p && (now - (p.at||0)) < 100000).sort((a,b)=>(a.name||'').localeCompare(b.name||'')); updateOnline(); }, ()=>{}); } catch(e){}
-  setInterval(updateOnline, 30000);
+/* ===== v1.33 เลขรุ่นของเว็บ =====
+ * roster/site.latest = รุ่นล่าสุดที่ปล่อย · roster/site.min = รุ่นต่ำสุดที่ยังใช้ได้ (ผู้พัฒนาตั้งจากหน้าผู้พัฒนา)
+ * ทุกเครื่องอ่านสมุดลงชื่อนาทีละครั้งอยู่แล้ว จึงรู้ว่ามีรุ่นใหม่โดยไม่เสียการอ่านเพิ่ม · เก่ากว่า latest ขึ้นแถบให้รีเฟรช · เก่ากว่า min บังทั้งจอจนกว่าจะรีเฟรช */
+const APP_VERSION = '1.33.0';
+function cmpVer(a, b){ const pa = String(a||'0').split('.').map(x=>parseInt(x,10)||0), pb = String(b||'0').split('.').map(x=>parseInt(x,10)||0); for (let i = 0; i < Math.max(pa.length, pb.length); i++){ const d = (pa[i]||0) - (pb[i]||0); if (d) return d < 0 ? -1 : 1; } return 0; }
+let verShown = '';
+function versionCheck(latest, min){
+  if (min && cmpVer(APP_VERSION, min) < 0){ if (verShown !== 'block:' + min){ verShown = 'block:' + min; showVersionBar(min, true); } return 'block'; }
+  if (latest && cmpVer(APP_VERSION, latest) < 0){ if (verShown !== 'bar:' + latest){ verShown = 'bar:' + latest; showVersionBar(latest, false); } return 'bar'; }
+  return '';
 }
-async function fetchPublicIp(){
-  try { const r = await fetch('https://api.ipify.org?format=json', {cache:'no-store'}); const j = await r.json(); return j.ip || null; } catch(e){ return null; }
+function showVersionBar(v, block){
+  const old = document.getElementById('verbar'); if (old) old.remove();
+  const go = () => { try { const u = new URL(location.href); u.searchParams.set('v', v); location.replace(u.toString()); } catch(e){ location.reload(); } };
+  const bar = h('div',{id:'verbar',class:'verbar' + (block ? ' block' : ''),role:'alert'},
+    h('span',{text: block ? `เว็บในแท็บนี้เป็นรุ่น ${APP_VERSION} เก่าเกินกว่าจะใช้งานต่อได้ กดรีเฟรชเพื่อรับรุ่น ${v}` : `เว็บมีรุ่นใหม่ ${v} แล้ว (แท็บนี้ยังเป็นรุ่น ${APP_VERSION}) กดรีเฟรชเมื่อสะดวก`}),
+    h('button',{class:'small primary',onclick:go,text:'รีเฟรช'}), block ? null : h('button',{class:'small ghost',onclick:()=>bar.remove(),text:'ไว้ก่อน'}));
+  document.body.append(bar);
 }
+/* ===== v1.33 รูปที่วางเป็น src ต้องเป็นรูปที่ฝังในเอกสาร (data URL ของ png jpeg webp gif) =====
+ * รูปตัวละครกับรูปหมากมาจากเอกสารของผู้ใช้คนอื่นได้ ลิงก์ออกนอกเว็บจะบอกไอพีของคนดูให้เจ้าของลิงก์ จึงไม่วาด */
+function safeImg(u){ return (typeof u === 'string' && /^data:image\/(png|jpe?g|webp|gif);base64,[A-Za-z0-9+\/=]+$/.test(u)) ? u : ''; }
+/* ===== v1.33 อายุห้อง (Non เคาะ 7 ธ.ค. 2026) =====
+ * ห้องออนไลน์มีอายุ 2 วันนับจากครั้งล่าสุดที่มีคนเข้าหรือเล่น ครบแล้วไม่มีใครเข้า ห้องถูกลบพร้อมแชต สำเนาชีท สมาชิก ของขวัญ และรหัสเข้าห้อง
+ * เวลาที่ใช้ตัดสินคือ seenAt ในเอกสารห้อง เป็นเวลาของเซิร์ฟเวอร์ (กฎ v1.8 บังคับ จึงปลอมย้อนหลังไม่ได้ และไม่ขึ้นกับนาฬิกาของเครื่องใคร)
+ * เว็บไม่มีเซิร์ฟเวอร์ให้ตั้งเวลา การลบจึงทำโดยเครื่องแรกที่เห็นห้องหมดอายุ ระหว่างนั้นห้องถูกซ่อน เข้าไม่ได้ และบันทึกไม่ได้
+ * ROOM_TTL_FROM: วันที่กติกานี้เริ่มมีผล 14 ธ.ค. 2026 00:00 เวลาไทย ตามคำมั่นแจ้งล่วงหน้าเจ็ดวันของนโยบายข้อ 10 (เลขเดียวกันอยู่ในกฎ v1.8) */
+const ROOM_TTL_MS = 2 * 86400000;
+const ROOM_TTL_FROM = 1797181200000;
+const ROOM_TOUCH_MS = 6 * 3600000; // เข้าห้องหรือโพสต์แชต ต่ออายุไม่ถี่กว่านี้ (การบันทึกห้องต่ออายุทุกครั้งอยู่แล้ว)
+function tsMs(v){ if (!v) return 0; if (typeof v === 'number') return v; if (typeof v.toMillis === 'function') return v.toMillis(); if (typeof v.seconds === 'number') return v.seconds * 1000 + Math.floor((v.nanoseconds || 0) / 1e6); return 0; }
+/* ===== v1.33 สถานะออนไลน์แบบสมุดลงชื่อ (roster/site) =====
+ * เอกสารเดียว {u:{<uid>:{n ชื่อ, r ห้อง, rn ชื่อห้อง, at เวลา}}, latest, min} · ใครเป็นผู้พัฒนาดูจาก config/site.devUids ไม่เชื่อค่าที่แต่ละเครื่องเขียนเอง
+ * แต่ละเครื่องเขียนช่องของตัวเองทุก 2 นาที และอ่านทั้งเล่มนาทีละครั้งด้วย get ครั้งเดียว · ช่องที่เงียบเกิน 5 นาทีถือว่าออฟไลน์
+ * แท็บที่ไม่ได้อยู่หน้าจอไม่อ่าน และเมื่อถูกพับไว้เกิน 30 นาทีก็เลิกเขียน (แท็บที่เปิดลืมไว้จึงไม่กินโควตา) กลับมาที่แท็บแล้วเขียนและอ่านทันที
+ * ค่าอ่านจึงเป็น 1 ต่อการอ่าน ไม่ขึ้นกับจำนวนคนออนไลน์ · รุ่นก่อนใช้ presence/<uid> กับ rooms/<id>/presence/<uid>
+ * ที่ทุกเครื่องฟังกันสด ๆ ทุก 40 วินาที ค่าอ่านโตตามจำนวนคนยกกำลังสอง และแท็บที่เปิดค้างก็ยังเขียนอยู่ */
+const ROSTER = { path:'roster/site', beat:120000, poll:60000, fresh:300000, away:1800000 };
+function rosterOnline(u, now, freshMs){ return Object.entries(u||{}).filter(([id, e]) => e && typeof e === 'object' && (now - (e.at||0)) < freshMs).map(([id, e]) => ({ uid:id, name:String(e.n||''), dev:(typeof uidIsDev === 'function' ? uidIsDev(id) : false), anon:false, room:e.r||null, roomName:String(e.rn||''), at:e.at||0 })).sort((a,b)=>(a.name||'').localeCompare(b.name||'')); }
+const Roster = {
+  F:null, ref:null, uid:null, u:{}, room:null, roomName:'', peersFn:null, lastBeat:0, lastPoll:0, hiddenAt:0, latest:'', min:'', err:null, started:false, beats:0, polls:0,
+  entry(){ return { n: String(Store.displayName||'').slice(0,60), r: this.room||null, rn: this.room ? String(this.roomName||'').slice(0,60) : '', at: Date.now() }; }, // กฎ v1.8 รับช่องรูปนี้เท่านั้น (n r rn at)
+  start(F, fdb, user){
+    if (this.started) return; this.started = true; this.F = F; this.ref = F.doc(fdb, ROSTER.path); this.uid = user.uid;
+    Store.pushPresence = () => this.beat(); // v1.20: เปลี่ยนชื่อโปรไฟล์แล้วส่งชื่อใหม่ขึ้นรายชื่อคนออนไลน์ทันที
+    this.beat(); this.poll();
+    setInterval(()=>this.due(false), 15000);
+    document.addEventListener('visibilitychange', ()=>{ if (document.hidden) this.hiddenAt = Date.now(); else { this.hiddenAt = 0; this.due(true); } });
+    window.addEventListener('pagehide', ()=>{ this.leave(); });
+    setInterval(updateOnline, 30000);
+  },
+  /* ถึงเวลาเขียนหรืออ่านหรือยัง · แท็บที่ไม่ได้อยู่หน้าจอไม่อ่าน และเลิกเขียนเมื่อพับไว้เกิน 30 นาที · กลับมาที่แท็บ (woke) อ่านทันที */
+  due(woke){ const now = Date.now(); const hidden = typeof document !== 'undefined' && document.hidden;
+    if (hidden && !this.hiddenAt) this.hiddenAt = now; if (!hidden) this.hiddenAt = 0;
+    const away = hidden && (now - this.hiddenAt) > ROSTER.away;
+    if (!away && (now - this.lastBeat >= ROSTER.beat || (woke && now - this.lastBeat >= 30000))) this.beat();
+    if (!hidden && (woke || now - this.lastPoll >= ROSTER.poll)) this.poll(); },
+  async beat(){ if (!this.ref) return false; this.lastBeat = Date.now(); this.beats++; const e = this.entry(); this.u[this.uid] = e; this.publish();
+    try { await this.F.setDoc(this.ref, { u: { [this.uid]: e } }, { merge: true }); this.err = null; return true; } catch(err){ this.err = String(err && err.code || err); return false; } },
+  async poll(){ if (!this.ref) return false; this.lastPoll = Date.now(); this.polls++;
+    try { const sn = await this.F.getDoc(this.ref); this.apply(sn.exists() ? sn.data() : {}); this.err = null; return true; } catch(err){ this.err = String(err && err.code || err); return false; } },
+  apply(d){ const u = Object.assign({}, (d && d.u) || {}); const mine = this.u[this.uid]; if (mine && (!u[this.uid] || (u[this.uid].at||0) < (mine.at||0))) u[this.uid] = mine;
+    this.u = u; this.latest = String((d && d.latest) || ''); this.min = String((d && d.min) || ''); this.publish(); versionCheck(this.latest, this.min); },
+  publish(){ Store.onlineUsers = rosterOnline(this.u, Date.now(), ROSTER.fresh); if (typeof updateOnline === 'function') updateOnline();
+    if (this.peersFn && this.room){ try { this.peersFn(Store.onlineUsers.filter(p => p.room === this.room).map(p => ({ who:p.uid, name:p.name, at:p.at }))); } catch(e){ console.warn(e); } } },
+  /* บอกว่าเครื่องนี้อยู่ห้องไหน · ย้ายห้องเขียนทันที · แค่ชื่อห้องเปลี่ยนรอ 1.5 วินาทีแล้วเขียนครั้งเดียว */
+  setRoom(id, name){ const rid = id || null; const nm = rid ? String(name||'') : ''; if (this.room === rid && this.roomName === nm) return; const moved = this.room !== rid; this.room = rid; this.roomName = nm;
+    clearTimeout(this._rt); this._rt = setTimeout(()=>this.beat(), (moved && (nm || !rid)) ? 0 : 1500); }, // เข้าห้องที่ยังไม่รู้ชื่อ: รอชื่อจากเอกสารห้องก่อน จะได้เขียนครั้งเดียว
+  joinRoom(id){ const self = this; return {
+    presence(){ self.setRoom(id, (typeof Table !== 'undefined' && Table.room && Table.room.id === id && Table.room.name) || (self.room === id ? self.roomName : '')); },
+    onPeers(fn){ self.peersFn = fn; self.publish(); self.poll(); },
+    leave(){ self.peersFn = null; self.setRoom(null); },
+    emit(){}, on(){} }; },
+  async leave(){ if (!this.ref || !this.uid) return; delete this.u[this.uid]; try { await this.F.updateDoc(this.ref, { ['u.' + this.uid]: this.F.deleteField() }); } catch(e){} },
+  /* ผู้พัฒนา: ตั้งเลขรุ่นล่าสุดกับรุ่นขั้นต่ำ และเก็บช่องที่ค้างเกินหนึ่งวันออกจากสมุด */
+  async setVersions(latest, min){ if (!this.ref) return false; try { await this.F.setDoc(this.ref, { latest: String(latest||''), min: String(min||'') }, { merge: true }); this.latest = String(latest||''); this.min = String(min||''); return true; } catch(err){ this.err = String(err && err.code || err); return false; } },
+  async prune(maxAgeMs){ if (!this.ref) return 0; const now = Date.now(); const old = Object.entries(this.u).filter(([id, e]) => id !== this.uid && (!e || (now - (e.at||0)) > (maxAgeMs || 86400000))).map(([id]) => id); if (!old.length) return 0;
+    const patch = {}; for (const id of old) patch['u.' + id] = this.F.deleteField(); try { await this.F.updateDoc(this.ref, patch); for (const id of old) delete this.u[id]; this.publish(); return old.length; } catch(err){ this.err = String(err && err.code || err); return -1; } },
+};
 function snapDocs(snap){
   if (!snap) return [];
   if (Array.isArray(snap)) return snap.map(x => x && x.data ? (typeof x.data==='function' ? x.data() : x.data) : x);
@@ -41983,6 +42055,8 @@ function nameMeaningModal(c, onSave){
 }
 
 /* ===== Login gate (Firebase mode) + developer page ===== */
+/* v1.33: ด่านนี้คือทางเข้าเดียวของโหมด Firebase (ทางเข้าด้วย IP กับการเข้าแบบนิรนามเลิกแล้ว)
+ * บัญชีนิรนามที่ค้างจากรุ่นก่อนจะถูกผูกเข้ากับ Google ตรงนี้ uid เดิมจึงอยู่ต่อ และตัวละครตามมาด้วย */
 function loginGate(A, auth){
   return new Promise(resolve => {
     const m = $('#modal'); clear(m); m.classList.remove('hidden'); m.onclick = null;
@@ -41993,8 +42067,13 @@ function loginGate(A, auth){
       try {
         const prov = new A.GoogleAuthProvider();
         prov.setCustomParameters({ prompt: 'select_account' });
-        const res = await A.signInWithPopup(auth, prov);
-        m.classList.add('hidden'); clear(m); resolve(res.user);
+        const cur = auth.currentUser; let u = null;
+        if (cur && cur.isAnonymous){
+          try { u = (await A.linkWithPopup(cur, prov)).user; }
+          catch (e){ if (e && /credential-already-in-use|email-already-in-use/.test(e.code||'')) u = (await A.signInWithPopup(auth, prov)).user; else throw e; }
+        } else u = (await A.signInWithPopup(auth, prov)).user;
+        try { await u.getIdToken(true); } catch (e) {} // โทเคนใหม่ระบุว่าเข้าด้วย Google กฎฝั่งเซิร์ฟเวอร์จึงรับ
+        m.classList.add('hidden'); clear(m); resolve(u);
       } catch (e) {
         console.warn('google sign-in', e);
         const code = (e && e.code) || '';
@@ -42006,51 +42085,131 @@ function loginGate(A, auth){
       h('div', {class:'brand', style:'justify-content:center;margin-bottom:6px'}, h('span', {class:'moon'}), 'Kirana ', h('span',{class:'brand-sub',text:'TTRPG'})),
       h('h2', {style:'text-align:center', text:'โต๊ะนี้เปิดให้เฉพาะผู้เล่นที่ล็อกอิน'}),
       h('p', {class:'desc', style:'text-align:center;max-width:46ch;margin:8px auto 14px', text:'ล็อกอินด้วยบัญชี Google เพื่อให้ตัวละครของคุณตามไปทุกเครื่อง และให้ GM รู้ว่าใครเป็นใครในห้อง ไม่มีการเก็บรหัสผ่านไว้ที่เว็บนี้'}),
-      btn, status,
-      h('p', {class:'muted', style:'font-size:12px;text-align:center;margin-top:14px', text: Store.ip ? `IP ของคุณ: ${Store.ip}` : ''}));
+      btn, status);
     m.append(box);
   });
+}
+/* v1.33: อ่านเอกสารตั้งค่าไม่ได้ ยังไม่ปล่อยเข้า (รุ่นก่อนปล่อยเข้าแบบนิรนาม) ขึ้นหน้าลองใหม่ กดเองหรือรอ 20 วินาที */
+function configRetryGate(err, n){
+  return new Promise(resolve => {
+    const m = $('#modal'); clear(m); m.classList.remove('hidden'); m.onclick = null;
+    const code = String((err && err.code) || '');
+    const quota = code.includes('resource-exhausted');
+    let left = 20; const count = h('span', {text: String(left)});
+    const done = () => { clearInterval(t); m.classList.add('hidden'); clear(m); resolve(); };
+    const t = setInterval(() => { left--; count.textContent = String(left); if (left <= 0) done(); }, 1000);
+    m.append(h('div', {class:'box gate cfg-retry'},
+      h('div', {class:'brand', style:'justify-content:center;margin-bottom:6px'}, h('span', {class:'moon'}), 'Kirana ', h('span',{class:'brand-sub',text:'TTRPG'})),
+      h('h2', {style:'text-align:center', text:'เชื่อมต่อฐานข้อมูลไม่ได้'}),
+      h('p', {class:'desc', style:'text-align:center;max-width:46ch;margin:8px auto 14px', text: quota ? 'โควตาใช้งานของวันนี้หมดแล้ว ระบบจะกลับมาเองหลังรอบรีเซ็ตประจำวัน ราวบ่ายสามโมงตามเวลาไทย' : 'ตรวจอินเทอร์เน็ตของคุณแล้วกดลองใหม่ เว็บจะลองให้เองทุก 20 วินาที'}),
+      h('button', {class:'primary', style:'width:100%;padding:12px;font-size:16px', onclick: done, text:'ลองใหม่'}),
+      h('div', {class:'dim', style:'font-size:13px;margin-top:8px;text-align:center'}, 'ลองใหม่เองใน ', count, ' วินาที', n ? ` (ลองมาแล้ว ${n} ครั้ง)` : '')));
+  });
+}
+
+/* ===== v1.33 สำเนาสำรองของผู้พัฒนา =====
+ * ดาวน์โหลดทุกคอลเลกชันเป็น JSON ไฟล์เดียว และกู้คืนทีละตัวละครหรือทีละห้องจากไฟล์นั้น ไม่มีการกู้ทั้งฐานในครั้งเดียว
+ * อ่านได้เพราะกฎให้ผู้พัฒนาอ่านทุกคอลเลกชัน เว้น roomsecrets (รหัสเข้าห้อง) ที่ไม่มีใครอ่านได้ ห้องที่มีรหัส กู้แล้ว GM ต้องตั้งรหัสใหม่ */
+const DevBackup = {
+  ROOM_SUBS: ['chat','chars','members','gifts'],
+  RESTORE_SUBS: ['chat','chars','gifts'], // รายชื่อสมาชิกของห้องที่มีรหัสไม่กู้: รหัสเข้าห้องไม่อยู่ในไฟล์ GM ตั้งรหัสใหม่แล้วสมาชิกกรอกเข้ามาเอง
+  TOP: ['config','chars','lobby','maps','mapimages','codex'],
+  async all(path){ const snap = await Store.db.collection(path).get(); const m = {}; for (const d of snap.docs){ const v = typeof d.data === 'function' ? d.data() : d.data; if (v) m[d.id || v.id] = v; } return m; },
+  async collect(progress){
+    const out = { kind:'kirana-backup', v:1, at: Date.now(), app: APP_VERSION, by: Store.me||'', counts:{}, data:{} };
+    const step = (t) => { if (progress) progress(t); };
+    for (const k of this.TOP){ step(k); out.data[k] = await this.all(k); }
+    step('rooms'); const rooms = await this.all('rooms'); out.data.rooms = {};
+    for (const [id, doc] of Object.entries(rooms)){ step('ห้อง ' + (doc.name || id)); const sub = {}; for (const s of this.ROOM_SUBS){ try { sub[s] = await this.all(`rooms/${id}/${s}`); } catch(e){ sub[s] = {}; } } out.data.rooms[id] = { doc, sub }; }
+    for (const k of [...this.TOP, 'rooms']) out.counts[k] = Object.keys(out.data[k]).length;
+    out.counts.chat = Object.values(out.data.rooms).reduce((n, r) => n + Object.keys((r.sub && r.sub.chat) || {}).length, 0);
+    return out;
+  },
+  fileName(b){ const d = new Date(b.at); const p = (x) => String(x).padStart(2, '0'); return `kirana-backup-${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}.json`; },
+  download(b){ const blob = new Blob([JSON.stringify(b)], {type:'application/json'}); const a = h('a', {href: URL.createObjectURL(blob), download: this.fileName(b)}); document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 2000); return blob.size; },
+  parse(text){ const b = JSON.parse(text); if (!b || b.kind !== 'kirana-backup' || !b.data || typeof b.data !== 'object') throw new Error('ไฟล์นี้ไม่ใช่สำเนาสำรองของเว็บ'); for (const k of [...this.TOP, 'rooms']) if (!b.data[k] || typeof b.data[k] !== 'object') b.data[k] = {}; return b; },
+  async restoreChar(b, id){ const c = b.data.chars[id]; if (!c) throw new Error('ไม่พบตัวละครนี้ในไฟล์'); await Store.db.doc('chars/' + id).set(c); return c; },
+  async restoreRoom(b, id){ const r = b.data.rooms[id]; if (!r || !r.doc) throw new Error('ไม่พบห้องนี้ในไฟล์');
+    const doc = JSON.parse(JSON.stringify(r.doc)); delete doc.gmKey; delete doc.seenAt; // รหัส GM ของรุ่นก่อน v1.33 ไม่เขียนกลับ · ห้องที่กู้ได้เวลาใหม่ของเซิร์ฟเวอร์ อายุสองวันเริ่มนับจากตอนกู้
+    const ref = Store.db.doc('rooms/' + id); await (ref.setStamped ? ref.setStamped(doc, 'seenAt') : ref.set(doc)); let ok = 1, bad = 0;
+    for (const s of this.RESTORE_SUBS) for (const [did, d] of Object.entries((r.sub && r.sub[s]) || {})){ try { await Store.db.doc(`rooms/${id}/${s}/${did}`).set(d); ok++; } catch(e){ bad++; console.warn('restore', s, did, e); } }
+    try { await Store.db.doc('lobby/' + id).set(Object.assign({}, b.data.lobby[id] || lobbyDoc(doc), { seen: Date.now(), updatedAt: Date.now() })); ok++; } catch(e){ bad++; console.warn('restore lobby', e); }
+    return { doc, ok, bad }; },
+};
+function devBackupCard(){
+  const card = h('div', {class:'card devbackup'});
+  card.append(h('h2', {text:'สำเนาสำรองข้อมูล'}), h('p', {class:'desc', text:'ดาวน์โหลดตัวละคร ห้อง แชต คลัง และตำนานที่แก้ไว้ทั้งหมดเป็นไฟล์เดียว ไฟล์นี้มีข้อมูลของผู้เล่นทุกคน เก็บไว้ในเครื่องของผู้พัฒนาเท่านั้น ควรกดก่อนปล่อยรุ่นใหม่ทุกครั้ง และอย่างน้อยสัปดาห์ละครั้ง'}));
+  if (typeof POLICY_NOTICE !== 'undefined' && typeof policyNoticeOn === 'function' && policyNoticeOn()) card.append(h('p', {class:'desc devbackup-policy', text:`นโยบายข้อ 2 เรื่องสำเนาสำรองประกาศเมื่อ ${POLICY_NOTICE.on} และมีผล ${POLICY_NOTICE.effective} ตามคำมั่นแจ้งล่วงหน้าเจ็ดวันในข้อ 10 ก่อนวันนั้นควรสำรองเฉพาะเมื่อจำเป็นต้องกู้ข้อมูล`}));
+  const status = h('div', {class:'dim devbackup-status', style:'font-size:13px;margin-top:6px'});
+  const dl = h('button', {class:'primary', onclick: async () => { dl.disabled = true; try { const b = await DevBackup.collect((t) => { status.textContent = 'กำลังอ่าน ' + t + '…'; }); const size = DevBackup.download(b); DevBackup.last = b;
+      status.textContent = `ดาวน์โหลดแล้ว: ตัวละคร ${b.counts.chars} ห้อง ${b.counts.rooms} ข้อความแชต ${b.counts.chat} คลัง ${b.counts.maps} ภาพแผนที่ ${b.counts.mapimages} (${Math.round(size / 1024)} KB)`; } catch (e) { status.textContent = 'สำรองไม่สำเร็จ: ' + (e && (e.code || e.message) || e); } dl.disabled = false; }, text:'ดาวน์โหลดสำรองทั้งชุด'});
+  const list = h('div', {class:'devbackup-list'});
+  const file = h('input', {type:'file', accept:'application/json,.json', class:'devbackup-file', onchange: async (e) => { const f = e.target.files[0]; if (!f) return; try { const b = DevBackup.parse(await f.text()); devBackupList(list, b); status.textContent = `เปิดไฟล์สำรองของ ${new Date(b.at).toLocaleString('th-TH')} แล้ว เลือกรายการที่จะกู้คืนด้านล่าง`; } catch (er) { clear(list); status.textContent = 'เปิดไฟล์ไม่ได้: ' + (er && er.message || er); } }});
+  card.append(h('div', {class:'row'}, dl, h('label', {class:'devbackup-pick'}, 'กู้คืนจากไฟล์สำรอง ', file)), status, list);
+  return card;
+}
+function devBackupList(host, b){
+  clear(host);
+  const q = h('input', {placeholder:'ค้นหาชื่อตัวละคร เจ้าของ หรือชื่อห้อง', style:'width:100%;margin:10px 0 6px', oninput: () => draw()});
+  const body = h('div');
+  const when = (t) => t ? new Date(t).toLocaleDateString('th-TH') : '-';
+  const ask = (title, lines, run) => { const st = h('div', {class:'dim', style:'font-size:13px;margin-top:8px'}); const go = h('button', {class:'primary', onclick: async () => { go.disabled = true; st.textContent = 'กำลังกู้คืน…'; try { const res = await run(); st.textContent = res && res.ok != null ? `กู้คืนแล้ว ${res.ok} เอกสาร` + (res.bad ? ` เขียนไม่ได้ ${res.bad} เอกสาร (ดูรายละเอียดในคอนโซลของเบราว์เซอร์)` : '') : 'กู้คืนแล้ว'; toast('กู้คืนแล้ว'); } catch (e) { st.textContent = 'กู้คืนไม่สำเร็จ: ' + (e && (e.code || e.message) || e); go.disabled = false; } }, text:'ยืนยันกู้คืน'});
+    modal(h('div', {class:'devbackup-ask'}, h('h3', {text: title}), lines.map(t => h('p', {class:'desc', text: t})), h('p', {class:'desc', text:'ข้อมูลปัจจุบันของรายการนี้บนเว็บจะถูกเขียนทับด้วยฉบับในไฟล์'}), go, st)); };
+  const draw = () => { clear(body); const k = q.value.trim().toLowerCase(); const hit = (...xs) => !k || xs.filter(Boolean).some(x => String(x).toLowerCase().includes(k));
+    const chars = Object.entries(b.data.chars).filter(([id, c]) => hit(c.name, c.ownerName, c.ownerId)).sort((x, y) => (y[1].updatedAt||0) - (x[1].updatedAt||0));
+    const rooms = Object.entries(b.data.rooms).filter(([id, r]) => hit(r.doc && r.doc.name, r.doc && r.doc.gmName)).sort((x, y) => ((y[1].doc||{}).updatedAt||0) - ((x[1].doc||{}).updatedAt||0));
+    body.append(h('h3', {text:`ตัวละครในไฟล์ ${chars.length} ตัว`}));
+    for (const [id, c] of chars.slice(0, 200)) body.append(h('div', {class:'devbackup-row', dataset:{kind:'char', id}}, h('b', {text: c.name || '(ยังไม่ตั้งชื่อ)'}), h('span', {class:'dim', text:` · เจ้าของ ${c.ownerName || c.ownerId || '?'} · แก้ล่าสุด ${when(c.updatedAt)}`}), h('button', {class:'small', onclick: () => ask(`กู้คืนตัวละคร ${c.name || id}`, [`เจ้าของ ${c.ownerName || c.ownerId || '?'}`, `ฉบับในไฟล์แก้ล่าสุด ${when(c.updatedAt)}`], () => DevBackup.restoreChar(b, id)), text:'กู้คืน'})));
+    body.append(h('h3', {text:`ห้องในไฟล์ ${rooms.length} ห้อง`}));
+    for (const [id, r] of rooms.slice(0, 200)){ const d = r.doc || {}; body.append(h('div', {class:'devbackup-row', dataset:{kind:'room', id}}, h('b', {text: d.name || '(ไม่มีชื่อ)'}), h('span', {class:'dim', text:` · GM ${d.gmName || '?'} · หมาก ${(d.tokens||[]).length} · แชต ${Object.keys((r.sub && r.sub.chat) || {}).length} · แก้ล่าสุด ${when(d.updatedAt)}`}), h('button', {class:'small', onclick: () => ask(`กู้คืนห้อง ${d.name || id}`, [`GM ${d.gmName || '?'}`, d.hasKey ? 'ห้องนี้มีรหัสเข้าห้อง รหัสกับรายชื่อสมาชิกไม่กู้กลับ หลังกู้ GM ต้องตั้งรหัสใหม่ แล้วสมาชิกกรอกรหัสเข้ามาอีกครั้ง' : 'ห้องนี้ไม่มีรหัสเข้าห้อง'], () => DevBackup.restoreRoom(b, id)), text:'กู้คืน'}))); } };
+  host.append(q, body); draw();
 }
 
 async function renderDev(){
   const tok = renderDev._t = (renderDev._t || 0) + 1; // v1.26: เรียกซ้อนกันได้ (บูตตำนานเสร็จทีหลัง) วาดเฉพาะรอบล่าสุด
   if (Store.backend !== 'firebase' || !FB){ const root = clear($('#v-dev'));
-    root.append(h('div',{class:'card',text:'การตั้งค่าบัญชีและ IP ใช้ได้เฉพาะเวอร์ชันที่ต่อ Firebase (GitHub Pages)'}));
+    root.append(h('div',{class:'card',text:'การตั้งค่าบัญชีผู้พัฒนาใช้ได้เฉพาะเวอร์ชันที่ต่อ Firebase (GitHub Pages)'}));
     const lc = loreDevCard(); if (lc) root.append(lc); const cc = catalogDevCard(); if (cc) root.append(cc); return; }
   const {A, F, auth, fdb} = FB;
   let site = null; try { const sn = await F.getDoc(F.doc(fdb,'config/site')); if (sn.exists()) site = sn.data(); } catch(e){}
   if (tok !== renderDev._t) return;
   const root = clear($('#v-dev'));
   const user = auth.currentUser;
-  const isAnon = !user || user.isAnonymous;
   const isDevUid = !!(site && (site.devUids||[]).includes(user && user.uid));
   const canClaim = !site || !(site.devUids||[]).length;
-  const ip = Store.ip || await fetchPublicIp(); Store.ip = ip;
-  if (tok !== renderDev._t) return;
   const card = h('div',{class:'card'});
   card.append(h('h2',{text:'ตั้งค่าผู้พัฒนา (Developer)'}));
   const dl = h('dl'); const add=(k,v)=>dl.append(h('dt',{text:k}),h('dd',{text:v}));
-  add('บัญชีตอนนี้', user ? (isAnon ? 'ผู้ใช้นิรนาม (anonymous)' : `${user.displayName||''} ${user.email||''}`.trim()) : 'ยังไม่ล็อกอิน');
+  add('บัญชีตอนนี้', user ? `${user.displayName||''} ${user.email||''}`.trim() : 'ยังไม่ล็อกอิน');
   add('UID', user ? user.uid : '-');
-  add('IP ปัจจุบัน', ip || 'หาไม่ได้');
-  add('สถานะ', isDevUid ? 'คุณคือผู้พัฒนา' : (Store.isDevIp ? 'เครื่องนี้อยู่ใน IP ผู้พัฒนา' : 'ไม่ใช่ผู้พัฒนา'));
-  add('บังคับล็อกอิน', site ? (site.requireLogin ? 'เปิด' : 'ปิด') : 'ยังไม่ตั้งค่า');
-  add('IP ผู้พัฒนา', site && site.devIps && site.devIps.length ? site.devIps.join(', ') : '-');
+  add('สถานะ', isDevUid ? 'คุณคือผู้พัฒนา' : 'ไม่ใช่ผู้พัฒนา');
+  add('การเข้าใช้', 'ทุกเครื่องต้องล็อกอินด้วย Google (ตั้งแต่ v1.33 ไม่มีทางเข้าด้วย IP และไม่มีบัญชีนิรนาม)');
+  add('รุ่นของเว็บในแท็บนี้', APP_VERSION);
   card.append(h('div',{class:'summary'}, dl));
-  const save = async (patch) => { try { await F.setDoc(F.doc(fdb,'config/site'), {...(site||{requireLogin:false, devUids:[], devIps:[]}), ...patch}, {merge:true}); toast('บันทึกแล้ว'); renderDev(); } catch(e){ toast('บันทึกไม่ได้: ' + (e && e.code || e)); } };
+  const save = async (patch) => { try { await F.setDoc(F.doc(fdb,'config/site'), {...(site||{requireLogin:true, devUids:[]}), ...patch}, {merge:true}); toast('บันทึกแล้ว'); renderDev(); } catch(e){ toast('บันทึกไม่ได้: ' + (e && e.code || e)); } };
   const row = h('div',{class:'row',style:'margin-top:12px'});
-  if (isAnon) row.append(h('button',{class:'primary',onclick:async()=>{ try{ const prov=new A.GoogleAuthProvider(); await A.signInWithPopup(auth, prov); location.reload(); }catch(e){ toast('ล็อกอินไม่สำเร็จ: '+(e&&e.code||e)); } },text:'ล็อกอินด้วย Google (จำเป็นสำหรับการตั้งค่า)'}));
-  if (!isAnon && canClaim) row.append(h('button',{class:'primary',onclick:()=>save({devUids:[user.uid]}),text:'ตั้งบัญชีนี้เป็นผู้พัฒนา'}));
+  if (user && canClaim) row.append(h('button',{class:'primary',onclick:()=>save({devUids:[user.uid]}),text:'ตั้งบัญชีนี้เป็นผู้พัฒนา'}));
   if (isDevUid){
-    row.append(h('button',{onclick:()=>save({requireLogin: !(site&&site.requireLogin)}),text: site&&site.requireLogin ? 'ปิดการบังคับล็อกอิน' : 'เปิดการบังคับล็อกอิน'}));
-    if (ip) row.append(h('button',{onclick:()=>{ const ips=new Set(site.devIps||[]); if (ips.has(ip)) ips.delete(ip); else ips.add(ip); save({devIps:[...ips]}); },text: (site.devIps||[]).includes(ip) ? 'เอา IP นี้ออก' : 'เพิ่ม IP นี้เป็นเครื่องผู้พัฒนา'}));
     const uidInp = h('input',{placeholder:'UID ผู้พัฒนาเพิ่ม',style:'width:260px'});
     row.append(uidInp, h('button',{onclick:()=>{ const u=uidInp.value.trim(); if(!u) return; save({devUids:[...new Set([...(site.devUids||[]), u])]}); },text:'เพิ่ม UID'}));
+    if (site && site.devIps && site.devIps.length) row.append(h('button',{class:'ghost',title:'รายการ IP ผู้พัฒนาเลิกใช้ตั้งแต่ v1.33 เอกสารตั้งค่าอ่านได้ทุกคน จึงควรล้างทิ้ง',onclick:()=>save({devIps:[]}),text:'ล้างรายการ IP ผู้พัฒนาที่เลิกใช้'}));
   }
-  row.append(h('button',{class:'ghost',onclick:async()=>{ await A.signOut(auth); location.reload(); },text:'ออกจากระบบ'}));
+  row.append(h('button',{class:'ghost',onclick:async()=>{ if (Store.logout) await Store.logout(); else { await A.signOut(auth); location.reload(); } },text:'ออกจากระบบ'}));
   card.append(row);
-  card.append(h('p',{class:'dim',style:'font-size:12px;margin-top:12px',text:'IP ของบ้านส่วนใหญ่เปลี่ยนได้เมื่อเราเตอร์รีสตาร์ต ถ้าเครื่องผู้พัฒนาเจอหน้าล็อกอิน ให้ล็อกอิน Google แล้วมากดเพิ่ม IP ใหม่ที่นี่'}));
   root.append(card);
+  if (isDevUid){
+    // v1.33: เลขรุ่นที่ทุกเครื่องเทียบ · ตัวละครของผู้เล่นทั้งหมด (โหลดเมื่อกด) · สำเนาสำรอง
+    const vcard = h('div',{class:'card devver'}); vcard.append(h('h2',{text:'รุ่นของเว็บ'}), h('p',{class:'desc',text:'แท็บที่เปิดค้างเทียบเลขสองตัวนี้ทุกนาที เก่ากว่ารุ่นล่าสุดจะขึ้นแถบให้รีเฟรช เก่ากว่ารุ่นขั้นต่ำจะใช้งานต่อไม่ได้จนกว่าจะรีเฟรช ตั้งรุ่นขั้นต่ำเฉพาะเมื่อรุ่นเก่าเขียนข้อมูลผิดรูปแบบ'}));
+    const li = h('input',{value: Roster.latest || '', placeholder:'รุ่นล่าสุด เช่น 1.33.0', style:'width:150px', class:'devver-latest'}); const mi = h('input',{value: Roster.min || '', placeholder:'รุ่นขั้นต่ำ', style:'width:150px', class:'devver-min'});
+    const vs = h('div',{class:'dim',style:'font-size:13px;margin-top:6px',text:`ค่าที่เว็บใช้อยู่: รุ่นล่าสุด ${Roster.latest || '(ยังไม่ตั้ง)'} · รุ่นขั้นต่ำ ${Roster.min || '(ยังไม่ตั้ง)'} · ออนไลน์ ${Store.onlineUsers.length} คน · ช่องในสมุดลงชื่อ ${Object.keys(Roster.u).length} ช่อง`});
+    vcard.append(h('div',{class:'row'}, li, mi, h('button',{onclick:async()=>{ const ok = await Roster.setVersions(li.value.trim(), mi.value.trim()); toast(ok ? 'ตั้งเลขรุ่นแล้ว' : 'ตั้งไม่ได้: ' + Roster.err); renderDev(); },text:'บันทึกเลขรุ่น'}), h('button',{class:'ghost',onclick:()=>{ li.value = APP_VERSION; },text:'ใส่รุ่นของแท็บนี้'}), h('button',{class:'ghost',title:'เอาช่องของคนที่ไม่ได้เข้าเว็บเกินหนึ่งวันออกจากสมุดลงชื่อ',onclick:async()=>{ const n = await Roster.prune(86400000); toast(n < 0 ? 'เก็บไม่ได้: ' + Roster.err : `เก็บช่องที่ค้าง ${n} ช่อง`); renderDev(); },text:'เก็บช่องที่ค้างเกินหนึ่งวัน'})), vs);
+    root.append(vcard);
+    const ocard = h('div',{class:'card devchars'}); ocard.append(h('h2',{text:'ตัวละครของผู้เล่นทั้งหมด'}), h('p',{class:'desc',text:'ตั้งแต่ v1.33 บัญชีผู้พัฒนาโหลดเฉพาะตัวละครของตัวเองตอนเปิดเว็บ กดปุ่มนี้เมื่อต้องการดูของทุกคน การโหลดหนึ่งครั้งใช้การอ่านเท่าจำนวนตัวละครทั้งหมด รายการจะขึ้นในหน้า ตัวละครของฉัน ใต้หัวข้อของผู้เล่นคนอื่น'}));
+    const os = h('div',{class:'dim',style:'font-size:13px;margin-top:6px',text: Store.othersAt ? `โหลดไว้แล้ว ${Store.others.length} ตัว เมื่อ ${new Date(Store.othersAt).toLocaleTimeString('th-TH')}` : 'ยังไม่ได้โหลด'});
+    ocard.append(h('div',{class:'row'}, h('button',{onclick:async(e)=>{ e.target.disabled = true; try { const n = await Store.loadOthers(); os.textContent = `โหลดแล้ว ${n} ตัว`; } catch(er){ os.textContent = 'โหลดไม่ได้: ' + (er && er.code || er); } e.target.disabled = false; },text:'โหลดตัวละครของทุกคน'}), h('button',{class:'ghost',onclick:()=>{ location.hash = '#chars'; },text:'ไปหน้าตัวละคร'})), os);
+    root.append(ocard);
+    root.append(devBackupCard());
+  }
   const lc = loreDevCard(); if (lc) root.append(lc); // v1.26: แก้ข้อความตำนาน (loreedit.js)
   const cc = catalogDevCard(); if (cc) root.append(cc); // v1.27: แก้ไอเทมและทักษะ (catalogedit.js)
 }
@@ -42792,7 +42951,7 @@ function renderChars(){
   const host = h('div'); root.append(host);
   const match = (c)=>{ const k = charsQuery.trim().toLowerCase(); if (!k) return true; const kin = c.kin ? KIN[c.kin] : null; return [c.name, kin && kin.name, c.starterSet, c.talent, c.ownerName].filter(Boolean).some(x=>String(x).toLowerCase().includes(k)); };
   const card = (c)=>{ const d=compute(c); const kin=c.kin?KIN[c.kin]:null;
-    const portrait = c.portrait ? h('img',{class:'portrait',src:c.portrait,alt:c.name||'',onclick:()=>{ if (c.done) location.hash='#sheet-'+c.id; }}) : h('div',{class:'portrait ph',text:(c.name||'?').slice(0,1)});
+    const pic = safeImg(c.portrait); const portrait = pic ? h('img',{class:'portrait',src:pic,alt:c.name||'',onclick:()=>{ if (c.done) location.hash='#sheet-'+c.id; }}) : h('div',{class:'portrait ph',text:(c.name||'?').slice(0,1)});
     return h('div',{class:'card charcard'}, portrait, h('div',null,
       h('h3',{style:'margin:0'}, c.name||'(ยังไม่ตั้งชื่อ)', h('span',{class:'en',text: kin? kin.name : 'ร่าง'})),
       h('div',{class:'gives'}, c.done? tag('พร้อมเล่น','ok') : tag(`ร่าง ขั้น ${(c.step||0)+1}/8`,'warn'), c.starterSet? tag(c.starterSet,'prop'):null, c.talent? tag('Talent '+c.talent):null, Store.inCampaign(c)? tag('อยู่ในแคมเปญ','neg'):null),
@@ -42802,12 +42961,14 @@ function renderChars(){
   };
   function drawLists(){
     clear(host);
-    const mine = Store.chars.filter(c=>Store.isMine(c)); const others = Store.chars.filter(c=>!Store.isMine(c));
+    const mine = Store.chars.filter(c=>Store.isMine(c)); const others = [...Store.chars.filter(c=>!Store.isMine(c)), ...(Store.others||[]).filter(c=>!Store.chars.some(x=>x.id===c.id))]; // v1.33: ของคนอื่นอยู่ใน Store.others เมื่อผู้พัฒนากดโหลด
+    const devLoad = (Store.db && Store.isDevUid) ? h('div',{class:'row devload',style:'margin:14px 0 0'}, h('button',{class:'small ghost',onclick:async(e)=>{ e.target.disabled = true; try { const n = await Store.loadOthers(); toast(`โหลดตัวละครของผู้เล่นคนอื่น ${n} ตัว`); } catch(err){ e.target.disabled = false; toast('โหลดไม่ได้ (' + (err && err.code || err) + ')'); } },text: Store.othersAt ? 'โหลดตัวละครของผู้เล่นคนอื่นใหม่' : 'โหลดตัวละครของผู้เล่นคนอื่น (มุมมองผู้พัฒนา)'}), h('span',{class:'dim',style:'font-size:12px',text: Store.othersAt ? `โหลดล่าสุด ${new Date(Store.othersAt).toLocaleTimeString('th-TH')} ได้ ${Store.others.length} ตัว` : 'เว็บไม่โหลดชีทของคนอื่นเองแล้ว กดเมื่อต้องการดู แต่ละครั้งอ่านฐานข้อมูลเท่าจำนวนตัวละครทั้งเว็บ'})) : null;
     const fm = mine.filter(match), fo = others.filter(match);
-    if (!mine.length && !others.length){ host.append(h('div',{class:'card',text:'ยังไม่มีตัวละคร เริ่มจากปุ่มสร้างตัวละครใหม่'})); return; }
+    if (!mine.length && !others.length){ host.append(h('div',{class:'card',text:'ยังไม่มีตัวละคร เริ่มจากปุ่มสร้างตัวละครใหม่'})); if (devLoad) host.append(devLoad); return; }
     if (charsQuery.trim() && !fm.length && !fo.length){ host.append(h('div',{class:'card dim',text:`ไม่พบตัวละครที่ตรงกับ "${charsQuery.trim()}"`})); return; }
     if (fm.length) host.append(h('div',{class:'grid wide'}, fm.map(card)));
-    if (fo.length){ host.append(h('h3',{style:'margin:18px 0 8px',text:'ตัวละครของผู้เล่นคนอื่น (มุมมองผู้พัฒนา)'})); host.append(h('div',{class:'grid wide'}, fo.map(card))); }
+    if (devLoad) host.append(devLoad);
+    if (fo.length){ host.append(h('h3',{style:'margin:18px 0 8px',text:'ตัวละครของผู้เล่นคนอื่น (มุมมองผู้พัฒนา)'})); host.append(h('div',{class:'grid wide'}, fo.map(c=>{ try { return card(c); } catch(e){ console.warn('char card', c && c.id, e); return h('div',{class:'card charcard dim'}, h('div',null, h('b',{text:(c && c.name) || '(ไม่มีชื่อ)'}), h('div',{style:'font-size:12px;margin-top:4px',text:`เอกสารตัวละครนี้อ่านไม่ครบ (${(c && c.id) || '?'}) เจ้าของ: ${(c && (c.ownerName || c.ownerId)) || '?'}`}))); } }))); } // v1.33: เอกสารที่เสียหนึ่งตัวไม่ทำให้ทั้งรายการหาย
   }
   drawLists();
 }
@@ -42818,7 +42979,7 @@ function exportChar(c){
 }
 function importChar(){
   const ta = h('textarea',{style:'min-height:240px;font-family:monospace;font-size:12px',placeholder:'วาง JSON ของตัวละครที่นี่'});
-  modal(h('div',null, h('h3',{text:'นำเข้าตัวละคร'}), ta, h('div',{class:'row',style:'margin-top:8px'}, h('button',{class:'primary',onclick:()=>{ try{ const c=JSON.parse(ta.value); if(!c || !c.id || !('kin' in c)) throw new Error('bad'); let dropped = ''; if (imgDataUrlTooBig(c.portrait)){ dropped = ` ภาพตัวละครที่ติดมา ${imgMB(imgDataUrlBytes(c.portrait))} MB เกินเพดาน 2 MB จึงไม่ได้นำเข้า`; delete c.portrait; } /* v1.24: เพดาน 2 MB ใช้กับภาพที่ติดมากับ JSON ด้วย */ const restoringMine = !!(Store.me && c.ownerId === Store.me) && !Store.get(c.id); if (!restoringMine) c.id = uid(); /* สำเนาของคนอื่นต้องได้ id ใหม่ ไม่งั้นชนกับเอกสารของเจ้าของเดิมบนเว็บ */ c.ownerId = Store.me||null; delete c.synced; c.roomIds = restoringMine ? (c.roomIds||[]) : []; Store.upsert(c); modal(null); renderChars(); toast('นำเข้าแล้ว' + dropped); } catch(e){ toast('อ่าน JSON ไม่ได้'); } },text:'นำเข้า'}))));
+  modal(h('div',null, h('h3',{text:'นำเข้าตัวละคร'}), ta, h('div',{class:'row',style:'margin-top:8px'}, h('button',{class:'primary',onclick:()=>{ try{ const c=JSON.parse(ta.value); if(!c || !c.id || !('kin' in c)) throw new Error('bad'); let dropped = ''; if (imgDataUrlTooBig(c.portrait)){ dropped = ` ภาพตัวละครที่ติดมา ${imgMB(imgDataUrlBytes(c.portrait))} MB เกินเพดาน 2 MB จึงไม่ได้นำเข้า`; delete c.portrait; } /* v1.24: เพดาน 2 MB ใช้กับภาพที่ติดมากับ JSON ด้วย */ if (c.portrait && !safeImg(c.portrait)){ dropped = ' ภาพตัวละครในไฟล์เป็นลิงก์ออกนอกเว็บหรือเป็นชนิดที่เว็บไม่รับ จึงไม่ได้นำเข้า'; delete c.portrait; } /* v1.33 */ const restoringMine = !!(Store.me && c.ownerId === Store.me) && !Store.get(c.id); if (!restoringMine) c.id = uid(); /* สำเนาของคนอื่นต้องได้ id ใหม่ ไม่งั้นชนกับเอกสารของเจ้าของเดิมบนเว็บ */ c.ownerId = Store.me||null; delete c.synced; c.roomIds = restoringMine ? (c.roomIds||[]) : []; Store.upsert(c); modal(null); renderChars(); toast('นำเข้าแล้ว' + dropped); } catch(e){ toast('อ่าน JSON ไม่ได้'); } },text:'นำเข้า'}))));
 }
 
 /* ---- Dice panel (ใช้ร่วมกันทั้งชีทและโต๊ะ) ---- */
@@ -43240,7 +43401,8 @@ function ensureSheetState(c, d){
 function renderSheet(id){
   const root = clearKeep($('#v-sheet'));
   const c = Store.get(id);
-  if (!c){ root.append(h('div',{class:'card'}, h('p',{text:'ไม่พบตัวละครนี้ในบัญชีของคุณ'}), h('p',{class:'dim',style:'font-size:13px',text:'ชีทของผู้เล่นคนอื่นเปิดได้เฉพาะจากห้องที่เขาหยิบตัวละครลงบอร์ด (กดปุ่ม "ชีท" ที่หมาก)'}), h('button',{style:'margin-top:8px',onclick:()=>{ location.hash = Table.roomId ? '#room-'+Table.roomId : '#chars'; },text:'← กลับ'}))); HUD.hide(); return; }
+  if (!c && Store.db && Store.isDevUid && id){ const tr = renderSheet._tried; if (!(tr && tr.id === id && Date.now() - tr.at < 15000)){ renderSheet._tried = {id, at: Date.now()}; root.append(h('div',{class:'card dim sheet-fetch',text:'กำลังโหลดชีทนี้จากฐานข้อมูล (มุมมองผู้พัฒนา)'})); HUD.hide(); Store.fetchOther(id).then(()=>{ if (location.hash === '#sheet-' + id) renderSheet(id); }); return; } } // v1.33: ผู้พัฒนาไม่ได้ถือชีทของทุกคนไว้ในเครื่องแล้ว
+  if (!c){ root.append(h('div',{class:'card sheet-missing'}, h('p',{text:'ไม่พบตัวละครนี้ในบัญชีของคุณ'}), h('p',{class:'dim',style:'font-size:13px',text:'ชีทของผู้เล่นคนอื่นเปิดได้เฉพาะจากห้องที่เขาหยิบตัวละครลงบอร์ด (กดปุ่ม "ชีท" ที่หมาก)'}), h('button',{style:'margin-top:8px',onclick:()=>{ location.hash = Table.roomId ? '#room-'+Table.roomId : '#chars'; },text:'← กลับ'}))); HUD.hide(); return; }
   const readOnly = !Store.canEdit(c); SheetUI.readOnly = readOnly;
   if (readOnly && c.shareMode==='min'){ if (Table.roomId) root.append(h('div',{class:'roombar'}, h('button',{class:'primary small',onclick:()=>{ location.hash='#room-'+Table.roomId; },text:'← กลับโต๊ะเล่น'}), h('span',{class:'dim',style:'font-size:13px',text:`ชีทย่อของ ${c.ownerName||'ผู้เล่นคนอื่น'}`}))); root.append(renderMinSheet(c)); HUD.hide(); return; }
   let d = compute(c); const kin = KIN[c.kin];
@@ -43254,7 +43416,7 @@ function renderSheet(id){
   // ===== left =====
   const left = h('div');
   const portrait = h('div',{class:'portrait', title:'คลิกเพื่อใส่ภาพตัวละคร' + (imgUploadNote() ? ` (${imgUploadNote()})` : '')});
-  if (c.portrait) portrait.append(h('img',{src:c.portrait, alt:c.name})); else portrait.append(h('div',null, '[แทรกภาพตัวละคร]', h('div',{class:'muted',style:'font-size:11px',text:'คลิกเพื่อเลือกไฟล์' + (imgUploadNote() ? ` (${imgUploadNote()})` : '')})));
+  if (safeImg(c.portrait)) portrait.append(h('img',{src:safeImg(c.portrait), alt:c.name})); else portrait.append(h('div',null, '[แทรกภาพตัวละคร]', h('div',{class:'muted',style:'font-size:11px',text:'คลิกเพื่อเลือกไฟล์' + (imgUploadNote() ? ` (${imgUploadNote()})` : '')})));
   const fileInp = h('input',{type:'file',accept:'image/*',class:'sr',onchange:(e)=>{ const f=e.target.files[0]; if(!f) return; if (imgUploadBlocked(f, e.target)) return; const img=new Image(); img.onload=()=>{ const cv=document.createElement('canvas'); const sc=Math.min(1, 360/Math.max(img.width,img.height)); cv.width=Math.round(img.width*sc); cv.height=Math.round(img.height*sc); cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height); c.portrait=cv.toDataURL('image/jpeg',0.82); save(); rerender(); if (Table.room){ const tks = Table.room.tokens.filter(t=>t.charId===c.id); if (tks.length) makeThumb(c.portrait).then(th=>{ for (const tk of tks) tk.thumb = th; Table.save(); }); } }; img.src=URL.createObjectURL(f); }});
   portrait.onclick = ()=>fileInp.click();
   left.append(h('div',{class:'box',dataset:{k:'portrait'}}, portrait, fileInp, h('div',{class:'idgrid',style:'margin-top:8px'}, h('span',{class:'k',text:'ชื่อผู้เล่น'}), txt(det,'player','Player name'))));
@@ -43481,7 +43643,7 @@ function renderMinSheet(c){
   const kin = c.kin ? KIN[c.kin] : null; const cur = c.current || {};
   const box = h('div',{class:'card minsheet'});
   box.append(h('div',{class:'row',style:'gap:14px;align-items:flex-start'},
-    c.portrait ? h('img',{src:c.portrait,alt:c.name,style:'width:120px;height:160px;object-fit:cover;border-radius:8px;border:1px solid var(--line-2)'}) : null,
+    safeImg(c.portrait) ? h('img',{src:safeImg(c.portrait),alt:c.name,style:'width:120px;height:160px;object-fit:cover;border-radius:8px;border:1px solid var(--line-2)'}) : null,
     h('div',null, h('h2',{text:c.name||'(ไม่มีชื่อ)'}), h('div',{class:'dim',text:(kin? kin.name : '') + (c.size? ' · '+c.size : '') + (c.ownerName? ' · ผู้เล่น '+c.ownerName : '')}),
       h('div',{class:'gives',style:'margin-top:8px'}, tag(`HP ${cur.hp??'?'}`,'neg'), cur.hp2!=null ? tag(`HP ร่าง B ${cur.hp2}`,'neg') : null, tag(`MP ${cur.mp??'?'}`,'stat'), tag(`Sanity ${cur.sanity??'?'}`,'prop'), cur.temp? tag(`Temp HP ${cur.temp}`) : null),
       h('div',{class:'dim',style:'font-size:12.5px;margin-top:6px',text:'เจ้าของเลือกแชร์เฉพาะค่าหลัก ค่าพลัง ทักษะ กระเป๋า และเรื่องราวไม่เปิดเผย'}))));
@@ -43997,13 +44159,13 @@ function freeCell(map, tokens, preferRows, rnd=Math.random){
 }
 /* ย่อภาพตัวละครเป็นรูปหมาก 56px (เก็บในเอกสารห้องได้โดยไม่หนัก) */
 function makeThumb(dataUrl){
-  return new Promise(res => { if (!dataUrl) return res(null); const img = new Image(); img.onload = ()=>{ const cv = document.createElement('canvas'); cv.width = cv.height = 56; const ctx = cv.getContext('2d'); const s = Math.min(img.width, img.height); ctx.drawImage(img, (img.width-s)/2, (img.height-s)/2, s, s, 0, 0, 56, 56); res(cv.toDataURL('image/jpeg', 0.7)); }; img.onerror = ()=>res(null); img.src = dataUrl; });
+  return new Promise(res => { if (!safeImg(dataUrl)) return res(null); /* v1.33: รับเฉพาะรูปที่ฝังในเอกสาร */ const img = new Image(); img.onload = ()=>{ const cv = document.createElement('canvas'); cv.width = cv.height = 56; const ctx = cv.getContext('2d'); const s = Math.min(img.width, img.height); ctx.drawImage(img, (img.width-s)/2, (img.height-s)/2, s, s, 0, 0, 56, 56); res(cv.toDataURL('image/jpeg', 0.7)); }; img.onerror = ()=>res(null); img.src = dataUrl; });
 }
 
 /* ===== Online table: rooms, 20×20 grid combat map, encounter order, shared chat & dice, fate clocks ===== */
 function newRoom(name){ const id = uid(); return {id, name, gmId: Store.me||'local', gmName: Store.displayName||'', gmKey: uid().slice(0,6).toUpperCase(), hasKey:false, createdAt:Date.now(), updatedAt:Date.now(), map: generateMap('field', id), tokens:[], enc:{active:false, round:0, turnIdx:0, order:[]}, clocks:[], scene:''}; }
 /* ห้องรุ่นเก่าที่ใช้โซน: สร้างแผนที่ให้ และวางหมากเดิมลงกริด (GM บันทึกครั้งถัดไปจึงติดถาวร) */
-function migrateRoom(r){ if (!r) return r; if (!r.map){ r.map = generateMap('field', r.id); } if (!r.tokens) r.tokens = []; for (const t of r.tokens){ if (t.x==null || t.y==null){ const pos = freeCell(r.map, r.tokens, t.kind==='npc' ? [0,1,2,3] : [16,17,18,19]); t.x = pos.x; t.y = pos.y; } } delete r.zones; return r; }
+function migrateRoom(r){ if (!r) return r; if (Store.db) delete r.gmKey; /* v1.33: รหัส GM เลิกใช้ (ผู้เล่นอ่านได้จากเอกสารห้อง) บันทึกครั้งถัดไปจึงหายจากเซิร์ฟเวอร์ */ if (!r.map){ r.map = generateMap('field', r.id); } if (!r.tokens) r.tokens = []; for (const t of r.tokens){ if (t.x==null || t.y==null){ const pos = freeCell(r.map, r.tokens, t.kind==='npc' ? [0,1,2,3] : [16,17,18,19]); t.x = pos.x; t.y = pos.y; } } delete r.zones; return r; }
 function gmKeys(){ try { return JSON.parse(localStorage.getItem('kirana.gmkeys')||'{}'); } catch(e){ return {}; } }
 function rememberGmKey(roomId, key){ const k = gmKeys(); k[roomId] = key; try { localStorage.setItem('kirana.gmkeys', JSON.stringify(k)); } catch(e){} }
 
@@ -44011,13 +44173,17 @@ const Table = {
   roomId:null, room:null, chat:[], unsub:[], peers:[], localMode:false, writing:false, pending:null, presence:null,
   rollLock:null, rolling:false, seenRolls:new Set(), chatReady:false,
   roomChars:[], sel:null, measure:null, brush:null, hover:null, chatWho:null, diceWho:null,
-  isGM(){ if (!this.room) return false; if (this.localMode || this.room.gmId===Store.me || Store.isOwner) return true; const k = gmKeys()[this.room.id]; return !!(k && this.room.gmKey && k===this.room.gmKey); },
+  isGM(){ if (!this.room) return false; return !!(this.localMode || this.room.gmId===Store.me || Store.isOwner); }, // v1.33: ไม่มีทางเป็น GM ด้วยรหัสอีก ใช้ปุ่มโอนสิทธิ์ GM แทน
+  /* v1.33: เจ้าของห้องตัวจริง (ช่อง gmId) กับผู้พัฒนา คือคนที่กฎยอมให้ลบห้อง ตั้งรหัสเข้าห้อง และโอนสิทธิ์ GM */
+  ownsRoom(){ return !!(this.room && (this.localMode || this.room.gmId===Store.me || Store.isOwner || Store.isDevUid)); },
   async open(id){
     this.close(); this.roomId = id; this.localMode = !Store.db;
     if (this.localMode){ const rooms = loadLocalRooms(); const lr = rooms.find(r=>r.id===id)||null; if (lr && lr.joinKey && !gmKeys()[id] && localStorage.getItem('kirana.joined.'+id)!==lr.joinKey){ const k = prompt('ห้องนี้ล็อกด้วยรหัส กรอกรหัสเข้าห้อง'); if (k!==lr.joinKey){ toast('รหัสไม่ถูกต้อง'); location.hash='#table'; return; } localStorage.setItem('kirana.joined.'+id, k); } this.room = migrateRoom(lr); this.chat = loadLocalChat(id); renderTable(); return; }
     // ห้องที่ล็อกด้วยรหัส: ดูล็อบบี้ก่อน ถ้ายังไม่เป็นสมาชิกให้กรอกรหัส
     try {
       const lb = docData(await Store.db.doc('lobby/'+id).get());
+      if (lb && ttlOnline() && roomTtl(lb).expired){ // v1.33: ห้องหมดอายุถือว่าถูกลบแล้ว การเปิดลิงก์ไม่ได้ต่ออายุให้ เครื่องนี้ลบให้ถ้าทำได้
+        const res = await sweepExpiredRoom(id); if (res !== 'fresh' && res !== 'stamped'){ if (this.roomId === id){ this.roomId = null; toast('ห้องนี้หมดอายุแล้ว เพราะไม่มีใครเข้าเกินสองวัน'); location.hash = '#table'; } return; } }
       if (lb && lb.hasKey && lb.gmId !== Store.me && !Store.isDevUid){
         const mem = await Store.db.doc(`rooms/${id}/members/${Store.me}`).get().catch(()=>null);
         if (!mem || !mem.exists){ this.room = null; renderTable(); const ok = await askRoomKey(id, lb); if (!ok){ location.hash = '#table'; return; } }
@@ -44025,7 +44191,9 @@ const Table = {
     } catch(e){ console.warn('lobby', e); }
     if (this.roomId !== id) return;
     try {
-      const u1 = Store.db.doc('rooms/'+id).onSnapshot(snap => { const d = docData(snap); if (d){ this.room = migrateRoom(d); renderTable(); } }, err=>{ console.warn(err); toast('อ่านห้องไม่ได้'); });
+      const u1 = Store.db.doc('rooms/'+id).onSnapshot(snap => { const d = docData(snap); if (d){ const first = !this.room; this.room = migrateRoom(d); this.missing = false; if (first && ttlOnline() && roomTtl(this.room).expired){ this.expiredOut(); return; } /* รายการล็อบบี้ตามไม่ทัน: เอกสารห้องบอกว่าหมดอายุแล้ว */ this.noteLobby(this.room); if (typeof Roster !== 'undefined' && Roster.room === id) Roster.setRoom(id, d.name||''); if (first) this.touchSeen(); renderTable(); }
+        else if (this.room && this.roomId === id){ toast('ห้องนี้ถูกลบแล้ว'); this.close(); if (location.hash === '#room-' + id) location.hash = '#table'; }
+        else if (this.roomId === id){ this.missing = true; renderTable(); } /* ลิงก์ของห้องที่ไม่มีแล้ว */ /* v1.33: ห้องถูกลบระหว่างที่เปิดอยู่ (GM ลบ หรือหมดอายุ) */ }, err=>{ console.warn(err); toast('อ่านห้องไม่ได้'); });
       const u4 = Store.db.collection('rooms/'+id+'/chars').onSnapshot(snap => { this.roomChars = snapDocs(snap).filter(Boolean); if (location.hash.startsWith('#sheet-')) { const sid = location.hash.slice(7); if (!Store.chars.some(c=>c.id===sid) && this.roomChars.some(c=>c.id===sid)) renderSheet(sid); } }, err=>console.warn('roomchars', err));
       this.unsub.push(u4);
       const u5 = Store.db.collection('rooms/'+id+'/gifts').onSnapshot(snap => { for (const g of snapDocs(snap).filter(Boolean)) applyGift(id, g); }, err=>console.warn('gifts', err));
@@ -44033,31 +44201,25 @@ const Table = {
       let q = Store.db.collection('rooms/'+id+'/chat');
       try { q = q.orderBy('ts','desc').limit(120); } catch(e){}
       const u2 = q.onSnapshot(snap => { const docs = snapDocs(snap).filter(Boolean); docs.sort((a,b)=>(b.ts||0)-(a.ts||0)); this.chat = docs.slice(0,120); renderChatOnly(); this.detectNewRolls(); if (typeof Combat !== 'undefined') Combat.onChat(); }, err=>console.warn('chat', err));
-      const u3 = Store.db.doc('rooms/'+id+'/meta/roll').onSnapshot(snap => { this.rollLock = docData(snap); updateRollLockUI(); }, err=>console.warn('rolllock', err));
-      this.unsub.push(u1,u2,u3);
+      this.unsub.push(u1,u2); // v1.33: ไม่มีตัวฟังเอกสารล็อกการทอย (meta/roll) ล็อกดูจากข้อความทอยในแชต
     } catch(e){ console.warn(e); toast('เชื่อมต่อห้องไม่ได้'); }
     if (Store.room){ try { const r = await Store.room.join('kirana-'+id); this.presence = r; const me = Store.me||'guest'; r.presence({who: me, name: Store.displayName||'', at: Date.now()}); r.onPeers(p=>{ this.peers = Array.isArray(p)? p : Object.values(p||{}); renderPeers(); }); } catch(e){ console.warn('room', e); } }
     renderTable();
   },
-  close(){ for (const u of this.unsub) try{ typeof u==='function' && u(); }catch(e){} this.unsub=[]; if (this.presence){ try{ this.presence.leave(); }catch(e){} this.presence=null; } this.roomId=null; this.room=null; this.chat=[]; this.peers=[]; this.roomChars=[]; this.sel=null; this.measure=null; this.brush=null; this.chatWho=null; this.diceWho=null; this.rollLock=null; this.rolling=false; this.seenRolls=new Set(); this.chatReady=false; DiceShow.clear(); updateRollLockUI(); clearTwins(); if (typeof Combat !== 'undefined') Combat.reset(); },
-  /* ---- ด่านล็อกการทอย: ทอยได้ทีละคน ระหว่างเต๋าเด้งอยู่บนจอทุกคน คนอื่นกดทอยไม่ได้ ---- */
-  lockActive(lk){ lk = lk===undefined ? this.rollLock : lk; return !!(lk && lk.at && (Date.now() - lk.at) < ROLL_LOCK_TTL); },
+  close(){ for (const u of this.unsub) try{ typeof u==='function' && u(); }catch(e){} this.unsub=[]; if (this.presence){ try{ this.presence.leave(); }catch(e){} this.presence=null; } this.roomId=null; this.room=null; this.chat=[]; this.peers=[]; this.roomChars=[]; this.sel=null; this.measure=null; this.brush=null; this.chatWho=null; this.diceWho=null; this.rollLock=null; this.rolling=false; this.seenRolls=new Set(); this.chatReady=false; this._lobby=null; this._stamps=[]; this._touchAt=0; this.missing=false; DiceShow.clear(); updateRollLockUI(); clearTwins(); if (typeof Combat !== 'undefined') Combat.reset(); },
+  /* ---- ด่านล็อกการทอย: ทอยได้ทีละคน ระหว่างเต๋าเด้งอยู่บนจอทุกคน คนอื่นกดทอยไม่ได้ ----
+   * v1.33: ล็อกของคนอื่นดูจากข้อความทอยล่าสุดในแชต (detectNewRolls ตั้ง rollLock ตอนข้อความมาถึง) ไม่มีเอกสาร rooms/<id>/meta/roll อีก
+   * รุ่นก่อนอ่านและเขียนเอกสารล็อกสามคำขอต่อการทอย เขียนซ้ำทุก 3 วินาทีระหว่างเลือกเต๋า และทุกคนในห้องฟังเอกสารนั้นอยู่
+   * ผลข้างเคียง: สองคนที่กดทอยห่างกันไม่ถึงครึ่งวินาทีได้ทอยทั้งคู่ เต๋าขึ้นทีละชุดตามคิวของ DiceShow */
+  lockActive(lk){ lk = lk===undefined ? this.rollLock : lk; return !!(lk && lk.at && (Date.now() - lk.at) < (lk.ttl || ROLL_LOCK_TTL)); },
   lockedByOther(){ return this.lockActive() && this.rollLock.by !== (Store.me||'local'); },
   async claimRollLock(who, label){
-    const me = Store.me||'local'; const lock = {by: me, who, label: label||'', at: Date.now()};
-    if (this.localMode) { this.rollLock = lock; return true; }
-    try {
-      if (FB){ // Firestore transaction: อ่าน-เช็ก-เขียนในรอบเดียว กันสองคนกดพร้อมกัน
-        const ref = FB.F.doc(FB.fdb, `rooms/${this.roomId}/meta/roll`);
-        return await FB.F.runTransaction(FB.fdb, async tx => { const sn = await tx.get(ref); const cur = sn.exists() ? sn.data() : null; if (this.lockActive(cur) && cur.by !== me) return false; tx.set(ref, lock); return true; });
-      }
-      const ref = Store.db.doc(`rooms/${this.roomId}/meta/roll`); const sn = await ref.get(); const cur = docData(sn); if (this.lockActive(cur) && cur.by !== me) return false; await ref.set(lock); return true;
-    } catch(e){ console.warn('claim lock', e); return true; } // ล็อกล้มเหลว (สิทธิ์/เน็ต) ไม่ควรขวางการเล่น
+    const me = Store.me||'local'; if (this.lockedByOther()) return false;
+    this.rollLock = {by: me, who, label: label||'', at: Date.now()}; return true;
   },
   async releaseRollLock(){
     const me = Store.me||'local'; if (!this.rollLock || this.rollLock.by !== me) return;
-    if (this.localMode){ this.rollLock = null; updateRollLockUI(); return; }
-    try { await Store.db.doc(`rooms/${this.roomId}/meta/roll`).set({by:null, who:null, label:'', at:0}); } catch(e){ console.warn('release lock', e); }
+    this.rollLock = null; updateRollLockUI();
   },
   /* guardedRoll(who, run): run() ทอยจริงและโพสต์ เรียกเมื่อได้ล็อกแล้วเท่านั้น */
   async guardedRoll(who, run, label){
@@ -44068,7 +44230,7 @@ const Table = {
     const ok = await this.claimRollLock(who, label);
     if (!ok){ this.rolling = false; updateRollLockUI(); toast(`${(this.rollLock&&this.rollLock.who)||'ผู้เล่นอีกคน'} กดทอยก่อนคุณเสี้ยววินาที รอให้เต๋าหยุดก่อน`); return; }
     // run() อาจเป็น async (ทอยแล้วให้เลือกลูก) ระหว่างรอ ต่ออายุล็อกทุก 3 วิ ไม่ให้หมดอายุก่อนเลือกเสร็จ
-    const me = Store.me||'local'; const touch = setInterval(()=>{ if (!this.localMode && this.roomId) Store.db.doc(`rooms/${this.roomId}/meta/roll`).set({by:me, who, label:label||'', at:Date.now()}).catch(()=>{}); }, 3000);
+    const me = Store.me||'local'; const touch = setInterval(()=>{ if (this.rollLock && this.rollLock.by === me) this.rollLock.at = Date.now(); }, 3000);
     try { const res = run(); if (res && typeof res.then === 'function') await res; } catch(e){ console.warn(e); }
     clearInterval(touch);
     setTimeout(()=>{ this.rolling = false; this.releaseRollLock(); updateRollLockUI(); }, ROLL_SHOW_MS);
@@ -44077,22 +44239,32 @@ const Table = {
     if (!this.chatReady){ this.chatReady = true; for (const m of this.chat) this.seenRolls.add(m.id); return; }
     const gm = this.isGM(); const now = Date.now();
     const fresh = this.chat.filter(m => m.kind==='roll' && m.roll && !this.seenRolls.has(m.id)).sort((a,b)=>(a.ts||0)-(b.ts||0));
-    for (const m of fresh){ this.seenRolls.add(m.id); if (m.gmOnly && !gm && m.authorId!==Store.me) continue; if (now - (m.ts||0) > 20000) continue; DiceShow.enqueue(m); }
+    for (const m of fresh){ this.seenRolls.add(m.id); if (m.gmOnly && !gm && m.authorId!==Store.me) continue; if (now - (m.ts||0) > 20000) continue; DiceShow.enqueue(m);
+      // v1.33: เต๋าของคนอื่นกำลังขึ้นจอ ล็อกปุ่มทอยของเครื่องนี้ไว้จนเต๋าหยุด (นับจากเวลาที่ข้อความมาถึงเครื่องนี้ นาฬิกาของสองเครื่องไม่ต้องตรงกัน)
+      if (!this.localMode && m.authorId && m.authorId !== (Store.me||'local')){ this.rollLock = {by: m.authorId, who: m.who||'', label: m.text||'', at: Date.now(), ttl: ROLL_SHOW_MS}; updateRollLockUI(); } }
     for (const m of this.chat){ if (m.kind!=='pick' || this.seenRolls.has(m.id)) continue; this.seenRolls.add(m.id); if (now - (m.ts||0) > 20000 || m.authorId===Store.me || (m.gmOnly && !gm)) continue; toast(`${m.who||'อีกฝ่าย'} โจมตีแบบ Disadvantage รอฝ่ายรับเลือก 2 ลูกในแชต`); }
   },
+  /* v1.33 มีคนเข้าห้องหรือเล่นอยู่: ต่ออายุห้องด้วยเวลาของเซิร์ฟเวอร์ ไม่ถี่กว่า 6 ชั่วโมงครั้ง (การบันทึกห้องต่ออายุให้ทุกครั้งอยู่แล้ว) แท็บที่เปิดค้างเฉย ๆ ไม่ต่ออายุ */
+  touchSeen(){ if (this.localMode || !ttlOnline() || !this.room) return false; const r = this.room; const seen = tsMs(r.seenAt); const now = Date.now();
+    if (seen && now - seen < ROOM_TOUCH_MS) return false; if (this._touchAt && now - this._touchAt < 60000) return false; this._touchAt = now;
+    const ref = Store.db.doc('rooms/' + r.id); if (!ref.touch) return false; this.touches = (this.touches||0) + 1;
+    ref.touch('seenAt').then(()=>{ Store.db.doc('lobby/' + r.id).update({ seen: Date.now(), updatedAt: Date.now() }).catch(()=>{}); }).catch(e=>console.warn('touch', e)); return true; },
+  /* ห้องที่เปิดค้างไว้จนหมดอายุ: ถือว่าถูกลบแล้ว ไม่บันทึกทับให้ฟื้น */
+  expiredOut(){ const id = this.roomId; toast('ห้องนี้หมดอายุแล้ว เพราะไม่มีใครเข้าเกินสองวัน'); this.close(); if (location.hash === '#room-' + id) location.hash = '#table'; sweepExpiredRoom(id); },
   async save(){ // one write at a time; latest state wins
-    const r = this.room; if (!r) return; r.updatedAt = Date.now();
+    const r = this.room; if (!r) return; if (!this.localMode && ttlOnline() && roomTtl(r).expired){ this.expiredOut(); return; } r.updatedAt = Date.now();
     if (this.localMode){ const rooms = loadLocalRooms(); const i=rooms.findIndex(x=>x.id===r.id); if(i>=0) rooms[i]=r; else rooms.push(r); saveLocalRooms(rooms); renderTable(); return; }
     renderTable();
     if (this.writing){ this.pending = true; return; }
     this.writing = true;
-    try { await Store.db.doc('rooms/'+r.id).set(JSON.parse(JSON.stringify(r))); Store.db.doc('lobby/'+r.id).set(lobbyDoc(r)).catch(()=>{}); } catch(e){ console.warn('save room', e); toast('บันทึกห้องไม่ได้ (สิทธิ์ไม่พอ?)'); }
+    try { const doc = JSON.parse(JSON.stringify(r)); delete doc.gmKey; delete doc.seenAt; this._stamps = (this._stamps||[]).concat(doc.updatedAt).slice(-30); const ref = Store.db.doc('rooms/'+r.id); await (ref.setStamped ? ref.setStamped(doc, 'seenAt') : ref.set(doc)); this.syncLobby(doc); /* seenAt = เวลาของเซิร์ฟเวอร์ ณ ตอนบันทึก (อายุห้องนับจากตรงนี้) */ } catch(e){ console.warn('save room', e); toast('บันทึกห้องไม่ได้ (สิทธิ์ไม่พอ?)'); }
     this.writing = false; if (this.pending){ this.pending=false; this.save(); }
   },
   async post(msg){
     msg.id = msg.fixedId || uid(); delete msg.fixedId; msg.ts = Date.now(); msg.authorId = Store.me||'local'; // fixedId: ผลของการเลือกเต๋าให้การโจมตีใช้ id ตายตัว สองคนกดพร้อมกันจึงเหลือผลเดียว
     if (this.localMode){ this.chat.unshift(msg); this.chat = this.chat.slice(0,200); saveLocalChat(this.roomId, this.chat); renderChatOnly(); if (msg.kind==='roll') DiceShow.enqueue(msg); if (typeof Combat !== 'undefined') Combat.onChat(); return; }
-    try { await Store.db.doc(`rooms/${this.roomId}/chat/${msg.id}`).set(JSON.parse(JSON.stringify(msg))); } catch(e){ console.warn(e); toast('ส่งข้อความไม่ได้ (สิทธิ์ไม่พอ?)'); } // ผ่าน JSON ก่อนเขียน: Firestore ไม่รับค่า undefined ในเอกสาร
+    if (ttlOnline() && this.room && roomTtl(this.room).expired){ this.expiredOut(); return; }
+    try { await Store.db.doc(`rooms/${this.roomId}/chat/${msg.id}`).set(JSON.parse(JSON.stringify(msg))); this.touchSeen(); } catch(e){ console.warn(e); toast('ส่งข้อความไม่ได้ (สิทธิ์ไม่พอ?)'); } // ผ่าน JSON ก่อนเขียน: Firestore ไม่รับค่า undefined ในเอกสาร
   },
   /* v1.25: ทอยในนามหมาก NPC (ไม่มีชีท) · gmOnly = เห็นเฉพาะ GM */
   postRollAs(e, name, gmOnly){ if (!this.roomId) return; this.post({kind:'roll', who: name, text:e.label, roll:{dice:e.r.dice, kept:e.r.kept, keptIdx:e.r.keptIdx, sum:e.r.sum, crit:e.r.crit, double:e.r.double, mode:e.mode, chosen:!!e.r.chosen}, mod:e.mod, pm:e.pm||0, persSide:null, total:e.total, judge:e.judge, dc:e.dc, atk:e.atk||null, def:e.def||null, gmOnly: !!gmOnly}); },
@@ -44101,6 +44273,12 @@ const Table = {
   postPick(o){ if (!this.roomId) return; this.post({kind:'pick', who: o.who || (o.c ? o.c.name : (this.isGM()?'GM':'ผู้เล่น')), text:o.label||'Attack Roll', dice:(o.dice||[]).slice(), cvMod:o.cvMod||0, loc:o.loc||null, gmOnly:!!o.gmOnly}); },
   pickDone(m){ return this.chat.some(x=>x.pickOf===m.id); },
   canPick(m){ return this.localMode || this.isGM() || m.authorId !== (Store.me||'local'); },
+  /* v1.33: เอกสารล็อบบี้เขียนเมื่อข้อมูลที่ล็อบบี้โชว์เปลี่ยน หรือครบ 15 นาที (รุ่นก่อนเขียนตามทุกการบันทึกห้อง และทุกเครื่องที่เคยผ่านหน้าล็อบบี้ได้การอ่านเพิ่มทุกครั้ง) */
+  /* เอกสารห้องที่มาจากเครื่องอื่น (เวลาบันทึกไม่ใช่ของเครื่องนี้): เครื่องนั้นเขียนล็อบบี้ของการเปลี่ยนครั้งนั้นเองแล้ว เครื่องนี้จึงจำลายเซ็นนั้นไว้ ไม่เขียนซ้ำ */
+  noteLobby(d){ if (!Store.db || !d || (this._stamps||[]).includes(d.updatedAt)) return; const sig = lobbySig(lobbyDoc(d)); if (this._lobby && this._lobby.id === d.id) this._lobby.sig = sig; else this._lobby = {id: d.id, sig, at: Date.now()}; },
+  syncLobby(r, force){ if (!Store.db || !r) return false; const d = lobbyDoc(r); const sig = lobbySig(d); const now = Date.now(); const L = this._lobby;
+    if (!force && L && L.id === r.id && L.sig === sig && (now - L.at) < LOBBY_REFRESH_MS) return false;
+    this._lobby = {id: r.id, sig, at: now}; this.lobbyWrites = (this.lobbyWrites||0) + 1; Store.db.doc('lobby/'+r.id).set(d).catch(()=>{}); return true; },
   resolvePick(m){
     if (this.pickDone(m)){ toast('การโจมตีนี้มีคนเลือกเต๋าไปแล้ว'); return; }
     if (!this.canPick(m)){ toast('การโจมตีแบบ Disadvantage ให้ฝ่ายรับหรือ GM เป็นคนเลือก'); return; }
@@ -44157,8 +44335,44 @@ function loadLocalChat(id){ try{ return JSON.parse(localStorage.getItem('kirana.
 function saveLocalChat(id, c){ try{ localStorage.setItem('kirana.chat.'+id, JSON.stringify(c)); }catch(e){} }
 
 let roomsCache = []; let roomsUnsub = null;
+const LOBBY_REFRESH_MS = 15 * 60 * 1000;
+function lobbySig(d){ return JSON.stringify(Object.assign({}, d, {updatedAt: 0, seen: 0})); }
+/* v1.33: ออกจากหน้าล็อบบี้แล้วเลิกฟังรายการห้อง (รุ่นก่อนฟังค้างไว้ตลอดอายุของแท็บ) */
+function lobbyDetach(){ if (roomsUnsub){ try { roomsUnsub(); } catch(e){} roomsUnsub = null; } }
 /* ---- ล็อบบี้: ข้อมูลห้องที่ทุกคนเห็นได้ (ชื่อ GM มีรหัสไหม) แยกจากตัวห้องซึ่งอาจล็อกด้วยรหัส ---- */
-function lobbyDoc(r){ return { id:r.id, name:r.name||'', gmId:r.gmId||'', gmName:r.gmName||'', hasKey:!!r.hasKey, tokens:(r.tokens||[]).length, encActive:!!(r.enc&&r.enc.active), round:(r.enc&&r.enc.round)||0, light:r.light||'low', scene:(r.scene||'').slice(0,100), updatedAt:r.updatedAt||Date.now() }; }
+/* v1.33 อายุห้อง: เวลาล่าสุดที่มีคนใช้ห้อง · เอกสารห้องใช้ seenAt (เวลาเซิร์ฟเวอร์) · รายการล็อบบี้ใช้ seen (ตัวบอกใบ้ ตามหลังได้ถึง 15 นาที) · ห้องรุ่นเก่าใช้ updatedAt */
+function roomSeenMs(r){ return r ? (tsMs(r.seenAt) || r.seen || r.updatedAt || r.createdAt || 0) : 0; }
+function roomTtl(r, now){ now = now || Date.now(); const seen = roomSeenMs(r); const left = seen + ROOM_TTL_MS - now; const on = now >= ROOM_TTL_FROM; return { seen, left, on, expired: !!(on && seen && left <= 0) }; }
+function ttlText(ms){ const hrs = Math.max(0, Math.floor(ms / 3600000)); const d = Math.floor(hrs / 24), hh = hrs % 24; return d ? `${d} วัน ${hh} ชม.` : (hrs ? `${hrs} ชม.` : 'ไม่ถึงชั่วโมง'); }
+function ttlOnline(){ return !!Store.db && Store.backend === 'firebase'; }
+/* ป้ายในล็อบบี้: ก่อนกติกามีผล ห้องที่นิ่งครบสองวันแล้วขึ้นคำเตือนว่าจะถูกลบวันไหน · หลังมีผล ห้องที่เหลือไม่ถึงหนึ่งวันขึ้นเวลาที่เหลือ */
+function lobbyTtlTag(r, now){ if (!ttlOnline()) return null; now = now || Date.now(); const t = roomTtl(r, now); if (!t.seen) return null;
+  if (!t.on) return t.left <= 0 ? tag(`นิ่ง ${Math.floor((now - t.seen) / 86400000)} วัน · จะถูกลบ 14 ธ.ค. ถ้าไม่มีใครเข้า`, 'warn') : null;
+  return t.left < 86400000 ? tag(`จะถูกลบใน ${ttlText(t.left)}`, 'warn') : null; }
+const ROOM_TTL_NOTE = 'ห้องเล่นมีอายุสองวันนับจากครั้งล่าสุดที่มีคนเข้าหรือเล่น ครบสองวันแล้วไม่มีใครเข้า ห้องจะถูกลบพร้อมแชตและสำเนาชีทในห้อง ตัวละครของคุณไม่หาย';
+/* กวาดห้องหมดอายุ: อ่านเอกสารห้องยืนยันด้วยเวลาของเซิร์ฟเวอร์ก่อนเสมอ (รายการล็อบบี้เป็นแค่ตัวบอกใบ้) · ผล: deleted ลบแล้ว · orphan เหลือแต่รายการล็อบบี้ · fresh ยังไม่หมดอายุ
+ * stamped ห้องรุ่นเก่าที่ยังไม่มีเวลาของเซิร์ฟเวอร์ ประทับไว้แล้วเริ่มนับสองวันจากตรงนี้ · skip ตรวจหรือลบไม่ได้ (ห้องมีรหัสที่เราไม่ใช่สมาชิก หรือเน็ตมีปัญหา) */
+const sweepState = new Map();
+async function sweepExpiredRoom(id){
+  if (!ttlOnline() || !id) return 'skip'; if (sweepState.has(id)) return sweepState.get(id);
+  const p = (async () => { try {
+      const ref = Store.db.doc('rooms/' + id); const d = docData(await ref.get());
+      if (!d){ await Store.db.doc('roomsecrets/' + id).delete().catch(()=>{}); await Store.db.doc('lobby/' + id).delete().catch(()=>{}); return 'orphan'; }
+      const seen = tsMs(d.seenAt);
+      if (!seen){ await ref.touch('seenAt'); await Store.db.doc('lobby/' + id).update({ seen: Date.now() }).catch(()=>{}); return 'stamped'; }
+      if (!roomTtl({ seenAt: d.seenAt }).expired){ await Store.db.doc('lobby/' + id).update({ seen }).catch(()=>{}); return 'fresh'; }
+      return (await deleteRoomDeep(d, true)) ? 'deleted' : 'skip';
+    } catch (e) { return 'skip'; } })();
+  sweepState.set(id, p); const res = await p; sweepState.set(id, res); if (res === 'skip') setTimeout(() => sweepState.delete(id), 600000);
+  if (res === 'deleted' || res === 'orphan'){ roomsCache = roomsCache.filter(x => x.id !== id); Store.pruneRoomIds().catch(()=>{}); if (location.hash === '#table') renderTableHome(); }
+  return res; }
+/* ผู้พัฒนาเปิดล็อบบี้: ห้องรุ่นเก่าที่ยังไม่มีเวลาของเซิร์ฟเวอร์ได้รับการประทับเวลา (ครั้งเดียวต่อห้อง) จะได้หมดอายุตามกติกาเหมือนห้องใหม่ */
+const seenBackfilled = new Set();
+async function backfillSeen(rooms){ if (!ttlOnline() || !Store.isDevUid) return 0; let n = 0;
+  for (const r of rooms || []){ if (!r || !r.id || r.seen || seenBackfilled.has(r.id)) continue; seenBackfilled.add(r.id);
+    try { const ref = Store.db.doc('rooms/' + r.id); const d = docData(await ref.get()); if (!d) continue; if (!tsMs(d.seenAt)){ await ref.touch('seenAt'); n++; } await Store.db.doc('lobby/' + r.id).update({ seen: tsMs(d.seenAt) || d.updatedAt || Date.now() }); /* รายการล็อบบี้เก็บเวลาที่ห้องถูกใช้จริงครั้งล่าสุด ป้ายจำนวนวันที่นิ่งจึงตรง ส่วนอายุตามกฎนับจากเวลาที่ประทับ */ } catch (e) { console.warn('backfill', r.id, e); } }
+  return n; }
+function lobbyDoc(r){ return { id:r.id, seen: roomSeenMs(r) || Date.now(), name:r.name||'', gmId:r.gmId||'', gmName:r.gmName||'', hasKey:!!r.hasKey, tokens:(r.tokens||[]).length, encActive:!!(r.enc&&r.enc.active), round:(r.enc&&r.enc.round)||0, light:r.light||'low', scene:(r.scene||'').slice(0,100), updatedAt:r.updatedAt||Date.now() }; }
 async function joinRoomWithKey(id, key){ const me = Store.me; await Store.db.doc(`rooms/${id}/members/${me}`).set({ uid: me, name: Store.displayName||'', key: String(key), at: Date.now() }); try { await Store.db.doc(`rooms/${id}/members/${me}`).set({ uid: me, name: Store.displayName||'', at: Date.now() }); } catch(e){} }
 async function setRoomKey(r, key){ // GM เท่านั้น: key ว่าง = ปลดล็อก
   if (!Store.db){ r.joinKey = key || null; r.hasKey = !!key; Table.save(); return; }
@@ -44168,13 +44382,15 @@ async function setRoomKey(r, key){ // GM เท่านั้น: key ว่า
 /* ลบสำเนาชีทของหมากที่ถูกเอาออกจากบอร์ด (เจ้าของ: เลิกซิงก์ด้วย) */
 function dropTokenCopy(r, t){ if (!t || !t.charId) return; if ((r.tokens||[]).some(x=>x!==t && x.charId===t.charId)) return; /* แฝด: อีกร่างยังอยู่บนบอร์ด เก็บสำเนาชีทไว้ */ const mine = Store.chars.find(c=>c.id===t.charId && Store.isMine(c)); if (mine) Store.unshareFromRoom(mine, r.id); else if (Store.db) Store.db.doc(`rooms/${r.id}/chars/${t.charId}`).delete().catch(()=>{}); }
 async function deleteCollection(path){ if (!Store.db) return; try { const snap = await Store.db.collection(path).get(); await Promise.all(snap.docs.map(d => Store.db.doc(path+'/'+d.id).delete().catch(()=>{}))); } catch(e){ console.warn('delete', path, e); } }
-async function deleteRoomDeep(r){
+async function deleteRoomDeep(r, quiet){
+  if (!Store.db){ for (const t of r.tokens||[]) { const mine = Store.chars.find(c=>c.id===t.charId && Store.isMine(c)); if (mine) Store.unshareFromRoom(mine, r.id); } return true; }
+  // v1.33: ลบเอกสารห้องก่อน กฎตัดสินสิทธิ์ (GM ผู้พัฒนา หรือห้องหมดอายุ) ที่เอกสารนี้ครั้งเดียว ถ้าถูกปฏิเสธจะยังไม่มีอะไรหาย แล้วจึงลบรหัสห้อง คอลเลกชันย่อย และรายการล็อบบี้
+  try { await Store.db.doc('rooms/'+r.id).delete(); } catch(e){ if (!quiet) toast('ลบห้องไม่ได้'); return false; }
   for (const t of r.tokens||[]) { const mine = Store.chars.find(c=>c.id===t.charId && Store.isMine(c)); if (mine) Store.unshareFromRoom(mine, r.id); }
-  if (!Store.db) return;
-  for (const sub of ['chars','chat','members','meta','presence']) await deleteCollection(`rooms/${r.id}/${sub}`);
-  try { await Store.db.doc('lobby/'+r.id).delete(); } catch(e){}
   try { await Store.db.doc('roomsecrets/'+r.id).delete(); } catch(e){}
-  try { await Store.db.doc('rooms/'+r.id).delete(); } catch(e){ toast('ลบห้องไม่ได้'); }
+  for (const sub of ['chars','chat','members','meta','presence','gifts']) await deleteCollection(`rooms/${r.id}/${sub}`); // v1.33: gifts (ของขวัญที่ยังไม่มีคนรับ) เคยค้างในฐานข้อมูลหลังลบห้อง · meta กับ presence เหลือเฉพาะห้องรุ่นเก่า
+  try { await Store.db.doc('lobby/'+r.id).delete(); } catch(e){}
+  return true;
 }
 /* v1.24 (Non สั่ง 15 พ.ย. 2026): GM ตั้งชื่อหรือเปลี่ยนชื่อโต๊ะได้หลังสร้างห้อง ชื่อใหม่ลงทั้งห้องและล็อบบี้ผ่าน Table.save และแจ้งในแชต
  * ไม่ต้องแก้ Firestore Rules: rooms/ กับ lobby/ ให้คนที่เข้าห้องได้แก้อยู่แล้ว ปุ่มขึ้นเฉพาะ GM */
@@ -44326,16 +44542,17 @@ function renderTableHome(){
       home.append(h('div',{class:'warnbox',style:'margin-bottom:12px'}, 'คุณเปิดเพจแบบดูอย่างเดียว: อ่านห้องได้แต่ย้ายตัวละครหรือส่งข้อความไม่ได้ ขอให้เจ้าของเพจแชร์ให้คุณเป็น Contributor'));
     }
     const nameInp = h('input',{placeholder:'ชื่อห้อง (ชื่อโต๊ะ) เช่น คืนวันสถาปนา',maxlength:String(ROOM_NAME_MAX),title:'ตั้งชื่อโต๊ะตอนสร้าง เปลี่ยนทีหลังได้ที่ปุ่ม ✏️ ชื่อโต๊ะ ในห้อง',style:'min-width:240px'});
-    home.append(h('div',{class:'card',style:'margin-bottom:14px'}, h('div',{class:'row'}, nameInp, h('button',{class:'primary',onclick:async()=>{ const nm = cleanRoomName(nameInp.value)||'โต๊ะใหม่'; const r = newRoom(nm); rememberGmKey(r.id, r.gmKey); if (!Store.db){ const rooms=loadLocalRooms(); rooms.push(r); saveLocalRooms(rooms); } else { try{ await Store.db.doc('rooms/'+r.id).set(r); await Store.db.doc('lobby/'+r.id).set(lobbyDoc(r)); }catch(e){ toast('สร้างห้องไม่ได้ (สิทธิ์ไม่พอ?)'); return; } } location.hash='#room-'+r.id; },text:'สร้างห้อง (คุณเป็น GM)'}))));
+    home.append(h('div',{class:'card',style:'margin-bottom:14px'}, h('div',{class:'row'}, nameInp, h('button',{class:'primary',onclick:async()=>{ const nm = cleanRoomName(nameInp.value)||'โต๊ะใหม่'; const r = newRoom(nm); if (!Store.db){ rememberGmKey(r.id, r.gmKey); const rooms=loadLocalRooms(); rooms.push(r); saveLocalRooms(rooms); } else { delete r.gmKey; try{ const ref = Store.db.doc('rooms/'+r.id); await (ref.setStamped ? ref.setStamped(r, 'seenAt') : ref.set(r)); await Store.db.doc('lobby/'+r.id).set(lobbyDoc(r)); }catch(e){ toast('สร้างห้องไม่ได้ (สิทธิ์ไม่พอ?)'); return; } } location.hash='#room-'+r.id; },text:'สร้างห้อง (คุณเป็น GM)'}))));
+    if (ttlOnline()) home.append(h('p',{class:'dim ttl-note',style:'font-size:13px;margin:-6px 0 12px',text: ROOM_TTL_NOTE + (Date.now() < ROOM_TTL_FROM ? ' (เริ่มใช้ 14 ธันวาคม 2026)' : '')})); // v1.33 อายุห้อง
     home.append(h('div',{class:'lobby-wrap'}, h('div',{class:'lobby-rooms'}, h('div',{class:'grid two',id:'lobby-list'})), h('div',{class:'lobby-chat'})));
   }
   const list = home.querySelector('#lobby-list');
-  const draw = (rooms)=>{ clear(list); if(!rooms.length) list.append(h('div',{class:'card dim',text:'ยังไม่มีห้อง'})); for (const r of rooms.sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0))) list.append(h('div',{class:'card pick',onclick:()=>{location.hash='#room-'+r.id;}}, h('h3',{text:r.name||'(ไม่มีชื่อ)'}), h('div',{class:'gives'}, tag(`${Array.isArray(r.tokens)? r.tokens.length : (r.tokens||0)} ตัวละครบนบอร์ด`), (r.encActive || (r.enc&&r.enc.active))? tag(`กำลังสู้ รอบ ${r.round||(r.enc&&r.enc.round)||0}`,'neg') : null, r.hasKey ? tag('🔒 มีรหัส','warn') : null, (r.gmId===Store.me||!Store.db||gmKeys()[r.id])? tag('คุณเป็น GM','prop'):null), h('div',{class:'desc',text: (r.gmName? 'GM: '+r.gmName+' · ' : '') + (r.scene? r.scene.slice(0,100) : '')}))); };
+  const draw = (all)=>{ clear(list); const now = Date.now(); const dead = ttlOnline() ? all.filter(r => roomTtl(r, now).expired) : []; const rooms = all.filter(r => !dead.includes(r)); for (const r of dead) sweepExpiredRoom(r.id); /* v1.33: ห้องหมดอายุไม่ขึ้นในรายการ และเครื่องนี้ลบให้ */
+    if(!rooms.length) list.append(h('div',{class:'card dim',text:'ยังไม่มีห้อง'})); for (const r of rooms.sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0))) list.append(h('div',{class:'card pick',onclick:()=>{location.hash='#room-'+r.id;}}, h('h3',{text:r.name||'(ไม่มีชื่อ)'}), h('div',{class:'gives'}, tag(`${Array.isArray(r.tokens)? r.tokens.length : (r.tokens||0)} ตัวละครบนบอร์ด`), (r.encActive || (r.enc&&r.enc.active))? tag(`กำลังสู้ รอบ ${r.round||(r.enc&&r.enc.round)||0}`,'neg') : null, r.hasKey ? tag('🔒 มีรหัส','warn') : null, (r.gmId===Store.me||!Store.db)? tag('คุณเป็น GM','prop'):null, lobbyTtlTag(r, now)), h('div',{class:'desc',text: (r.gmName? 'GM: '+r.gmName+' · ' : '') + (r.scene? r.scene.slice(0,100) : '')}))); };
   GChat.mount(home.querySelector('.lobby-chat')); // แชตกลาง (social.js) ใช้ element เดิมทุกครั้ง
   if (!Store.db) draw(loadLocalRooms());
-  else { draw(roomsCache); if (!roomsUnsub){ const merge = (a, b)=>{ const m = new Map(); for (const x of [...a, ...b]) if (x && x.id && !m.has(x.id)) m.set(x.id, x); return [...m.values()]; }; let lobbyList = [], legacy = []; const refresh = ()=>{ roomsCache = merge(lobbyList, legacy); if (location.hash==='#table') renderTableHome(); };
-      try{ roomsUnsub = Store.db.collection('lobby').onSnapshot(snap=>{ lobbyList = snapDocs(snap).filter(Boolean); refresh(); }, e=>console.warn('lobby', e)); }catch(e){ console.warn(e); }
-      try{ Store.db.collection('rooms').onSnapshot(snap=>{ legacy = snapDocs(snap).filter(Boolean).map(r=>Object.assign(lobbyDoc(r), {legacy:true})); refresh(); }, e=>{ /* Rules รุ่นใหม่ไม่ให้ query ห้องตรง ๆ ใช้ล็อบบี้แทน */ }); }catch(e){} } }
+  else { draw(roomsCache); if (!roomsUnsub){ // v1.33: ฟังเฉพาะคอลเลกชัน lobby และเฉพาะตอนอยู่หน้านี้ (ตัวฟัง rooms รุ่นเก่าถอดแล้ว บัญชีผู้พัฒนาเคยได้เอกสารห้องทั้งก้อนของทุกห้องจากตัวฟังนั้น)
+      try{ roomsUnsub = Store.db.collection('lobby').onSnapshot(snap=>{ roomsCache = snapDocs(snap).filter(x=>x && x.id); if (snap.fromCache === false){ Store.pruneRoomIds(new Set(roomsCache.map(x=>x.id))).catch(()=>{}); backfillSeen(roomsCache).catch(()=>{}); } if (location.hash==='#table') renderTableHome(); }, e=>console.warn('lobby', e)); }catch(e){ console.warn(e); } } }
 }
 function renderTable(){
   if (typeof hudCondRefresh === 'function') hudCondRefresh(); // v1.25: หน้าต่างสภาวะในชีทตามห้องทัน
@@ -44348,7 +44565,7 @@ function renderTable(){
 function renderTableInner(){
   const root = clearKeep($('#v-table'));
   const r = Table.room;
-  if (!r){ clearTwins(); root.append(h('div',{class:'card',text: Table.localMode ? 'ไม่พบห้องนี้ในเครื่อง (ถ้าเป็นห้องออนไลน์ รอการเชื่อมต่อสักครู่)' : 'กำลังเปิดห้อง… (ถ้าค้างนาน แปลว่าไม่พบห้องนี้)'}), h('button',{style:'margin-top:10px',onclick:()=>{location.hash='#table';},text:'← กลับรายการห้อง'})); return; }
+  if (!r){ clearTwins(); root.append(h('div',{class:'card',text: Table.localMode ? 'ไม่พบห้องนี้ในเครื่อง (ถ้าเป็นห้องออนไลน์ รอการเชื่อมต่อสักครู่)' : Table.missing ? 'ไม่พบห้องนี้ ห้องอาจถูกลบหรือหมดอายุแล้ว (ห้องเล่นมีอายุสองวันนับจากครั้งล่าสุดที่มีคนเข้า)' : 'กำลังเปิดห้อง… (ถ้าค้างนาน แปลว่าไม่พบห้องนี้)'}), h('button',{style:'margin-top:10px',onclick:()=>{location.hash='#table';},text:'← กลับรายการห้อง'})); return; }
   const gm = Table.isGM();
   const myChars = Store.chars.filter(c=>c.done && Store.isMine(c));
   // หมากของฉันที่ยังไม่มีสำเนาชีทในห้อง (วางไว้ตั้งแต่รุ่นก่อน) → แชร์ให้ GM เห็นได้
@@ -44362,13 +44579,13 @@ function renderTableInner(){
   mirrorTwinbornFromTokens(r);
   if (gm && enforceCling(r) && !Table._clingSaving){ Table._clingSaving = true; Table.save(); Table._clingSaving = false; return; } // เกาะขอบเหว = Prone เสมอ (GM เป็นคนเขียนห้อง)
   // header
-  const gmKeyBtn = gm && r.gmKey ? h('button',{class:'small ghost',title:'รหัสสำหรับเข้าเป็น GM จากเครื่องอื่น',onclick:()=>{ modal(h('div',null, h('h3',{text:'รหัส GM ของห้องนี้'}), h('p',{class:'desc',text:'ใช้เมื่อคุณเปิดห้องจากเครื่องหรือเบราว์เซอร์อื่น: กด "เข้าเป็น GM" แล้วกรอกรหัสนี้ อย่าให้ผู้เล่นเห็น'}), h('div',{style:'font-family:var(--font-display);font-size:28px;letter-spacing:4px',text:r.gmKey}))); },text:'รหัส GM'}) : null;
-  const becomeGm = !gm && r.gmKey ? h('button',{class:'small ghost',onclick:()=>{ const k=(prompt('กรอกรหัส GM ของห้องนี้')||'').trim().toUpperCase(); if(!k) return; if (k===r.gmKey){ rememberGmKey(r.id,k); toast('คุณเป็น GM ของห้องนี้แล้ว'); renderTable(); } else toast('รหัสไม่ถูกต้อง'); },text:'เข้าเป็น GM'}) : null;
-  const keyBtn = gm ? h('button',{class:'small ghost'+(r.hasKey?' on':''),title:'ตั้งรหัสให้ผู้เล่นต้องกรอกก่อนเข้าห้อง',onclick:()=>roomKeyModal(r),text: r.hasKey ? '🔒 รหัสเข้าห้อง' : 'ตั้งรหัสเข้าห้อง'}) : (r.hasKey ? tag('🔒 ห้องมีรหัส') : null);
+  const owner = Table.ownsRoom(); // v1.33: เจ้าของห้อง (gmId) หรือผู้พัฒนา
+  const transferBtn = owner && !Table.localMode ? h('button',{class:'small ghost gm-transfer',title:'ยกสิทธิ์ GM ของห้องนี้ให้ผู้เล่นอีกคน (บัญชีเดียวกันเป็น GM ได้จากทุกเครื่องอยู่แล้ว ไม่ต้องโอน)',onclick:()=>gmTransferModal(r),text:'โอนสิทธิ์ GM'}) : null;
+  const keyBtn = (gm && (owner || Table.localMode)) ? h('button',{class:'small ghost'+(r.hasKey?' on':''),title:'ตั้งรหัสให้ผู้เล่นต้องกรอกก่อนเข้าห้อง',onclick:()=>roomKeyModal(r),text: r.hasKey ? '🔒 รหัสเข้าห้อง' : 'ตั้งรหัสเข้าห้อง'}) : (r.hasKey ? tag('🔒 ห้องมีรหัส') : null);
   const mySheetBtns = (r.tokens||[]).filter((t,i,arr)=>t.charId && (t.ownerId===Store.me || Table.localMode) && arr.findIndex(x=>x.charId===t.charId)===i).map(t=>h('button',{class:'small',title:'เปิดชีทตัวละครของคุณ (มีปุ่มกลับโต๊ะที่หัวชีท)',onclick:()=>{ location.hash='#sheet-'+t.charId; },text:'📜 ชีท: '+((Store.get(t.charId)||{}).name||t.name)}));
   const shareBtn = h('button',{class:'small ghost',onclick:()=>{ const url = location.href.split('#')[0] + '#room-' + r.id; navigator.clipboard.writeText(url).then(()=>toast('คัดลอกลิงก์ห้องแล้ว')).catch(()=>modal(h('div',null, h('h3',{text:'ลิงก์ห้อง'}), h('input',{style:'width:100%',value:url,readonly:true})))); },text:'ลิงก์ห้อง'});
   const head = h('div',{class:'stephead'}, h('div',null, h('h2',gm ? {text:r.name||'(ไม่มีชื่อ)',class:'room-name gm',title:'คลิกเพื่อเปลี่ยนชื่อโต๊ะ',onclick:()=>roomNameModal(r)} : {text:r.name||'(ไม่มีชื่อ)',class:'room-name'}), h('p',null, gm? tag('คุณเป็น GM','prop') : tag('ผู้เล่น'), ' ', h('span',{id:'peers',class:'dim',style:'font-size:13px'}), Table.localMode? [' ', tag('ห้องในเครื่องนี้','warn')] : null)),
-    h('div',{class:'row'}, ...mySheetBtns, gm ? h('button',{class:'small ghost',title:'ตั้งชื่อหรือเปลี่ยนชื่อโต๊ะ ผู้เล่นและล็อบบี้เห็นชื่อใหม่',onclick:()=>roomNameModal(r),text:'✏️ ชื่อโต๊ะ'}) : null, shareBtn, keyBtn, gmKeyBtn, becomeGm, gm? h('button',{class:'small ghost',onclick:async()=>{ if(!confirm(`ลบห้อง "${r.name}" ถาวร? แชต บอร์ด และสำเนาชีทในห้องจะหายทั้งหมด`)) return; const id=r.id; const snapshot = JSON.parse(JSON.stringify(r)); Table.close(); if (!Store.db){ saveLocalRooms(loadLocalRooms().filter(x=>x.id!==id)); for (const t of snapshot.tokens||[]){ const mine = Store.chars.find(c=>c.id===t.charId); if (mine) Store.unshareFromRoom(mine, id); } } else { toast('กำลังลบห้องและสำเนาชีท…'); await deleteRoomDeep(snapshot); } location.hash='#table'; },text:'ลบห้อง'}) : null, h('button',{class:'small ghost',onclick:()=>{ Table.close(); location.hash='#table'; },text:'← ออกจากห้อง'})));
+    h('div',{class:'row'}, ...mySheetBtns, gm ? h('button',{class:'small ghost',title:'ตั้งชื่อหรือเปลี่ยนชื่อโต๊ะ ผู้เล่นและล็อบบี้เห็นชื่อใหม่',onclick:()=>roomNameModal(r),text:'✏️ ชื่อโต๊ะ'}) : null, shareBtn, keyBtn, transferBtn, owner? h('button',{class:'small ghost room-del',onclick:async()=>{ if(!confirm(`ลบห้อง "${r.name}" ถาวร? แชต บอร์ด และสำเนาชีทในห้องจะหายทั้งหมด`)) return; const id=r.id; const snapshot = JSON.parse(JSON.stringify(r)); Table.close(); if (!Store.db){ saveLocalRooms(loadLocalRooms().filter(x=>x.id!==id)); for (const t of snapshot.tokens||[]){ const mine = Store.chars.find(c=>c.id===t.charId); if (mine) Store.unshareFromRoom(mine, id); } } else { toast('กำลังลบห้องและสำเนาชีท…'); await deleteRoomDeep(snapshot); } location.hash='#table'; },text:'ลบห้อง'}) : null, h('button',{class:'small ghost',onclick:()=>{ Table.close(); location.hash='#table'; },text:'← ออกจากห้อง'})));
   root.append(head);
   const left = h('div'); const right = h('div');
   // scene text
@@ -44550,7 +44767,7 @@ function twinDock(r, gm){
 /* ลำดับที่ใช้แสดงหมาก: ตามลำดับเทิร์นเมื่อเริ่มสู้แล้ว ที่เหลือต่อท้าย (ผู้ใช้เคาะ 9 พ.ย. 2026) */
 function tokInitials(t){ return t.kind==='asset' ? (t.icon||'📦') : (t.name||'?').slice(0,2); } // Asset ใช้อีโมจิ หมากอื่นใช้อักษรย่อ
 /* รูปแทนตัวของหมากในรายการและแผงหมาก: ภาพ → ไอคอนจากคลังไอคอน (สีตามที่ตั้ง) → อักษรย่อหรืออีโมจิ */
-function tokAvatar(t, cls){ if (t.thumb) return h('img',{class:cls,src:t.thumb,alt:''}); const ico = icoClean(t.ico); if (ico){ const el = h('div',{class:cls+' hasico',style:`background:${ico.b}`}); el.append(icoSvg(ico)); return el; } return h('div',{class:cls,text: tokInitials(t)}); }
+function tokAvatar(t, cls){ if (t.thumb) return h('img',{class:cls,src:safeImg(t.thumb),alt:''}); const ico = icoClean(t.ico); if (ico){ const el = h('div',{class:cls+' hasico',style:`background:${ico.b}`}); el.append(icoSvg(ico)); return el; } return h('div',{class:cls,text: tokInitials(t)}); }
 function orderedTokens(r){ const all = r.tokens||[]; const toks = [...all.filter(t=>t.kind!=='asset'), ...all.filter(t=>t.kind==='asset')]; /* v1.18: Asset ไม่เข้าลำดับเทิร์น อยู่ท้ายรายการเสมอ */ if (!r.enc || !r.enc.active) return toks.slice(); const order = r.enc.order||[]; const out = []; for (const id of order){ const t = toks.find(x=>x.id===id); if (!t) continue; out.push(t); for (const s of toks) if (s.turnWith===id) out.push(s); /* ร่างแฝดที่ใช้เทิร์นร่วมกันอยู่ถัดกัน */ } return [...out, ...toks.filter(t=>!out.includes(t))]; }
 /* v1.29: เลื่อนไปเทิร์นถัดไป (GM หรือเจ้าของหมากที่กำลังเล่นกดจบเทิร์นเอง) · จบเทิร์นของหมากเดิม ประกาศ แล้วเริ่มเทิร์นของหมากใหม่ (Action Track และความเสียหายจากสภาวะ) */
 /* v1.32: ปุ่มเทิร์นถัดไปและปุ่มจบเทิร์น · ถ้ามีหมากยังไม่ได้ใช้ Action ที่ต้องใช้ทันที (Swift จาก Perfect Parry / Perfect Evade) กดครั้งแรกเตือนก่อน กดซ้ำภายใน 8 วินาทีจึงไปต่อ
@@ -44904,7 +45121,7 @@ function mapPanel(r, gm){
     if (t){ const conds = (t.conds||[]); const inside = r.tokens.filter(o=>o.inside===t.id && canSee(o));
       const tk = h('div',{class:`gtok ${t.kind}${t.hidden?' hid':''}${(cur===t.id || (cur && t.turnWith===cur))?' turn':''}${Table.sel===t.id?' sel':''}${(t.hp<=0 && (t.kind!=='asset' || t.hpMax>0))?' down':''}${t.torch?' torch':''}${t.inWater?' water':''}` + conds.map(c=>' c-'+condClass(c.id)).join(''),title:`${t.name}` + ((t.kind!=='asset' || t.hpMax>0) ? ` HP ${t.hp}/${t.hpMax}` : '') + (conds.length ? ' · ' + conds.map(c=>condLabel(c, r)).join(', ') : '') + (inside.length ? ' · ในท้อง: '+inside.map(o=>o.name).join(', ') : '') + (t.inWater ? ' · ในน้ำลึก' : '') + (t.gmRun ? ' · GM คุมหลังฉาก' : '') + ((gm || ownsTok(t)) ? ' · ลากเพื่อย้าย คลิกเพื่อดูโซนและระยะมองเห็น' : ''),dataset:{id:t.id}});
       // หน้าหมาก (รูป/อักษรย่อ + แถบ HP) ตัดเป็นวงกลมในกรอบ .face ส่วนป้าย (สถานะ ลำดับเทิร์น คบเพลิง ร่างแฝด) อยู่นอกกรอบตัด จะได้ไม่ถูกขอบวงกลมบัง (v1.14)
-      const face = h('div',{class:'face'}); const ico = t.thumb ? null : icoClean(t.ico); if (t.thumb) face.append(h('img',{src:t.thumb,alt:t.name,draggable:'false'})); else if (ico){ face.classList.add('hasico'); face.style.background = ico.b; face.append(icoSvg(ico)); } else face.append(h('span',{class:'ini',text: tokInitials(t)}));
+      const face = h('div',{class:'face'}); const ico = t.thumb ? null : icoClean(t.ico); if (t.thumb) face.append(h('img',{src:safeImg(t.thumb),alt:t.name,draggable:'false'})); else if (ico){ face.classList.add('hasico'); face.style.background = ico.b; face.append(icoSvg(ico)); } else face.append(h('span',{class:'ini',text: tokInitials(t)}));
       const pct = t.hpMax? Math.max(0,Math.min(100,t.hp/t.hpMax*100)) : 0; if (t.kind!=='asset' || t.hpMax>0) face.append(h('i',{class:'hpbar',style:`--p:${pct}%`})); tk.append(face);
       if (conds.length) tk.append(h('div',{class:'cbadges'}, conds.slice(0,3).map(c=>h('span',{text:condIcon(c.id)+(COND_STACK.has(c.id)? (c.lv||1) : '')}))));
       if (inside.length) tk.append(h('span',{class:'devbadge',text:'🦷'+inside.length}));
@@ -44931,7 +45148,7 @@ function mapPanel(r, gm){
 function mapImageOverlay(img, onEdit){
   const el = h('div',{class:'mapimg'+(onEdit?' editable':'')});
   const place = ()=>{ el.style.left = (img.x/MAP_W*100)+'%'; el.style.top = (img.y/MAP_H*100)+'%'; el.style.width = (img.w/MAP_W*100)+'%'; el.style.height = (img.h/MAP_H*100)+'%'; el.style.opacity = img.opacity==null ? .9 : img.opacity; };
-  el.style.backgroundImage = `url(${img.data})`; place();
+  el.style.backgroundImage = `url(${safeImg(img.data)})`; place();
   if (onEdit){
     const handle = h('div',{class:'mapimg-handle',title:'ลากเพื่อย่อขยาย'}); el.append(handle);
     const parentRect = ()=> el.parentElement.getBoundingClientRect();
@@ -45054,6 +45271,18 @@ function renderChatOnly(){
     else log.append(h('div',{class:'e'}, chatWho(m, ': '), h('span',{text:m.text||''}), m.gmOnly? h('span',{class:'gm',text:' (ลับ)'}):null, h('span',{class:'dim',style:'font-size:11px;float:right',text:time})));
   }
 }
+/* v1.33: โอนสิทธิ์ GM ให้ผู้เล่นที่อยู่ในห้องหรือมีหมากบนบอร์ด (แทนรหัส GM ของรุ่นก่อน) กฎฝั่งเซิร์ฟเวอร์ให้แก้ช่อง gmId ได้เฉพาะ GM ปัจจุบันกับผู้พัฒนา */
+function gmCandidates(r){ const m = new Map(); const me = Store.me||'local';
+  for (const p of Table.peers||[]) if (p && p.who && p.who !== r.gmId) m.set(p.who, p.name || m.get(p.who) || '');
+  for (const t of r.tokens||[]){ if (!t.ownerId || t.ownerId === r.gmId) continue; const c = t.charId ? (Table.roomChars||[]).find(x=>x.id===t.charId) : null; if (!m.get(t.ownerId)) m.set(t.ownerId, (c && c.ownerName) || m.get(t.ownerId) || ''); }
+  if (r.gmId !== me && !m.has(me)) m.set(me, Store.displayName||'');
+  return [...m.entries()].map(([uid, name]) => ({uid, name: name || ('ผู้เล่น ' + String(uid).slice(0, 4))})).sort((a,b)=>a.name.localeCompare(b.name)); }
+function gmTransfer(r, uid, name){ if (!r || !uid || !Table.ownsRoom()) return false; r.gmId = uid; r.gmName = name || ''; Table.post({kind:'sys', who:'', text:`สิทธิ์ GM ของห้องนี้ย้ายไปที่ ${name || 'ผู้เล่นอีกคน'}`}); Table.save(); return true; }
+function gmTransferModal(r){ const list = gmCandidates(r); const box = h('div',{class:'gmtransfer'}, h('h3',{text:'โอนสิทธิ์ GM'}),
+    h('p',{class:'desc',text:'ผู้รับจะเป็น GM ของห้องนี้ทันที และคุณจะกลายเป็นผู้เล่น รายชื่อด้านล่างคือคนที่ออนไลน์อยู่ในห้องหรือมีหมากบนบอร์ด'}),
+    list.length ? list.map(p => h('div',{class:'row gmt-row',style:'margin:6px 0'}, h('b',{text:p.name}), p.uid === (Store.me||'local') ? tag('คุณ','prop') : null, h('button',{class:'small primary',style:'margin-left:auto',onclick:()=>{ if (gmTransfer(r, p.uid, p.name)){ modal(null); toast(`โอนสิทธิ์ GM ให้ ${p.name} แล้ว`); } },text:'โอนให้คนนี้'})))
+      : h('p',{class:'dim',text:'ยังไม่มีผู้เล่นคนอื่นในห้อง ให้ผู้รับเข้าห้องนี้ก่อน แล้วรอรายชื่อขึ้นไม่เกินหนึ่งนาที'}));
+  modal(box); }
 function renderPeers(){ const p = document.getElementById('peers'); if (!p) return; const n = Table.peers.length; const names = Table.peers.map(x=>x.name||'').filter(Boolean); p.textContent = n ? `ออนไลน์ในห้อง ${n} คน${names.length? ': '+names.join(', ') : ''}` : ''; }
 
 /* ===== v1.21 (ผู้ใช้สั่ง 13 พ.ย. 2026): เอฟเฟกต์บนแผนที่ และป๊อปอัปเต๋าชนกัน =====
@@ -48874,7 +49103,7 @@ function nameEl(name, ownerUid, o){
   return el;
 }
 /* ชื่อคนพูดในแชตของห้อง: ข้อความที่บัญชีผู้พัฒนาส่ง ชื่อเป็นสีทอง (ดูจาก authorId ของข้อความ)
- * Rules ของแชตในห้องยังไม่ผูก authorId กับบัญชีคนเขียน คนที่เขียนโปรแกรมยิงฐานข้อมูลตรง ๆ จึงยังปลอมสีทองในแชตของห้องได้ (ในแชตกลางปลอมไม่ได้) */
+ * กฎ v1.8 (6 ธ.ค. 2026) ผูก authorId ของข้อความในห้องกับบัญชีคนเขียนแล้ว สีทองในแชตของห้องจึงปลอมไม่ได้ เหมือนในแชตกลาง */
 function chatWho(m, suffix){ const dev = uidIsDev(m && m.authorId); return h('span',{class:'who' + (dev ? ' devname' : ''), title: dev ? 'ผู้พัฒนา' : null, text: ((m && m.who) || '') + (suffix || '')}); }
 
 /* ---- โปรไฟล์ ---- */
@@ -49151,14 +49380,25 @@ const GChat = {
 };
 
 /* ===== หน้านโยบายความเป็นส่วนตัว มารยาท และมาตรฐานการใช้งาน (#policy) ===== */
-const POLICY_UPDATED = '13 พฤศจิกายน 2026';
+const POLICY_UPDATED = '7 ธันวาคม 2026';
+/* v1.33: ประกาศการเปลี่ยนนโยบาย ขึ้นที่หน้าแรกและหัวหน้านโยบายจนถึงวันที่ until (ข้อ 10 สัญญาว่าแจ้งล่วงหน้าเจ็ดวันสำหรับข้อที่กระทบสิทธิ์) */
+const POLICY_NOTICE = { on:'7 ธันวาคม 2026', effective:'14 ธันวาคม 2026', until: Date.UTC(2027, 0, 7),
+  lines:[
+    'โหมดออนไลน์ต้องเข้าสู่ระบบด้วย Google ทุกเครื่อง เว็บไม่มีการเข้าแบบนิรนามอีก (มีผลแล้ว)',
+    'เว็บเลิกถามที่อยู่ไอพีของผู้ใช้จากบริการภายนอก (มีผลแล้ว)',
+    'ผู้พัฒนาอาจเก็บสำเนาสำรองของฐานข้อมูลไว้ในเครื่องของผู้พัฒนา เพื่อกู้ตัวละครหรือห้องเมื่อข้อมูลเสียหาย ข้อมูลที่ลบไปแล้วจึงอาจค้างอยู่ในสำเนาที่ทำไว้ก่อนหน้า (มีผล 14 ธันวาคม 2026)',
+    'ห้องเล่นมีอายุสองวันนับจากครั้งล่าสุดที่มีคนเข้าหรือเล่น ครบสองวันแล้วไม่มีใครเข้า ห้องจะถูกลบถาวรพร้อมแชตและสำเนาชีทในห้อง ตัวละครของคุณไม่ถูกลบ (มีผล 14 ธันวาคม 2026)',
+  ] };
+function policyNoticeOn(now){ return (now || Date.now()) < POLICY_NOTICE.until; }
+function policyNoticeCard(withLink){ if (!policyNoticeOn()) return null;
+  return h('div',{class:'card policy-notice'}, h('div',{class:'kicker',text:`ประกาศ ${POLICY_NOTICE.on}: นโยบายเปลี่ยนสี่ข้อ`}), h('ul',null, POLICY_NOTICE.lines.map(t=>h('li',{text:t}))), withLink ? h('a',{href:'#policy',text:'อ่านนโยบายฉบับเต็ม'}) : null); }
 const POLICY = [
   { id:'intro', title:'นโยบายและมาตรฐานการใช้งาน Kirana TTRPG Online', body:[
     `ปรับปรุงล่าสุด ${POLICY_UPDATED} · ดูแลโดย Unilight Games`,
     'หน้านี้บอกว่าเว็บเก็บอะไรจากคุณบ้าง ใครเห็นอะไร คุณลบอะไรได้เอง และเราคาดหวังอะไรจากคนที่มานั่งโต๊ะเดียวกัน อ่านจบในห้านาที ถ้าข้อไหนไม่ชัด ถามผู้พัฒนาได้ทางช่องทางท้ายหน้า',
   ]},
   { id:'collect', title:'1. ข้อมูลที่เว็บเก็บ', body:[
-    'บัญชี: เมื่อคุณเข้าสู่ระบบด้วย Google เว็บได้รับชื่อที่แสดง อีเมล และรหัสผู้ใช้จาก Google ผ่านบริการ Firebase Authentication เว็บแสดงเฉพาะชื่อที่แสดงให้คนอื่นเห็น อีเมลใช้ระบุตัวตนกับระบบเท่านั้นและไม่ปรากฏต่อผู้เล่นคนอื่น ถ้าคุณเล่นแบบนิรนาม ระบบสร้างรหัสสุ่มให้และตั้งชื่อว่า "ผู้เล่น" ตามด้วยตัวอักษรสี่ตัว',
+    'บัญชี: เมื่อคุณเข้าสู่ระบบด้วย Google เว็บได้รับชื่อที่แสดง อีเมล และรหัสผู้ใช้จาก Google ผ่านบริการ Firebase Authentication เว็บแสดงเฉพาะชื่อที่แสดงให้คนอื่นเห็น อีเมลใช้ระบุตัวตนกับระบบเท่านั้นและไม่ปรากฏต่อผู้เล่นคนอื่น โหมดออนไลน์ต้องเข้าสู่ระบบด้วย Google ทุกเครื่อง เว็บไม่มีการเล่นแบบนิรนาม',
     'ตัวละคร: ชีททั้งหมดที่คุณสร้าง รวมถึงรูปตัวละครที่คุณอัปโหลด ชื่อ เรื่องราว ค่าพลัง ของในกระเป๋า และบันทึกส่วนตัวในชีท',
     'โต๊ะเล่น: ห้องที่คุณสร้างหรือเข้าร่วม แผนที่ ตำแหน่งหมาก สถานะ ค่าพลังบนหมาก ข้อความแชต ผลทอยเต๋า ไอเทมที่ GM มอบ และรหัสเข้าห้องที่ GM ตั้ง (รหัสเก็บแยกและไม่มีใครอ่านผ่านเว็บได้ ระบบใช้เทียบตอนเข้าห้องเท่านั้น)',
     'คลังแผนที่: แผนที่ที่คุณสร้าง คำอธิบาย และ NPC ที่เตรียมไว้',
@@ -49166,14 +49406,15 @@ const POLICY = [
     'ดาวและคอมเมนต์: ดาวที่คุณให้และข้อความที่คุณเขียนถึงแผนที่ NPC หรือ Asset ที่คนอื่นเผยแพร่ พร้อมชื่อที่แสดงของคุณและเวลาที่บันทึก',
     'โปรไฟล์: ชื่อโปรไฟล์และคำอธิบายตัวเองที่คุณตั้งในหน้า "โปรไฟล์ของฉัน" ถ้าไม่ได้ตั้ง เว็บใช้ชื่อที่แสดงจากบัญชี',
     'แชตกลาง: ข้อความที่คุณพิมพ์ในแชตกลางของหน้าโต๊ะเล่น พร้อมชื่อที่แสดงและเวลา เว็บเก็บเฉพาะข้อความของวันนั้นตามเวลาไทย',
-    'สถานะออนไลน์: ขณะเปิดเว็บ ระบบบันทึกว่าคุณออนไลน์และอยู่ในห้องไหน เพื่อให้เพื่อนร่วมโต๊ะเห็นว่าใครอยู่ ข้อมูลนี้หมดอายุเองภายในไม่กี่นาทีหลังปิดหน้าเว็บ',
-    'ในเครื่องของคุณ: เบราว์เซอร์เก็บสำเนาตัวละคร ตำแหน่งปุ่มลอยและหน้าปัด ความคืบหน้าบทสอนเล่น รหัส GM ของห้องที่คุณเป็น GM ผังชีทที่คุณจัดเอง และค่าการแสดงผล (ขนาด UI โหมดสีของชีท) ข้อมูลส่วนนี้อยู่ในเครื่องคุณเท่านั้น ลบได้ด้วยการออกจากระบบหรือล้างข้อมูลเว็บไซต์ในเบราว์เซอร์',
-    'ที่อยู่ไอพี: ถ้าเว็บเปิดโหมดต้องเข้าสู่ระบบ ขณะโหลดหน้าแรกเว็บจะขอที่อยู่ไอพีสาธารณะของคุณจากบริการ api.ipify.org หนึ่งครั้ง เพื่อจำเครื่องของผู้พัฒนา ค่านี้ใช้เทียบในหน่วยความจำแล้วทิ้ง ไม่ได้บันทึกลงฐานข้อมูล',
+    'สถานะออนไลน์: ขณะเปิดเว็บ ระบบบันทึกชื่อที่แสดง ห้องที่คุณอยู่ และเวลาล่าสุด ลงรายชื่อรวมของเว็บ เพื่อให้เพื่อนร่วมโต๊ะเห็นว่าใครอยู่ เว็บลบช่องของคุณเมื่อปิดหน้าหรือออกจากระบบ ถ้าลบไม่ทัน ชื่อจะหายจากรายชื่อคนออนไลน์เองภายในห้านาที และผู้พัฒนาล้างช่องที่ค้างเป็นระยะ',
+    'ในเครื่องของคุณ: เบราว์เซอร์เก็บสำเนาตัวละคร ตำแหน่งปุ่มลอยและหน้าปัด ความคืบหน้าบทสอนเล่น รหัส GM ของห้องในโหมดออฟไลน์ ผังชีทที่คุณจัดเอง และค่าการแสดงผล (ขนาด UI โหมดสีของชีท) ข้อมูลส่วนนี้อยู่ในเครื่องคุณเท่านั้น ลบได้ด้วยการออกจากระบบหรือล้างข้อมูลเว็บไซต์ในเบราว์เซอร์',
+    'ที่อยู่ไอพี: เว็บไม่ถามและไม่บันทึกที่อยู่ไอพีของคุณ ผู้ให้บริการในข้อ 5 เห็นที่อยู่ไอพีตามปกติของการเชื่อมต่ออินเทอร์เน็ต',
     'เว็บไม่ใช้คุกกี้โฆษณา ไม่มีระบบติดตามพฤติกรรม และไม่ขายหรือส่งต่อข้อมูลให้ใคร',
   ]},
   { id:'use', title:'2. เอาข้อมูลไปทำอะไร', body:[
     'ใช้เพื่อให้เล่นเกมได้เท่านั้น: เก็บชีทไว้ให้คุณเปิดจากเครื่องไหนก็ได้ ซิงก์บอร์ดและแชตให้ทุกคนในห้องเห็นตรงกัน และบอกว่าใครออนไลน์อยู่',
     'ผู้พัฒนาอาจเปิดดูข้อมูลเพื่อแก้บั๊ก กู้ข้อมูลที่เสียหาย หรือตรวจสอบรายงานการละเมิด และจะไม่นำเนื้อหาของคุณไปเผยแพร่ที่อื่นโดยไม่ได้รับอนุญาต',
+    'สำเนาสำรอง (มีผล 14 ธันวาคม 2026): ผู้พัฒนาอาจดาวน์โหลดสำเนาของฐานข้อมูลเก็บไว้ในเครื่องของผู้พัฒนา เพื่อกู้ตัวละครหรือห้องเมื่อข้อมูลเสียหาย สำเนานี้ไม่ส่งต่อให้ใคร ข้อมูลที่คุณลบไปแล้วอาจยังอยู่ในสำเนาที่ทำไว้ก่อนหน้า จนกว่าสำเนานั้นจะถูกลบ',
   ]},
   { id:'visibility', title:'3. ใครเห็นอะไร', body:[
     'ชีทตัวละครเป็นของคุณคนเดียว ไม่มีผู้เล่นคนอื่นเห็น จนกว่าคุณจะวางตัวละครลงบอร์ดในห้องใดห้องหนึ่ง เมื่อนั้นสมาชิกของห้องนั้นจะเห็นสำเนาชีท คุณเลือกได้ในชีทว่าจะให้เห็นทั้งชีท หรือเฉพาะค่าหลักอย่างชื่อ รูป วงศา HP Sanity และเกราะ เมื่อถอนหมากออกหรือห้องถูกลบ สำเนานั้นหายไปด้วย',
@@ -49188,11 +49429,12 @@ const POLICY = [
     'บัญชีผู้พัฒนาเห็นข้อมูลทั้งหมดเพื่อการดูแลระบบ',
   ]},
   { id:'delete', title:'4. การลบและการควบคุมข้อมูล', body:[
-    'ลบตัวละครได้ที่หน้า "ตัวละครของฉัน" ลบห้องได้ด้วยปุ่ม "ลบห้อง" ของ GM (ลบแชต บอร์ด และสำเนาชีททั้งหมดในห้อง) ลบแผนที่ได้ในคลังแผนที่ ลบ NPC และ Asset ได้ในคลัง NPC / Asset ทุกอย่างลบแล้วลบเลย ระบบไม่มีถังขยะ',
+    'ลบตัวละครได้ที่หน้า "ตัวละครของฉัน" ลบห้องได้ด้วยปุ่ม "ลบห้อง" ของ GM (ลบแชต บอร์ด และสำเนาชีททั้งหมดในห้อง) ลบแผนที่ได้ในคลังแผนที่ ลบ NPC และ Asset ได้ในคลัง NPC / Asset ทุกอย่างลบแล้วลบเลย ระบบไม่มีถังขยะ มีข้อยกเว้นเดียวคือสำเนาสำรองของผู้พัฒนาตามข้อ 2',
+    'อายุห้อง (มีผล 14 ธันวาคม 2026): ห้องเล่นมีอายุสองวันนับจากครั้งล่าสุดที่มีคนเข้าหรือเล่น ครบสองวันโดยไม่มีใครเข้า ระบบลบห้องนั้นพร้อมแชต บอร์ด สำเนาชีทในห้อง ของขวัญที่ยังไม่มีคนรับ และรหัสเข้าห้อง ตัวละครในหน้า "ตัวละครของฉัน" ไม่ถูกลบ อยากเก็บห้องไว้ให้เข้าห้องอย่างน้อยทุกสองวัน',
     'แก้หรือลบดาวและคอมเมนต์ของคุณได้ทุกเมื่อ ที่หน้าต่างดาวและคอมเมนต์ของผลงานนั้น หรือที่ปุ่ม "รีวิวของฉัน" ในหน้าแผนที่และหน้า NPC / Asset ปุ่มนี้แสดงทุกรายการที่คุณเคยให้ รวมถึงของผลงานที่เลิกเผยแพร่ไปแล้ว',
     'แก้หรือลบโปรไฟล์ได้ที่หน้า "โปรไฟล์ของฉัน" (กดชื่อบัญชีที่มุมบน) ลบแล้วเว็บกลับไปใช้ชื่อจากบัญชี ข้อความของคุณในแชตกลางลบได้ทีละข้อความด้วยปุ่มลบท้ายข้อความนั้น',
     'การออกจากระบบจะล้างสำเนาในเครื่องนั้น แต่ข้อมูลบนเว็บยังอยู่ เข้าสู่ระบบใหม่ก็กลับมา',
-    'ถ้าต้องการลบบัญชีพร้อมข้อมูลทั้งหมด หรือขอสำเนาข้อมูลของตัวเอง ติดต่อผู้พัฒนาตามช่องทางท้ายหน้า เราดำเนินการให้ภายในสิบสี่วัน',
+    'ถ้าต้องการลบบัญชีพร้อมข้อมูลทั้งหมด หรือขอสำเนาข้อมูลของตัวเอง ติดต่อผู้พัฒนาตามช่องทางท้ายหน้า เราดำเนินการให้ภายในสิบสี่วัน รวมถึงลบสำเนาสำรองที่มีข้อมูลของคุณ',
   ]},
   { id:'providers', title:'5. ผู้ให้บริการที่เกี่ยวข้อง', body:[
     'เว็บโฮสต์บน GitHub Pages ฐานข้อมูลและระบบเข้าสู่ระบบใช้ Google Firebase (Firestore และ Authentication) เซิร์ฟเวอร์ตั้งอยู่ในภูมิภาคเอเชียตะวันออกเฉียงใต้ การใช้งานจึงอยู่ภายใต้นโยบายความเป็นส่วนตัวของ Google และ GitHub ด้วย ฟอนต์โหลดจาก Google Fonts',
@@ -49206,7 +49448,7 @@ const POLICY = [
     'ความยินยอมมาก่อน: ก่อนเริ่มแคมเปญ GM ควรถามว่ามีเรื่องไหนที่ผู้เล่นไม่อยากให้ปรากฏในเกม และเคารพข้อนั้นตลอดทาง ระหว่างเล่น ใครรู้สึกไม่สบายใจกับฉากใด พูดได้ทันทีโดยไม่ต้องอธิบายเหตุผล โต๊ะหยุดแล้วข้ามฉากนั้นไป',
     'GM เป็นผู้ตัดสินกฎที่โต๊ะ: เว็บแสดงตัวเลขและกฎย่อให้ แต่คำตัดสินในสถานการณ์จริงเป็นของ GM เถียงได้ด้วยเหตุผลอย่างสุภาพ แล้วเล่นต่อ ประเด็นที่ตกลงกันไม่ได้ค่อยคุยหลังจบเซสชัน',
     'ซื่อสัตย์กับลูกเต๋า: การทอยทุกครั้งในห้องเด้งขึ้นให้ทุกคนเห็นอยู่แล้ว อย่าแก้ไขค่าบนหมากหรือชีทเพื่อให้ตัวเองได้เปรียบโดยที่ GM ไม่รับรู้',
-    'รักษาความลับของโต๊ะ: รหัสเข้าห้องและรหัส GM เป็นของห้องนั้น อย่าส่งต่อให้คนนอก ข้อความแชต ชีท และเรื่องราวของผู้เล่นคนอื่น ขออนุญาตก่อนนำไปเผยแพร่ที่อื่น',
+    'รักษาความลับของโต๊ะ: รหัสเข้าห้องเป็นของห้องนั้น อย่าส่งต่อให้คนนอก ข้อความแชต ชีท และเรื่องราวของผู้เล่นคนอื่น ขออนุญาตก่อนนำไปเผยแพร่ที่อื่น',
     'ตรงเวลาและบอกล่วงหน้า: ถ้ามาไม่ได้หรือต้องออกก่อน บอกโต๊ะล่วงหน้า หมากที่ค้างบนบอร์ดโดยเจ้าของหายไปทำให้ทุกคนเล่นยาก',
     'แชตกลางเป็นพื้นที่ส่วนรวม: ใช้หาโต๊ะ หาเพื่อนร่วมเล่น และถามกติกา อย่าปั่นข้อความ อย่าโฆษณา และอย่าตั้งชื่อโปรไฟล์เลียนแบบผู้พัฒนาหรือผู้เล่นคนอื่น',
     'ติชมผลงานอย่างให้เกียรติ: ดาวและคอมเมนต์มีไว้บอกผู้สร้างและ GM คนอื่นว่าผลงานใช้ที่โต๊ะแล้วเป็นอย่างไร ติที่ตัวงานพร้อมเหตุผล อย่าให้ดาวเพื่อกลั่นแกล้ง ตอบแทนกัน หรือปั่นคะแนน และอย่าใช้หลายบัญชีให้ดาวผลงานของตัวเอง',
@@ -49231,6 +49473,7 @@ function renderPolicy(){
   const toc = h('div',{class:'card policy-toc'}, h('div',{class:'kicker',text:'สารบัญ'}), POLICY.slice(1).map(sec=>h('a',{href:'#policy',class:'toc-i',onclick:(e)=>{ e.preventDefault(); const el = root.querySelector('#pol-'+sec.id); if (el) el.scrollIntoView({behavior:'smooth',block:'start'}); },text:sec.title})));
   const body = h('div',{class:'policy'});
   for (const sec of POLICY){ const box = h('section',{id:'pol-'+sec.id,class:'card policy-sec'}, sec.id==='intro' ? h('h2',{text:sec.title}) : h('h3',{text:sec.title})); for (const p of sec.body) box.append(h('p',{text:p})); body.append(box); }
+  { const nt = policyNoticeCard(false); if (nt) body.prepend(nt); }
   root.append(h('div',{class:'policy-wrap'}, toc, body));
 }
 
@@ -51982,6 +52225,7 @@ function renderHome(){
         h('div',{class:'nem-name'}, h('b',{text:NEM.name}), h('span',{class:'dim',text:' · '+NEM.title})),
         h('p',null, T('ยินดีต้อนรับ ลูกรัก เราชื่อเนเมสไซอาร์ คนที่จะนั่งข้างเจ้าบนโต๊ะนี้ คอยบอกว่าลูกเต๋าจะส่งผลอะไร แล้วทำไม ที่นี่เจ้าจะได้สร้างตัวละครทีละขั้น โดยทุกตัวเลือกนั้นบอกชัดอยู่แล้วว่าได้อะไร และเราจะคอยยืนชี้แนะอยู่ข้าง ๆ ตลอดทาง ไม่ต้องกลัวว่าจะพลาด')),
         h('p',null, T('เกมนี้มีแนวคิดง่าย ๆ ว่าเจ้ายอมเสียอะไร เพื่อให้ได้สิ่งที่ต้องการ ถ้ายังไม่เคยเล่น กด "สอนเล่น" แล้วเราจะเล่าให้ฟังทีละบท แต่ถ้าเคยเล่นแล้วหรืออยากลองระบบเอง ก็ออกไปรังสรรค์ตัวละครของเจ้าได้เลย')))),
+    typeof policyNoticeCard === 'function' ? policyNoticeCard(true) : null, // v1.33: ประกาศเปลี่ยนนโยบาย (หายเองหลัง 6 ม.ค. 2027)
     h('h3',{class:'home-h',text:'จุดเด่นของระบบ'}),
     h('div',{class:'grid feat'},
       feat('⚄', 'ลูกเต๋าสองลูกตัดสินทุกอย่าง', 'ทอย 2d6 + Mod + บุคลิกภาพ เทียบ DC 5 / 7 / 10 / 12 / 14 ออก [6,6] ผ่านทันที [1,1] พังทันที Advantage และ Disadvantage ทอยสามลูกเลือกสอง'),
@@ -52061,6 +52305,7 @@ function route(){
   if (view!=='room' && view!=='sheet' && Table.roomId) Table.close(); // เปิดชีทจากห้องแล้วยังค้างห้องไว้ให้กลับได้
   if (view!=='sheet') HUD.hide();
   if (view!=='table') GChat.stop(); // v1.20: แชตกลางฟังฐานข้อมูลเฉพาะตอนอยู่หน้าโต๊ะเล่น
+  if (view!=='table' && typeof lobbyDetach==='function') lobbyDetach(); // v1.33: รายการห้องฟังฐานข้อมูลเฉพาะตอนอยู่หน้าล็อบบี้
   if (typeof clearTwins==='function' && view!=='room') clearTwins();
   const changedView = route._last !== hash; route._last = hash;
   switch(view){
@@ -52101,9 +52346,10 @@ function uiSettingsModal(){
 window.addEventListener('hashchange', route);
 document.addEventListener('click', (e)=>{ const nm = $('#nav-codex'); if (nm && nm.open && !nm.contains(e.target)) nm.open = false; }); // v1.26: กดนอกเมนูคลังความรู้แล้วเมนูปิด
 { const b = $('#ui-settings'); if (b) b.addEventListener('click', uiSettingsModal); }
-Store.listeners.add(()=>{ const hsh=location.hash; if (hsh==='#chars') renderChars(); else if (hsh==='' || hsh==='#home') renderHome(); });
+Store.listeners.add(()=>{ const hsh=location.hash; if (hsh==='#chars') renderChars(); else if (hsh==='' || hsh==='#home') renderHome();
+  else if (/^#sheet-[a-z0-9]+$/.test(hsh) && document.querySelector('#v-sheet .sheet-missing') && Store.get(hsh.slice(7))) renderSheet(hsh.slice(7)); }); // v1.33: เปิดลิงก์ชีทตรง ๆ บนเครื่องที่ยังไม่มีแคช ตัวละครมาถึงแล้วชีทขึ้นเอง
 route();
-initCapabilities().then(()=>{ Store.ready = true; LoreEdit.boot().then(()=>{ if (/^#(lore|dev)/.test(location.hash)) route(); }).catch(e=>console.warn('codex', e)); CatalogEdit.boot().then((ch)=>{ if (ch || /^#(items|skills|dev)/.test(location.hash)) route(); }).catch(e=>console.warn('codex catalog', e)); /* v1.27: ไอเทมและทักษะที่แก้จากหลังบ้าน */ ProfileLib.boot().then(()=>{ if (location.hash==='#profile') renderProfile(); }).catch(e=>console.warn('profile', e)); if (location.hash==='#profile') renderProfile(); if (location.hash==='#table') renderTableHome(); if (location.hash==='#chars') renderChars(); if (location.hash==='#maps') renderMaps(); { const me = location.hash.match(/^#mapedit-([a-z0-9]+)$/); if (me) renderMapEditor(me[1]); } if (location.hash==='#npcs') renderNpcs(); { const ne = location.hash.match(/^#npcedit-([a-z0-9]+)$/); if (ne) renderNpcEditor(ne[1]); } if (location.hash==='#dev'){ if (devAllowed()) renderDev(); else location.hash='#home'; } const m = location.hash.match(/^#room-([a-z0-9]+)$/); if (m){ Table.close(); Table.open(m[1]); } if (Store.isDevUid) $('#nav-dev').classList.remove('hidden'); });
+initCapabilities().then(()=>{ Store.ready = true; LoreEdit.boot().then(()=>{ if (/^#(lore|dev)/.test(location.hash)) route(); }).catch(e=>console.warn('codex', e)); CatalogEdit.boot().then((ch)=>{ if (ch || /^#(items|skills|dev)/.test(location.hash)) route(); }).catch(e=>console.warn('codex catalog', e)); /* v1.27: ไอเทมและทักษะที่แก้จากหลังบ้าน */ ProfileLib.boot().then(()=>{ if (location.hash==='#profile') renderProfile(); }).catch(e=>console.warn('profile', e)); if (location.hash==='#profile') renderProfile(); if (location.hash==='#table') renderTableHome(); if (location.hash==='#chars') renderChars(); if (location.hash==='#maps') renderMaps(); { const me = location.hash.match(/^#mapedit-([a-z0-9]+)$/); if (me) renderMapEditor(me[1]); } if (location.hash==='#npcs') renderNpcs(); { const ne = location.hash.match(/^#npcedit-([a-z0-9]+)$/); if (ne) renderNpcEditor(ne[1]); } if (location.hash==='#dev'){ if (devAllowed()) renderDev(); else location.hash='#home'; } const m = location.hash.match(/^#room-([a-z0-9]+)$/); if (m){ Table.close(); Table.open(m[1]); } { const ms = location.hash.match(/^#sheet-([a-z0-9]+)$/); if (ms && !Store.get(ms[1])) renderSheet(ms[1]); } setTimeout(()=>{ Store.pruneRoomIds().catch(()=>{}); }, 5000); /* v1.33: ถอนรหัสห้องที่ถูกลบไปแล้วออกจากตัวละคร */ /* v1.33: ผู้พัฒนาเปิดลิงก์ชีทของคนอื่นตรง ๆ โหลดเอกสารตัวนั้นหลังต่อฐานข้อมูลเสร็จ */ if (Store.isDevUid) $('#nav-dev').classList.remove('hidden'); });
 // test hook (read-only)
 window.__kirana = { compute, roll2d6, judge, DATA, Store, knowledgeLevels, allSkills };
 
