@@ -1819,7 +1819,7 @@ body.sk-dragging,body.sk-dragging *{cursor:grabbing!important}
 },
 "AP": {
 "th": "Action Point",
-"text": "คือ \"ค่าพลังงาน\" ที่ตัวละครสามารถใช้ได้ในแต่ละเทิร์นของการต่อสู้เพื่อกระทำการต่างๆ เช่น การโจมตี, การใช้สกิล, หรือการเคลื่อนที่เพิ่มเติม โดยปกติแล้วตัวละครจะได้รับ 1 AP ในตอนเริ่มต้นเทิร์น",
+"text": "คือหน่วยของ Action ที่ตัวละครใช้กระทำการต่าง ๆ ในแต่ละเทิร์นของการต่อสู้ เช่น การโจมตี การใช้สกิล หรือการเคลื่อนที่เพิ่มเติม AP เป็นได้ทั้ง Swift Action, Basic Action และ Cast Action ในแต่ละเทิร์นผู้เล่นได้รับอย่างละ 1 (หัวข้อ ในเทิร์นของคุณ) ค่าใช้จ่ายที่เขียนเป็น AP โดยไม่ระบุชนิดจึงจ่ายด้วยชนิดใดก็ได้ ส่วนศัตรูได้ AP ตามค่าในสแตตบล็อก",
 "cat": "ศัพท์กฎ (Terminology)"
 },
 "CV": {
@@ -20086,8 +20086,8 @@ body.sk-dragging,body.sk-dragging *{cursor:grabbing!important}
 {
 "name": "Kirana Core System TTRPG (V.2).md",
 "use": "ศัพท์ สภาวะ ตารางบาดแผล ภาษา",
-"bytes": 475395,
-"sha": "dc14f8dfa3c7",
+"bytes": 475732,
+"sha": "76e4896671dc",
 "date": "2026-12-07"
 },
 {
@@ -41644,7 +41644,7 @@ let FB = null;
 /* ===== v1.33 เลขรุ่นของเว็บ =====
  * roster/site.latest = รุ่นล่าสุดที่ปล่อย · roster/site.min = รุ่นต่ำสุดที่ยังใช้ได้ (ผู้พัฒนาตั้งจากหน้าผู้พัฒนา)
  * ทุกเครื่องอ่านสมุดลงชื่อนาทีละครั้งอยู่แล้ว จึงรู้ว่ามีรุ่นใหม่โดยไม่เสียการอ่านเพิ่ม · เก่ากว่า latest ขึ้นแถบให้รีเฟรช · เก่ากว่า min บังทั้งจอจนกว่าจะรีเฟรช */
-const APP_VERSION = '1.35.0';
+const APP_VERSION = '1.36.0';
 function cmpVer(a, b){ const pa = String(a||'0').split('.').map(x=>parseInt(x,10)||0), pb = String(b||'0').split('.').map(x=>parseInt(x,10)||0); for (let i = 0; i < Math.max(pa.length, pb.length); i++){ const d = (pa[i]||0) - (pb[i]||0); if (d) return d < 0 ? -1 : 1; } return 0; }
 let verShown = '';
 function versionCheck(latest, min){
@@ -42637,6 +42637,8 @@ function configRetryGate(err, n){
   });
 }
 
+/* v1.36 (Non เคาะ Q8-06 วันที่ 7 ธ.ค. 2026): ไฟล์สำรองของผู้พัฒนาเก็บไม่เกิน 30 วัน (นโยบายข้อ 2) */
+const DEVBACKUP_KEEP_MS = 30 * 864e5;
 /* ===== v1.33 สำเนาสำรองของผู้พัฒนา =====
  * ดาวน์โหลดทุกคอลเลกชันเป็น JSON ไฟล์เดียว และกู้คืนทีละตัวละครหรือทีละห้องจากไฟล์นั้น ไม่มีการกู้ทั้งฐานในครั้งเดียว
  * อ่านได้เพราะกฎให้ผู้พัฒนาอ่านทุกคอลเลกชัน เว้น roomsecrets (รหัสเข้าห้อง) ที่ไม่มีใครอ่านได้ ห้องที่มีรหัส กู้แล้ว GM ต้องตั้งรหัสใหม่ */
@@ -42668,13 +42670,13 @@ const DevBackup = {
 };
 function devBackupCard(){
   const card = h('div', {class:'card devbackup'});
-  card.append(h('h2', {text:'สำเนาสำรองข้อมูล'}), h('p', {class:'desc', text:'ดาวน์โหลดตัวละคร ห้อง แชต คลัง และตำนานที่แก้ไว้ทั้งหมดเป็นไฟล์เดียว ไฟล์นี้มีข้อมูลของผู้เล่นทุกคน เก็บไว้ในเครื่องของผู้พัฒนาเท่านั้น ควรกดก่อนปล่อยรุ่นใหม่ทุกครั้ง และอย่างน้อยสัปดาห์ละครั้ง'}));
+  card.append(h('h2', {text:'สำเนาสำรองข้อมูล'}), h('p', {class:'desc', text:'ดาวน์โหลดตัวละคร ห้อง แชต คลัง และตำนานที่แก้ไว้ทั้งหมดเป็นไฟล์เดียว ไฟล์นี้มีข้อมูลของผู้เล่นทุกคน เก็บไว้ในเครื่องของผู้พัฒนาเท่านั้น ควรกดก่อนปล่อยรุ่นใหม่ทุกครั้ง และอย่างน้อยสัปดาห์ละครั้ง'}), h('p', {class:'desc devbackup-keep', text:'นโยบายข้อ 2: ไฟล์สำรองแต่ละชุดเก็บไว้ไม่เกิน 30 วันนับจากวันที่ในชื่อไฟล์ ครบแล้วลบทิ้ง (Non เคาะ 7 ธ.ค. 2026)'}));
   if (typeof POLICY_NOTICE !== 'undefined' && typeof policyNoticeOn === 'function' && policyNoticeOn()) card.append(h('p', {class:'desc devbackup-policy', text:`นโยบายข้อ 2 เรื่องสำเนาสำรองประกาศเมื่อ ${POLICY_NOTICE.on} และมีผล ${POLICY_NOTICE.effective} ตามคำมั่นแจ้งล่วงหน้าเจ็ดวันในข้อ 10 ก่อนวันนั้นควรสำรองเฉพาะเมื่อจำเป็นต้องกู้ข้อมูล`}));
   const status = h('div', {class:'dim devbackup-status', style:'font-size:13px;margin-top:6px'});
   const dl = h('button', {class:'primary', onclick: async () => { dl.disabled = true; try { const b = await DevBackup.collect((t) => { status.textContent = 'กำลังอ่าน ' + t + '…'; }); const size = DevBackup.download(b); DevBackup.last = b;
       status.textContent = `ดาวน์โหลดแล้ว: ตัวละคร ${b.counts.chars} ห้อง ${b.counts.rooms} ข้อความแชต ${b.counts.chat} คลัง ${b.counts.maps} ภาพแผนที่ ${b.counts.mapimages} (${Math.round(size / 1024)} KB)`; } catch (e) { status.textContent = 'สำรองไม่สำเร็จ: ' + (e && (e.code || e.message) || e); } dl.disabled = false; }, text:'ดาวน์โหลดสำรองทั้งชุด'});
   const list = h('div', {class:'devbackup-list'});
-  const file = h('input', {type:'file', accept:'application/json,.json', class:'devbackup-file', onchange: async (e) => { const f = e.target.files[0]; if (!f) return; try { const b = DevBackup.parse(await f.text()); devBackupList(list, b); status.textContent = `เปิดไฟล์สำรองของ ${new Date(b.at).toLocaleString('th-TH')} แล้ว เลือกรายการที่จะกู้คืนด้านล่าง`; } catch (er) { clear(list); status.textContent = 'เปิดไฟล์ไม่ได้: ' + (er && er.message || er); } }});
+  const file = h('input', {type:'file', accept:'application/json,.json', class:'devbackup-file', onchange: async (e) => { const f = e.target.files[0]; if (!f) return; try { const b = DevBackup.parse(await f.text()); devBackupList(list, b); status.textContent = `เปิดไฟล์สำรองของ ${new Date(b.at).toLocaleString('th-TH')} แล้ว เลือกรายการที่จะกู้คืนด้านล่าง` + ((Date.now() - (+b.at || 0)) > DEVBACKUP_KEEP_MS ? ' · ไฟล์นี้เก่ากว่า 30 วัน ตามนโยบายข้อ 2 ควรลบแล้ว กู้เฉพาะเมื่อจำเป็นจริง' : ''); } catch (er) { clear(list); status.textContent = 'เปิดไฟล์ไม่ได้: ' + (er && er.message || er); } }});
   card.append(h('div', {class:'row'}, dl, h('label', {class:'devbackup-pick'}, 'กู้คืนจากไฟล์สำรอง ', file)), status, list);
   return card;
 }
@@ -46161,7 +46163,10 @@ function clashBox(m){
  *   ช่องที่ได้เพิ่มแบบเดิม (GM แจก หรือความสามารถที่ให้ในเทิร์นของตัวเอง) ถ้าถูกใช้นอกเทิร์น ช่องนั้นหมดไปเลย ไม่กลับมาตอนเริ่มเทิร์น
  * ข้อมูลอยู่บนหมาก (ร่างแฝดที่ใช้เทิร์นร่วมกันใช้ช่องของหมากนำ): t.act = {u:{s,b,c,a} ที่ใช้ไป, x:{...} ที่ได้เพิ่ม, f:{mv ช่องที่เดินแล้ว, run, melee, focus}}
  * เริ่มเทิร์นของหมาก = ล้างที่ใช้ไป · จบเทิร์น = Action ที่ได้เพิ่มแต่ไม่ได้ใช้หมดอายุ · นอกฉากต่อสู้ไม่มีการนับ
- * NPC ที่สแตตบล็อกเขียน AP n: ได้ Swift 1 กับ AP n ช่อง (ช่อง AP ใช้แทนทั้ง Basic และ Cast) ข้อนี้เว็บตีความเอง เอกสาร Fauna เขียนแค่จำนวน AP
+ * v1.36 (Non เคาะ Q5-01 วันที่ 7 ธ.ค. 2026 "AP คือ Action Point ครับ มันเป็นได้ทั้ง Swift, Basic และ Cast" ตรงกับไฟล์แกน บทระบบการต่อสู้ ข้อ 2):
+ *   ค่าใช้จ่ายที่เขียนเป็น AP จ่ายด้วย Swift Basic หรือ Cast ช่องใดก็ได้ (Act.apOpts · Act.apPick) · การกระทำที่ไฟล์แกนจัดชนิดไว้แล้วใช้ชนิดนั้น (Reload กับ Focus อยู่ในรายการ Swift)
+ *   NPC ที่สแตตบล็อกเขียน AP n ได้ n ช่องที่ใช้เป็น Swift Basic หรือ Cast ก็ได้ และไม่มี Swift แถม (ไฟล์แกน บทสร้างศัตรู ขั้นตอนที่ 3: 1 AP สำหรับศัตรูทั่วไปหรือเคลื่อนไหวช้า)
+ *   Swift ที่ NPC ได้แบบต้องใช้ทันทีหรือได้เพิ่ม ยังเป็น Swift ชนิดเดียว ใช้โจมตีไม่ได้ · ก่อน v1.36 NPC ได้ Swift 1 กับ AP n ช่อง และ AP ของผู้เล่นจ่ายได้แค่ Basic กับ Cast
  * ค่าจากห้องถือว่าไม่น่าไว้ใจ: อ่านผ่าน cbInt และจำกัดช่วงทุกครั้ง */
 const ACT_DEF = {
   s: {label: 'Swift', full: 'Swift Action', ico: '⚡'},
@@ -46177,18 +46182,25 @@ const Act = {
   /* หมากที่ถือช่อง Action: ร่างแฝดที่ใช้เทิร์นร่วมกันชี้ไปที่หมากนำ */
   holder(t){ if (!t) return null; const r = Table.room; if (t.turnWith && r){ const lead = (r.tokens || []).find(x=>x.id === t.turnWith); if (lead) return lead; } return t; },
   isTurn(t, r){ const cur = this.curId(r); if (!cur || !t) return false; return t.id === cur || t.turnWith === cur; },
-  base(t){ const hd = this.holder(t); const ap = (hd && !hd.charId && hd.kind === 'npc') ? Math.max(0, Math.min(9, cbInt(hd.ap))) : 0; return ap > 0 ? {s: 1, a: ap} : {s: 1, b: 1, c: 1}; },
+  base(t){ const hd = this.holder(t); const ap = (hd && !hd.charId && hd.kind === 'npc') ? Math.max(0, Math.min(9, cbInt(hd.ap))) : 0; return ap > 0 ? {a: ap} : {s: 1, b: 1, c: 1}; },
   st(t){ const hd = this.holder(t); const a = hd && hd.act && typeof hd.act === 'object' ? hd.act : null; const ob = (v)=>(v && typeof v === 'object') ? v : {}; return {u: ob(a && a.u), x: ob(a && a.x), f: ob(a && a.f), n: ob(a && a.n), nw: ob(a && a.nw), nm: (a && typeof a.nm === 'string') ? a.nm : ''}; },
   ensure(t){ const hd = this.holder(t); if (!hd.act || typeof hd.act !== 'object') hd.act = {u: {}, x: {}, f: {}}; for (const k of ['u', 'x', 'f']) if (!hd.act[k] || typeof hd.act[k] !== 'object') hd.act[k] = {}; return hd.act; },
-  /* ช่องที่ใช้จริงของ Action ชนิด k: NPC แบบ AP ใช้ช่อง a แทน Basic และ Cast */
-  kindFor(t, k){ const b = this.base(t); return ((k === 'b' || k === 'c') && b.a != null) ? 'a' : k; },
+  /* ช่องที่ใช้จริงของ Action ชนิด k: NPC แบบ AP ใช้ช่อง a แทน Swift Basic และ Cast (v1.36) เว้นแต่ถือ Swift ชนิดเดียวอยู่ (ต้องใช้ทันทีหรือได้เพิ่ม) */
+  kindFor(t, k){ const b = this.base(t); if (b.a == null) return k; if (k === 'b' || k === 'c') return 'a'; if (k === 's') return this.typedS(t) ? 's' : 'a'; return k; },
+  typedS(t){ return this.nowK(t, 's') > 0 || this.capK(t, 's') > this.usedK(t, 's'); },
+  /* ช่องที่ Action ซึ่งได้เพิ่มหรือได้แบบต้องใช้ทันทีไปลง: Swift ของ NPC แบบ AP คงเป็น Swift ชนิดเดียว (v1.36) */
+  slotFor(t, k){ return (k === 's' && this.base(t).a != null) ? 's' : this.kindFor(t, k); },
+  /* ตัวนับของช่องตามชื่อจริง ไม่แปลงชนิด (แถบช่อง Action และการคืน Action ของ GM ใช้ชุดนี้) */
+  capK(t, kk){ const b = this.base(t); const s = this.st(t); return Math.max(0, Math.min(9, cbInt(b[kk]) + Math.max(0, cbInt(s.x[kk])))); },
+  nowK(t, kk){ return Math.max(0, Math.min(3, cbInt(this.st(t).n[kk]))); },
+  usedK(t, kk){ return Math.max(0, Math.min(this.capK(t, kk), cbInt(this.st(t).u[kk]))); },
   /* ช่องของเทิร์น (ประจำเทิร์นบวกที่ได้เพิ่ม) กับช่องที่ต้องใช้ทันที นับแยกกัน · total = ทุกช่องที่เห็นบนแถบ */
-  cap(t, k){ k = this.kindFor(t, k); const b = this.base(t); const s = this.st(t); return Math.max(0, Math.min(9, cbInt(b[k]) + Math.max(0, cbInt(s.x[k])))); },
-  nowLeft(t, k){ k = this.kindFor(t, k); return Math.max(0, Math.min(3, cbInt(this.st(t).n[k]))); },
+  cap(t, k){ return this.capK(t, this.kindFor(t, k)); },
+  nowLeft(t, k){ return this.nowK(t, this.kindFor(t, k)); },
   nowWhy(t, k){ k = this.kindFor(t, k); return String(this.st(t).nw[k] || '').slice(0, 40); },
   nowAny(t){ return ACT_ORDER.some(k=>this.nowLeft(t, k) > 0); },
   total(t, k){ return this.cap(t, k) + this.nowLeft(t, k); },
-  used(t, k){ k = this.kindFor(t, k); return Math.max(0, Math.min(this.cap(t, k), cbInt(this.st(t).u[k]))); },
+  used(t, k){ return this.usedK(t, this.kindFor(t, k)); },
   left(t, k){ return Math.max(0, this.total(t, k) - this.used(t, k)); },
   flag(t, key){ return this.st(t).f[key]; },
   setFlag(t, key, v){ if (!this.on()) return; this.ensure(t).f[key] = v; },
@@ -46208,14 +46220,15 @@ const Act = {
     return true;
   },
   /* GM คืน Action ที่ใช้ไปแล้วหนึ่งช่อง */
-  giveBack(t, k){ if (!this.on() || !t) return false; const kk = this.kindFor(t, k); const a = this.ensure(t); if (cbInt(a.u[kk]) <= 0) return false; a.u[kk] = cbInt(a.u[kk]) - 1; return true; },
+  giveBack(t, k){ return this.giveBackK(t, this.kindFor(t, k)); },
+  giveBackK(t, kk){ if (!this.on() || !t) return false; const a = this.ensure(t); if (cbInt(a.u[kk]) <= 0) return false; a.u[kk] = cbInt(a.u[kk]) - 1; return true; },
   /* ได้ Action เพิ่ม (Perfect Defense · สกิล · GM แจก) */
-  grant(t, k, n){ if (!this.on() || !t) return false; const kk = this.kindFor(t, k); const a = this.ensure(t); a.x[kk] = Math.max(0, Math.min(6, cbInt(a.x[kk]) + (n || 1))); return true; },
+  grant(t, k, n){ if (!this.on() || !t) return false; const kk = this.slotFor(t, k); const a = this.ensure(t); a.x[kk] = Math.max(0, Math.min(6, cbInt(a.x[kk]) + (n || 1))); return true; },
   /* ได้ Action ที่ต้องใช้ทันที: why = ที่มา (Perfect Parry, Perfect Evade, ชื่อกระบวนท่า) · of = id ของการ์ดผลที่ให้มา ปุ่มใช้ขึ้นที่การ์ดนั้น */
   /* v1.34 (คำตอบข้อ 8 ที่ Non รับเมื่อ 6 ธ.ค. 2026): Action ที่ต้องใช้ทันทีคือ Instant Action ตัวละครหนึ่งตัวใช้ได้รอบละครั้ง และถือค้างได้ครั้งละหนึ่งช่อง
    * คืน false เมื่อรอบนี้ใช้ไปแล้วหรือยังถือช่องเดิมอยู่ คนเรียกเป็นคนบอกในแชต · ช่องที่ปล่อยให้หายโดยไม่ได้ใช้ ไม่นับว่าใช้ */
   iaSpent(t){ const r = Table.room; const hd = this.holder(t); return !!(r && r.enc && hd && hd.ia && typeof hd.ia === 'object' && cbInt(hd.ia.round) === cbInt(r.enc.round)); },
-  grantNow(t, k, why, of){ if (!this.on() || !t) return false; if (this.iaSpent(t) || this.nowAny(t)) return false; const kk = this.kindFor(t, k); const a = this.ensure(t); if (!a.n || typeof a.n !== 'object') a.n = {}; if (!a.nw || typeof a.nw !== 'object') a.nw = {};
+  grantNow(t, k, why, of){ if (!this.on() || !t) return false; if (this.iaSpent(t) || this.nowAny(t)) return false; const kk = this.slotFor(t, k); const a = this.ensure(t); if (!a.n || typeof a.n !== 'object') a.n = {}; if (!a.nw || typeof a.nw !== 'object') a.nw = {};
     a.n[kk] = 1; a.nw[kk] = String(why || '').slice(0, 40); if (of) a.nm = String(of).slice(0, 80); return true; },
   /* เกมเดินต่อ: Action ที่ต้องใช้ทันทีแต่ยังไม่ได้ใช้หายไป · keep = หมากที่กำลังลงมือ (ช่องของตัวเองยังอยู่ให้ใช้กับการลงมือครั้งนี้) · คืนจำนวนหมากที่เสียช่อง · คนเรียกบันทึกห้องเอง */
   lapse(r, keep){
@@ -46265,6 +46278,17 @@ const Act = {
       if (lines.length) Table.post({kind: 'sys', who: '', text: `จบเทิร์นของ ${x.name}: ${lines.join(' · ')}`, gmOnly: !!x.hidden}); }
     if (hd.act && typeof hd.act === 'object') hd.act.x = {};
   },
+  /* v1.36: ช่องที่จ่าย 1 AP ได้ตอนนี้ (AP เป็นได้ทั้ง Swift Basic และ Cast) · res = จำนวนที่จองไว้แล้วต่อช่อง (เช่น Swift ของ Run เอง) · เรียง Basic Cast Swift ตัวแรกเป็นค่าตั้งต้น */
+  apOpts(t, res){ res = res || {}; const ks = this.base(t).a != null ? ['a', 's'] : ['b', 'c', 's']; const out = [];
+    for (const k of ks){ const kk = this.kindFor(t, k); if (out.includes(kk)) continue; if (this.left(t, kk) - Math.max(0, cbInt(res[kk])) > 0) out.push(kk); } return out; },
+  /* v1.36: เลือกช่องที่จะจ่าย 1 AP · มีช่องเดียวใช้ช่องนั้น · หลายช่องขึ้นปุ่มให้เลือกแล้วเรียก retry({apKind}) · คืน {kind} {wait} หรือ {block} */
+  apPick(t, title, desc, opt, retry){ opt = opt || {}; const opts = this.apOpts(t);
+    if (!opts.length) return {block: `Action ของ ${t.name} ไม่เหลือให้จ่าย 1 AP ในเทิร์นนี้`};
+    if (opts.length === 1) return {kind: opts[0]};
+    if (opt.apKind && opts.includes(opt.apKind)) return {kind: opt.apKind};
+    const pick = (k)=>h('button',{class:'primary appick-' + k,onclick:()=>{ modal(null); retry({apKind: k}); },text:`ใช้ ${ACT_DEF[k].full}`});
+    modal(h('div',{class:'pickbox appick'}, h('h3',{text: title}), h('p',{class:'desc',text: desc}), h('div',{class:'row',style:'justify-content:center;gap:8px'}, opts.map(pick), h('button',{class:'ghost',onclick:()=>modal(null),text:'ยกเลิก'}))));
+    return {wait: true}; },
   /* แผนการใช้ Action ของการย้ายหมากหนึ่งครั้งในฉากต่อสู้ (ไฟล์แกน: Dash ใช้ 1 Swift · Run ใช้ 1 Swift บวก 1 AP)
    * คืน null = ไม่นับ (นอกฉากต่อสู้) · {block} = ย้ายไม่ได้ · {wait} = รอผู้เล่นเลือก AP ของ Run · {note, commit()} = ย้ายได้ commit หักช่องให้
    * นับระยะสะสมของเทิร์น (f.mv เป็นจำนวนช่อง) ย้ายหลายจังหวะในระยะ Dash เดียวจึงเสีย Swift ครั้งเดียว · GM ย้ายได้เสมอ ถ้าช่องหมดจะไม่หัก
@@ -46286,11 +46310,11 @@ const Act = {
     const st = this.st(t); const done = Math.max(0, cbInt(st.f.mv)); const total = done + cost; const first = done <= 0;
     let kind = 'dash'; if (ms && ms.dashCells != null && total > ms.dashCells) kind = (ms.runCells != null && total <= ms.runCells) ? 'run' : 'far';
     const noS = first && this.left(t, 's') <= 0;
-    if (noS && !gm) return {block: `Swift Action ของ ${t.name} ใช้ไปแล้วในเทิร์นนี้ จึงเคลื่อนที่ไม่ได้ (ขอให้ GM คืน Action ถ้าเคลื่อนที่ได้)`};
+    if (noS && !gm) return {block: `${this.name(t, 's')} ของ ${t.name} ใช้ไปแล้วในเทิร์นนี้ จึงเคลื่อนที่ไม่ได้ (ขอให้ GM คืน Action ถ้าเคลื่อนที่ได้)`};
     if (kind === 'far' && !gm) return {block: `ไกลเกินระยะของเทิร์นนี้: ${t.name} เดินไปแล้ว ${done * CELL_M} ม. ช่องนี้ต้องใช้อีก ${cost * CELL_M} ม. (${ms.run != null ? 'Run ได้ ' + fmtM(ms.run) : 'Dash ได้ ' + fmtM(ms.dash)} ม.)`};
     let runKind = null;
-    if (kind === 'run' && !st.f.run){ const b = this.base(t); const opts = (b.a != null ? ['a'] : ['b', 'c']).filter(k=>this.left(t, k) > 0);
-      if (!opts.length){ if (!gm) return {block: `Run ต้องใช้ Swift Action บวก 1 AP แต่ ${b.a != null ? 'AP' : 'Basic และ Cast Action'} ของ ${t.name} ใช้ไปแล้ว ไปได้แค่ระยะ Dash`}; }
+    if (kind === 'run' && !st.f.run){ const res = {}; if (first && !noS) res[this.kindFor(t, 's')] = 1; const opts = this.apOpts(t, res); // v1.36: AP ของ Run จ่ายด้วย Swift Basic หรือ Cast ก็ได้ (Swift ของ Run เองจองไว้หนึ่งช่อง)
+      if (!opts.length){ if (!gm) return {block: `Run ต้องใช้ Swift Action บวก 1 AP แต่ Action ที่เหลือของ ${t.name} ไม่พอจ่าย AP ไปได้แค่ระยะ Dash`}; }
       else if (opts.length === 1) runKind = opts[0];
       else if (opt.runAp && opts.includes(opt.runAp)) runKind = opt.runAp;
       else { const pick = (k)=>h('button',{class:'primary runpick-' + k,onclick:()=>{ modal(null); retry({runAp: k}); },text:`ใช้ ${ACT_DEF[k].full}`});
@@ -46299,7 +46323,7 @@ const Act = {
     const self = this; const paidS = first && !noS; const bits = [];
     if (kind === 'far') bits.push('GM ย้ายเกินระยะ Run'); else bits.push(kind === 'run' ? 'Run' : (first ? 'Dash' : 'Dash ต่อ'));
     if (ms) bits.push(`รวม ${total * CELL_M} ม. ในเทิร์นนี้`);
-    const used = []; if (paidS) used.push(ACT_DEF.s.full); if (runKind) used.push(ACT_DEF[runKind].full);
+    const used = []; if (paidS) used.push(ACT_DEF[this.kindFor(t, 's')].full); /* v1.36: NPC แบบ AP จ่ายการเดินด้วย Action Point */ if (runKind) used.push(ACT_DEF[runKind].full);
     if (used.length) bits.push('ใช้ ' + used.join(' และ ')); else if (noS) bits.push('GM ย้ายโดยไม่หัก Action (Swift ใช้ไปแล้ว)');
     return {note: ' · ' + bits.join(' · '), commit(){ self.lapse(r, t); if (paidS) self.spend(t, 's'); if (runKind){ self.spend(t, runKind); } const a = self.ensure(t); a.f.mv = Math.min(99, total); if (runKind || kind === 'run') a.f.run = 1; }}; // หมากเจ้าของเทิร์นเคลื่อนที่ = เกมเดินต่อ
   },
@@ -46335,18 +46359,20 @@ const Act = {
     const r = Table.room; const has = (id)=>(t.conds || []).find(c=>c.id === id) || null; const out = []; const kk = this.kindFor(t, k);
     const moved = !!this.flag(t, 'mv'); const lock = this.locked(t);
     if (lock){ out.push({label: lock, off: true, fn(){}}); if (!(Table.isGM() || Table.localMode)) return out; }
-    if (kk === 's'){
+    const sk = kk === 'a' ? 'a' : 's'; // v1.36: ช่อง AP ของ NPC ใช้ทำการกระทำแบบ Swift ได้ด้วย หักช่อง AP
+    if (kk === 's' || kk === 'a'){
       const prone = has('Prone'), unb = has('Unbalanced'), burn = has('Burning');
-      if (prone && prone.auto !== 'cling') out.push({label: '🧍 ลุกขึ้นยืน (หาย Prone)', tip: 'ใช้ 1 Maneuver เพื่อลุกขึ้นยืน', fn: ()=>{ if (this.manual(t, 's', 'ลุกขึ้นยืน (Maneuver)', ()=>this.markManeuver(t))) removeCond(t, r, prone, 'ลุกขึ้นยืน'); }});
-      if (unb) out.push({label: '🌀 ตั้งหลัก (หาย Unbalanced)', tip: 'ใช้ 1 Maneuver เพื่อตั้งหลัก', fn: ()=>{ if (this.manual(t, 's', 'ตั้งหลัก (Maneuver)', ()=>this.markManeuver(t))) removeCond(t, r, unb, 'ตั้งหลัก'); }});
-      if (burn) out.push({label: `🔥 กลิ้งดับไฟ (Burning ${burn.lv || 1} ลด 1)`, tip: 'การ Maneuver 1 ครั้งลด Burning 1', fn: ()=>{ if (this.manual(t, 's', 'Maneuver ลด Burning 1', ()=>this.markManeuver(t))) adjustCond(t, r, burn, -1); }});
+      if (prone && prone.auto !== 'cling') out.push({label: '🧍 ลุกขึ้นยืน (หาย Prone)', tip: 'ใช้ 1 Maneuver เพื่อลุกขึ้นยืน', fn: ()=>{ if (this.manual(t, sk, 'ลุกขึ้นยืน (Maneuver)', ()=>this.markManeuver(t))) removeCond(t, r, prone, 'ลุกขึ้นยืน'); }});
+      if (unb) out.push({label: '🌀 ตั้งหลัก (หาย Unbalanced)', tip: 'ใช้ 1 Maneuver เพื่อตั้งหลัก', fn: ()=>{ if (this.manual(t, sk, 'ตั้งหลัก (Maneuver)', ()=>this.markManeuver(t))) removeCond(t, r, unb, 'ตั้งหลัก'); }});
+      if (burn) out.push({label: `🔥 กลิ้งดับไฟ (Burning ${burn.lv || 1} ลด 1)`, tip: 'การ Maneuver 1 ครั้งลด Burning 1', fn: ()=>{ if (this.manual(t, sk, 'Maneuver ลด Burning 1', ()=>this.markManeuver(t))) adjustCond(t, r, burn, -1); }});
       out.push({label: '🏃 Maneuver (Dash)', note: ' ลากหมากไปช่องที่ต้องการ', tip: 'ลากหมากบนแผนที่ ระบบหัก Swift Action ให้เมื่อย้าย · Run ใช้ Swift บวก 1 AP', fn: ()=>toast('ลากหมากไปช่องที่ต้องการ ระบบหัก Swift Action ให้เมื่อย้าย')});
       out.push({label: '🎯 Focus แล้วโจมตี', tip: 'เล็งตำแหน่ง (Precise) Non-Lethal หรือเทคนิคของอาวุธ เลือกในหน้าต่างโจมตี ใช้ไม่ได้ถ้าเคลื่อนที่ไปแล้วในเทิร์นนี้', fn: ()=>{ if (typeof Combat !== 'undefined') Combat.openAttack(t.id, null, {focus: true}); }});
-      out.push({label: '👁 Observe (สังเกต)', fn: ()=>this.manual(t, 's', 'Observe')});
-      out.push({label: '🔄 Reload (บรรจุกระสุน)', fn: ()=>this.manual(t, 's', 'Reload')});
+      out.push({label: '👁 Observe (สังเกต)', fn: ()=>this.manual(t, sk, 'Observe')});
+      out.push({label: '🔄 Reload (บรรจุกระสุน)', fn: ()=>this.manual(t, sk, 'Reload')});
       out.push({label: '✦ ทักษะที่ใช้ Swift Action', note: ' เลือกจากแถบสกิล', tip: 'กระบวนท่าและทักษะที่ใช้ Swift Action กดจากแถบสกิล ระบบหักช่องนี้ให้', fn: ()=>{ if (typeof SkillUse !== 'undefined') SkillUse.focusBar(t.id); }});
-      out.push({label: '⚡ ใช้กับอย่างอื่น', tip: 'ใช้ Swift Action กับสิ่งที่ไม่อยู่ในรายการ เช่น สื่อสาร หรือสกิลที่ใช้ Swift Action', fn: ()=>this.manual(t, 's', 'อย่างอื่น')});
-    } else {
+      if (kk === 's') out.push({label: '⚡ ใช้กับอย่างอื่น', tip: 'ใช้ Swift Action กับสิ่งที่ไม่อยู่ในรายการ เช่น สื่อสาร หรือสกิลที่ใช้ Swift Action', fn: ()=>this.manual(t, 's', 'อย่างอื่น')});
+    }
+    if (kk !== 's'){
       const basic = kk === 'b' || kk === 'a', cast = kk === 'c' || kk === 'a';
       if (basic){
         out.push({label: '⚔ โจมตี', fn: ()=>{ if (typeof Combat !== 'undefined') Combat.openAttack(t.id); }});
@@ -46363,15 +46389,15 @@ const Act = {
     return out;
   },
   manualKeepOw(t, k, what){ const r = Table.room; if (!r) return false; const gm = Table.isGM() || Table.localMode; if (!this.spend(t, k, {keepOw: true})){ toast(`${this.name(t, k)} ของ ${t.name} ใช้ไปแล้วในเทิร์นนี้` + (gm ? ' คลิกช่องที่ขีดฆ่าเพื่อคืนก่อน' : '')); return false; } if (this.isTurn(t, r)) this.lapse(r, t); this.say(t, `${t.name} ใช้ ${this.name(t, k)}: ${what}`); return true; },
-  click(t, k, isUsed, el){
-    const r = Table.room; if (!r || !this.on(r)) return; const gm = Table.isGM() || Table.localMode; const can = (typeof Combat !== 'undefined') ? Combat.controls(t) : gm; const nm = this.name(t, k);
+  click(t, k, isUsed, el, raw){ // raw = k เป็นชื่อช่องจริงจากแถบช่อง (v1.36)
+    const r = Table.room; if (!r || !this.on(r)) return; const gm = Table.isGM() || Table.localMode; const can = (typeof Combat !== 'undefined') ? Combat.controls(t) : gm; const kk = raw ? k : this.kindFor(t, k); const nm = ACT_DEF[kk].full;
     if (isUsed){
       if (!gm){ toast(`${nm} ของ ${t.name} ใช้ไปแล้ว GM เป็นคนคืน Action ได้`); return; }
-      if (this.giveBack(t, k)){ this.say(t, `GM คืน ${nm} ให้ ${t.name}`); Table.save(); }
+      if (this.giveBackK(t, kk)){ this.say(t, `GM คืน ${nm} ให้ ${t.name}`); Table.save(); }
       return;
     }
     if (!can){ toast(`${nm} ของ ${t.name} ยังไม่ได้ใช้`); return; }
-    this.menu(el, `${nm} ของ ${t.name}`, this.itemsFor(t, k));
+    this.menu(el, `${nm} ของ ${t.name}`, this.itemsFor(t, kk));
   },
   /* แถบช่อง Action ของหมาก: ที่ใช้ไปแล้วขีดฆ่า · o.big = แสดงชื่อเต็มพร้อมปุ่มแจกของ GM */
   chips(t, r, o){
@@ -46379,19 +46405,19 @@ const Act = {
     const gm = Table.isGM() || Table.localMode; const base = this.base(t); const s = this.st(t); const myTurn = this.isTurn(t, r);
     const box = h('span',{class:'acttrack' + (o.big ? ' big' : '') + (myTurn ? ' turn' : ''),dataset:{tok:t.id},role:'group','aria-label':`Action ของ ${t.name}`});
     const ctl = (typeof Combat !== 'undefined') ? Combat.controls(t) : gm;
-    for (const k of ACT_ORDER){ const nl = (this.kindFor(t, k) === k) ? this.nowLeft(t, k) : 0; if (base[k] == null && cbInt(s.x[k]) <= 0 && nl <= 0) continue; const tot = this.cap(t, k), used = this.used(t, k); const d = ACT_DEF[k];
+    for (const k of ACT_ORDER){ const nl = this.nowK(t, k); if (base[k] == null && cbInt(s.x[k]) <= 0 && nl <= 0) continue; const tot = this.capK(t, k), used = this.usedK(t, k); const d = ACT_DEF[k];
       for (let i = 0; i < tot; i++){ const isUsed = i < used; const extra = i >= cbInt(base[k]);
         const tip = isUsed ? `${d.full} ใช้ไปแล้ว` + (gm ? ' · คลิกเพื่อคืน Action นี้' : '') : `${d.full}${extra ? ' (ได้เพิ่ม)' : ''} ยังไม่ได้ใช้` + (myTurn ? '' : ' · ยังไม่ถึงเทิร์นของหมากนี้');
         // แถวย่อในลำดับเทิร์น: ช่องที่ยังไม่ใช้เป็นป้ายเฉย ๆ (คลิกแล้วเลือกหมากตามปกติ) ช่องที่ใช้แล้วเป็นปุ่มให้ GM คืน · แผงหมากและแผงบังคับ (big) เป็นปุ่มทุกช่อง
         const live = !!o.big || (isUsed && gm);
-        const b = h(live ? 'button' : 'span',{class:`actchip k-${k}` + (isUsed ? ' used' : '') + (extra ? ' extra' : '') + (live ? '' : ' still'),dataset:{k, used: isUsed ? '1' : '0'},title:tip,'aria-label':tip,onclick: live ? (e)=>{ e.stopPropagation(); this.click(t, k, isUsed, b); } : null}, h('i',{text:d.ico}), h('span',{text: o.big ? d.label : d.label.charAt(0)}));
+        const b = h(live ? 'button' : 'span',{class:`actchip k-${k}` + (isUsed ? ' used' : '') + (extra ? ' extra' : '') + (live ? '' : ' still'),dataset:{k, used: isUsed ? '1' : '0'},title:tip,'aria-label':tip,onclick: live ? (e)=>{ e.stopPropagation(); this.click(t, k, isUsed, b, true); } : null}, h('i',{text:d.ico}), h('span',{text: o.big ? d.label : d.label.charAt(0)}));
         box.append(b); }
       // v1.32: ช่องที่ต้องใช้ทันที (Perfect Parry / Perfect Evade) เด่นกว่าช่องอื่น คนบังคับหมากกดได้ทุกที่ที่แถบนี้ขึ้น
       for (let i = 0; i < nl; i++){ const why = this.nowWhy(t, k); const live = !!o.big || ctl;
         const tip = `${d.full}${why ? ' จาก ' + why : ''}: ต้องใช้ทันที เกมเดินต่อเมื่อไรช่องนี้หาย` + (ctl ? ' · คลิกเพื่อเลือกสิ่งที่จะทำ' : '');
-        const b = h(live ? 'button' : 'span',{class:`actchip k-${k} now` + (live ? '' : ' still'),dataset:{k, used: '0', now: '1'},title:tip,'aria-label':tip,onclick: live ? (e)=>{ e.stopPropagation(); this.click(t, k, false, b); } : null}, h('i',{text:d.ico}), h('span',{text: o.big ? d.label + ' ใช้ทันที' : d.label.charAt(0) + '!'}));
+        const b = h(live ? 'button' : 'span',{class:`actchip k-${k} now` + (live ? '' : ' still'),dataset:{k, used: '0', now: '1'},title:tip,'aria-label':tip,onclick: live ? (e)=>{ e.stopPropagation(); this.click(t, k, false, b, true); } : null}, h('i',{text:d.ico}), h('span',{text: o.big ? d.label + ' ใช้ทันที' : d.label.charAt(0) + '!'}));
         box.append(b); } }
-    if (gm && o.big){ const add = h('button',{class:'actchip add',title:'แจก Action เพิ่มให้หมากนี้ (ใช้ได้ถึงจบเทิร์นของมัน)',onclick:(e)=>{ e.stopPropagation(); const mk = (k)=>({label: `+ ${ACT_DEF[this.kindFor(t, k)].full}`, fn: ()=>{ if (this.grant(t, k, 1)){ this.say(t, `GM แจก ${this.name(t, k)} เพิ่มให้ ${t.name}`); Table.save(); } }}); const ks = base.a != null ? ['s', 'a'] : ['s', 'b', 'c']; this.menu(add, `แจก Action ให้ ${t.name}`, ks.map(mk)); },text:'+'}); box.append(add); }
+    if (gm && o.big){ const add = h('button',{class:'actchip add',title:'แจก Action เพิ่มให้หมากนี้ (ใช้ได้ถึงจบเทิร์นของมัน)',onclick:(e)=>{ e.stopPropagation(); const mk = (k)=>({label: `+ ${ACT_DEF[this.kindFor(t, k)].full}`, fn: ()=>{ if (this.grant(t, k, 1)){ this.say(t, `GM แจก ${this.name(t, k)} เพิ่มให้ ${t.name}`); Table.save(); } }}); const ks = base.a != null ? ['a'] : ['s', 'b', 'c']; this.menu(add, `แจก Action ให้ ${t.name}`, ks.map(mk)); },text:'+'}); box.append(add); }
     if (this.holder(t).ow) box.append(h('span',{class:'tag prop acttag',title:'ตั้ง Overwatch อยู่: การโจมตีที่เล็งมายังหมากนี้ติด Disadvantage',text:'🛡 Overwatch'}));
     return box;
   },
@@ -47053,13 +47079,24 @@ const Combat = {
   },
   /* หมากที่ไม่มีค่าพลังดิบ (NPC) เลือกโหมดของกาตาร์เอง ไม่เสีย Action */
   setModeFree(key, id){ const s = this.comp; const a = s ? this.tok(s.a) : null; if (!a) return; a.wm = Object.assign({}, (a.wm && typeof a.wm === 'object') ? a.wm : {}, {[key]: id}); Table.save(); this.syncWeapon(); this.drawComposer(); },
-  /* ติดหรือถอดดาบปลายปืน: ข้อความไอเทมให้ใช้ 1 AP คำว่า AP ยังรอคำเคาะ ระบบจึงประกาศในแชตและยังไม่หัก Action ให้ */
-  bayonetToggle(){
-    const cur = this.current(); if (!cur) return; const {s, a, w} = cur; const b = w.bay; if (!b || (!b.on && !b.host)) return;
+  /* ติดหรือถอดดาบปลายปืน: ข้อความไอเทมให้ใช้ 1 AP · v1.36 (Non เคาะ Q5-01 วันที่ 7 ธ.ค. 2026 AP เป็นได้ทั้ง Swift Basic และ Cast) ระหว่างการต่อสู้หัก 1 AP ช่องที่ผู้เล่นเลือก
+   * นอกเทิร์นทำได้เมื่อถือ Action ที่ต้องใช้ทันที · GM ทำให้ได้เสมอ ถ้า Action หมดหรือนอกเทิร์นจะไม่หัก · นอกการต่อสู้ไม่หัก */
+  bayonetToggle(opt){
+    const cur = this.current(); if (!cur) return; const {s, r, a, w, enc, gm, myTurn} = cur; const b = w.bay; if (!b || (!b.on && !b.host)) return;
+    let paid = '';
+    if (enc){
+      const lock = Act.locked(a); if (lock && !gm){ toast(`${a.name} ${lock}`); return; }
+      const nowAny = Act.nowAny(a);
+      if (!myTurn && !nowAny){ if (!gm){ toast('ติดหรือถอดดาบปลายปืนใช้ 1 AP ทำได้ในเทิร์นของตัวเอง'); return; } paid = ' (GM ทำให้นอกเทิร์น ไม่หัก Action)'; }
+      else { const p = Act.apPick(a, `🔩 ${a.name} ${b.on ? 'ถอด' : 'ติด'}ดาบปลายปืน`, 'ติดหรือถอดดาบปลายปืนใช้ 1 AP เลือก Action ที่จะจ่าย', opt, (o)=>this.bayonetToggle(o));
+        if (p.wait) return;
+        if (p.block){ if (!gm){ toast(p.block); return; } paid = ' (GM ทำให้โดยไม่หัก Action เพราะ Action หมดแล้ว)'; }
+        else { Act.spend(a, p.kind); paid = ` (ใช้ ${ACT_DEF[p.kind].full} เป็น 1 AP)`; if (Act.isTurn(a, r)) Act.lapse(r, a); } }
+    }
     const wm = Object.assign({}, (a.wm && typeof a.wm === 'object') ? a.wm : {}); const hostName = b.host;
     if (b.on){ delete wm.bayonet; delete wm.bayonetOn; } else { wm.bayonet = 'fixed'; wm.bayonetOn = cbBaseName(hostName); }
     if (Object.keys(wm).length) a.wm = wm; else delete a.wm;
-    Table.post({kind: 'sys', who: '', text: (b.on ? `${a.name} ถอดดาบปลายปืนออกจาก${cbShortName(hostName)}` : `${a.name} ติดดาบปลายปืนเข้ากับ${cbShortName(hostName)}`) + ' (กติกา: ใช้ 1 AP ระบบยังไม่หักให้)', gmOnly: !!a.hidden});
+    Table.post({kind: 'sys', who: '', text: (b.on ? `${a.name} ถอดดาบปลายปืนออกจาก${cbShortName(hostName)}` : `${a.name} ติดดาบปลายปืนเข้ากับ${cbShortName(hostName)}`) + (enc ? paid : ' (นอกการต่อสู้ ไม่หัก Action)'), gmOnly: !!a.hidden});
     Table.save(); this.syncWeapon(); const i = s.list.findIndex(x=>b.on ? (x.modeKey === 'bayonet' && x.modeId !== 'fixed') : x.src === 'bayonet'); const j = i >= 0 ? i : s.list.findIndex(x=>cbBaseName(x.name) === cbBaseName(hostName));
     if (j >= 0 && j !== s.wi){ s.wi = j; this.syncWeapon(); } this.drawComposer();
   },
@@ -47077,7 +47114,7 @@ const Combat = {
     }
     if (w.bay){ const b = w.bay; const can = b.on || !!b.host;
       out.push(h('button',{class:'small atkc-bay' + (b.on ? ' primary' : ''),disabled: can ? null : 'disabled',dataset:{bay: b.on ? 'on' : 'off'},onclick:()=>this.bayonetToggle(),text: b.on ? `ถอดดาบปลายปืนออกจาก${cbShortName(b.host)}` : (b.host ? `ติดดาบปลายปืนเข้ากับ${cbShortName(b.host)}` : 'ไม่มีปืนยาวให้ติดดาบปลายปืน')}));
-      out.push(h('span',{class:'dim atkc-baynote',text:'ติดหรือถอดใช้ 1 AP ระบบยังไม่หักให้' + (b.gmOnly ? ' · ปืนกระบอกนี้อยู่นอกรายการของไอเทม GM เป็นคนอนุญาต' : '')})); }
+      out.push(h('span',{class:'dim atkc-baynote',text:(enc ? 'ติดหรือถอดใช้ 1 AP (Swift Basic หรือ Cast ก็ได้) ระบบหักให้' : 'ในการต่อสู้ ติดหรือถอดใช้ 1 AP') + (b.gmOnly ? ' · ปืนกระบอกนี้อยู่นอกรายการของไอเทม GM เป็นคนอนุญาต' : '')})); }
     return out.length ? h('div',{class:'row atkc-wmrow',style:'gap:6px;flex-wrap:wrap;align-items:center'}, out) : null;
   },
   /* ศัตรู (คนละฝั่ง pc กับ npc) ที่ยืนติดหมากนี้ */
@@ -47981,11 +48018,11 @@ function suParseCost(cost){
 }
 const SU_RES = {mp: 'MP', san: 'Sanity', hp: 'HP'};
 /* ประเภทของทักษะบอก Action ที่ใช้ (ไฟล์แกน: เทิร์นละ 1 Swift 1 Basic 1 Cast · Reaction และ Free Action ไม่เสีย Action · Passive ทำงานตลอด)
- * "AP / Free Action [คอมโบ]" จ่าย AP ช่องใดก็ได้ · ทักษะที่ใช้เวลาเป็นนาทีหรือชั่วโมง หรือเขียนว่านอกการต่อสู้ ไม่หัก Action ในฉากต่อสู้ */
+ * "AP / Free Action [คอมโบ]" จ่าย AP ช่องใดก็ได้ รวม Swift (v1.36 คำเคาะ Q5-01) ค่าตั้งต้นเป็น Basic · ทักษะที่ใช้เวลาเป็นนาทีหรือชั่วโมง หรือเขียนว่านอกการต่อสู้ ไม่หัก Action ในฉากต่อสู้ */
 function suActKinds(type){
   const s = String(type || ''); const out = [];
   const long = /นอกการต่อสู้|ระหว่างการพัก|ระหว่างพัก|ช่วงพัก|Downtime|ตลอดทั้งคืน/.test(s) || /ใช้เวลา(?:นาน)?\s*\d+\s*(?:นาที|ชั่วโมง)|\(\d+\s*นาที\)/.test(s);
-  if (/^\s*AP\b/.test(s)) out.push('b', 'c');
+  if (/^\s*AP\b/.test(s)) out.push('b', 'c', 's');
   if (/Swift/i.test(s)) out.push('s'); if (/Basic\s*Actio/i.test(s)) out.push('b'); if (/\bCast\b/i.test(s)) out.push('c');
   if (!out.length && /^\s*Action\b/.test(s)) out.push('b');
   const reaction = /Reaction/i.test(s); const passive = !out.length && !reaction && /Passive|Trait/i.test(s);
@@ -48198,7 +48235,7 @@ const SkillUse = {
     const c = Combat.charOf(t); if (this.limitUsed(t, c, st)) out.block = `${this.label(st)} ใช้ได้ 1 ครั้ง${this.limitText(st.limit)} และใช้ไปแล้ว`;
     if (!enc) return out;
     const ak = st.ak; const myTurn = Act.isTurn(t, r); const react = !!(st.extra && st.extra.react); const gm = Table.isGM() || Table.localMode;
-    if (!st.sk){ out.opts = [['free', 'ไม่ใช้ Action'], ['s', ACT_DEF[Act.kindFor(t, 's')].full], ['b', ACT_DEF[Act.kindFor(t, 'b')].full], ['c', ACT_DEF[Act.kindFor(t, 'c')].full]]; out.kind = st.act === 'auto' ? 'free' : st.act; }
+    if (!st.sk){ out.opts = [['free', 'ไม่ใช้ Action']]; for (const k of (Act.base(t).a != null ? ['b', 's'] : ['s', 'b', 'c'])){ const kk = Act.kindFor(t, k); if (!out.opts.some(o=>o[1] === ACT_DEF[kk].full)) out.opts.push([k, ACT_DEF[kk].full]); } /* v1.36: NPC แบบ AP เห็นตัวเลือก Action Point ข้อเดียว */ out.kind = st.act === 'auto' ? 'free' : st.act; }
     else if (ak.passive){ out.note = 'ทักษะติดตัว ไม่ใช้ Action'; return out; }
     else if (ak.long){ out.note = 'ทักษะนี้ใช้เวลานานกว่าหนึ่งเทิร์นหรือใช้นอกการต่อสู้ ระบบไม่หัก Action'; return out; }
     else {
@@ -50237,7 +50274,7 @@ const POLICY_NOTICE = { on:'7 ธันวาคม 2026', effective:'14 ธั�
   lines:[
     'โหมดออนไลน์ต้องเข้าสู่ระบบด้วย Google ทุกเครื่อง เว็บไม่มีการเข้าแบบนิรนามอีก (มีผลแล้ว)',
     'เว็บเลิกถามที่อยู่ไอพีของผู้ใช้จากบริการภายนอก (มีผลแล้ว)',
-    'ผู้พัฒนาอาจเก็บสำเนาสำรองของฐานข้อมูลไว้ในเครื่องของผู้พัฒนา เพื่อกู้ตัวละครหรือห้องเมื่อข้อมูลเสียหาย ข้อมูลที่ลบไปแล้วจึงอาจค้างอยู่ในสำเนาที่ทำไว้ก่อนหน้า (มีผล 14 ธันวาคม 2026)',
+    'ผู้พัฒนาอาจเก็บสำเนาสำรองของฐานข้อมูลไว้ในเครื่องของผู้พัฒนา เพื่อกู้ตัวละครหรือห้องเมื่อข้อมูลเสียหาย สำเนาแต่ละชุดเก็บไม่เกิน 30 วันแล้วลบ ข้อมูลที่ลบไปแล้วจึงอาจค้างอยู่ในสำเนาได้ไม่เกิน 30 วัน (มีผล 14 ธันวาคม 2026)',
     'ห้องเล่นมีอายุสองวันนับจากครั้งล่าสุดที่มีคนเข้าหรือเล่น ครบสองวันแล้วไม่มีใครเข้า ห้องจะถูกลบถาวรพร้อมแชตและสำเนาชีทในห้อง ตัวละครของคุณไม่ถูกลบ (มีผล 14 ธันวาคม 2026)',
     'GM ของห้องเซฟสำเนาห้องเป็นไฟล์ลงเครื่องของตัวเองได้ และโหลดกลับเป็นห้องใหม่ได้ ไฟล์มีแชต 120 ข้อความล่าสุดและสำเนาชีทที่ผู้เล่นแชร์ไว้ในห้อง ทุกครั้งที่เซฟ ห้องมีบรรทัดแจ้งในแชต (มีผลแล้ว)',
   ] };
@@ -50266,7 +50303,7 @@ const POLICY = [
   { id:'use', title:'2. เอาข้อมูลไปทำอะไร', body:[
     'ใช้เพื่อให้เล่นเกมได้เท่านั้น: เก็บชีทไว้ให้คุณเปิดจากเครื่องไหนก็ได้ ซิงก์บอร์ดและแชตให้ทุกคนในห้องเห็นตรงกัน และบอกว่าใครออนไลน์อยู่',
     'ผู้พัฒนาอาจเปิดดูข้อมูลเพื่อแก้บั๊ก กู้ข้อมูลที่เสียหาย หรือตรวจสอบรายงานการละเมิด และจะไม่นำเนื้อหาของคุณไปเผยแพร่ที่อื่นโดยไม่ได้รับอนุญาต',
-    'สำเนาสำรอง (มีผล 14 ธันวาคม 2026): ผู้พัฒนาอาจดาวน์โหลดสำเนาของฐานข้อมูลเก็บไว้ในเครื่องของผู้พัฒนา เพื่อกู้ตัวละครหรือห้องเมื่อข้อมูลเสียหาย สำเนานี้ไม่ส่งต่อให้ใคร ข้อมูลที่คุณลบไปแล้วอาจยังอยู่ในสำเนาที่ทำไว้ก่อนหน้า จนกว่าสำเนานั้นจะถูกลบ',
+    'สำเนาสำรอง (มีผล 14 ธันวาคม 2026): ผู้พัฒนาอาจดาวน์โหลดสำเนาของฐานข้อมูลเก็บไว้ในเครื่องของผู้พัฒนา เพื่อกู้ตัวละครหรือห้องเมื่อข้อมูลเสียหาย สำเนานี้ไม่ส่งต่อให้ใคร ผู้พัฒนาเก็บสำเนาแต่ละชุดไว้ไม่เกิน 30 วันแล้วลบ ข้อมูลที่คุณลบไปแล้วจึงอาจยังอยู่ในสำเนาที่ทำไว้ก่อนหน้าได้ไม่เกิน 30 วัน',
   ]},
   { id:'visibility', title:'3. ใครเห็นอะไร', body:[
     'ชีทตัวละครเป็นของคุณคนเดียว ไม่มีผู้เล่นคนอื่นเห็น จนกว่าคุณจะวางตัวละครลงบอร์ดในห้องใดห้องหนึ่ง เมื่อนั้นสมาชิกของห้องนั้นจะเห็นสำเนาชีท คุณเลือกได้ในชีทว่าจะให้เห็นทั้งชีท หรือเฉพาะค่าหลักอย่างชื่อ รูป วงศา HP Sanity และเกราะ เมื่อถอนหมากออกหรือห้องถูกลบ สำเนานั้นหายไปจากเว็บด้วย (สำเนาที่ติดไปกับไฟล์ห้องที่ GM เซฟไว้ก่อนหน้ายังอยู่ในเครื่องของ GM ดูย่อหน้าเซฟห้องลงเครื่องด้านล่าง)',
@@ -52365,7 +52402,8 @@ function skSubInfo(sub){ const base = skSubBase(sub); const x = SK_SUB[base] || 
 const SK_TIERS = [['Novice','เรียนเองได้','ok'],['Expert','ต้องมีครู ตำรา หรือเคยเห็นทักษะนั้นถูกใช้ต่อหน้า','warn'],['Master','ต้องมีปรมาจารย์ หรือเหตุการณ์ในเรื่อง','neg']];
 const SK_ACTS = [['cast','ร่ายเวท (Cast)'],['swift','Swift Action'],['basic','Basic Action'],['reaction','Reaction'],['passive','ติดตัว (Passive)'],['stance','กระบวนท่า (Stance)'],['other','อื่น ๆ']];
 function skActs(sk){ const t = String(sk.type||''); const out = [];
-  if (/Cast/i.test(t)) out.push('cast'); if (/Swift/i.test(t)) out.push('swift'); if (/Basic|(^|[^A-Za-z])AP([^A-Za-z]|$)/.test(t)) out.push('basic'); if (/Reaction/i.test(t)) out.push('reaction'); if (/Passive/i.test(t)) out.push('passive');
+  const ap = /(^|[^A-Za-z])AP([^A-Za-z]|$)/.test(t); // v1.36: ทักษะที่ใช้ AP จ่ายด้วย Swift Basic หรือ Cast ก็ได้ จึงขึ้นในตัวกรองทั้งสาม
+  if (/Cast/i.test(t) || ap) out.push('cast'); if (/Swift/i.test(t) || ap) out.push('swift'); if (/Basic/.test(t) || ap) out.push('basic'); if (/Reaction/i.test(t)) out.push('reaction'); if (/Passive/i.test(t)) out.push('passive');
   if (/กระบวนท่า/.test(t) || (sk.tags||[]).includes('Stance') || sk.subcategory==='Stance') out.push('stance');
   if (!out.length) out.push('other'); return out; }
 const SK_TIER_ORDER = {Novice:0, Expert:1, Master:2};
