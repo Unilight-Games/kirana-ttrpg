@@ -2640,6 +2640,39 @@ body.on-tutor .updbar{display:none}
 "th": "",
 "text": "Swift Action ที่ได้รับนอกจังหวะปกติจากผลของกติกาหรือความสามารถ (เช่นจาก Perfect Parry และ Perfect Evade) ต้องใช้งานทันทีที่ได้รับ หากไม่ใช้จะหายไป ตัวละครหนึ่งตัวใช้ Instant Action ได้เพียงรอบละครั้ง",
 "cat": "ศัพท์กฎ (Terminology)"
+},
+"กระหายคม": {
+"th": "เงื่อนไขพิเศษ",
+"text": "ผู้ที่มีความสามารถที่ระบุว่า [กระหายคม] อย่างน้อย 1 อย่าง สามารถสะสม แต้มคม (Edge Stack) ได้สูงสุด 3 แต้ม · ได้รับ 1 แต้ม เมื่อการโจมตีหรือทักษะของคุณทำให้ศัตรูเสีย HP (1 ครั้งต่อเทิร์นของคุณ) · ได้รับ 1 แต้ม เมื่อ Bleeding ที่คุณสร้างทำให้ศัตรูเสีย HP (1 ครั้งต่อรอบการเล่น) · เมื่อจบเทิร์นของคุณ หากคุณไม่ได้รับแต้มคมเลยตั้งแต่จบเทิร์นก่อน จะเสีย 1 แต้ม · เมื่อมีครบ 3 แต้ม จะนับว่า คมเต็ม และความสามารถที่ระบุไว้จะได้ผลเพิ่มเติม · แต้มคมทั้งหมดหายไปเมื่อจบการต่อสู้",
+"cat": "ศัพท์ระบบ"
+},
+"แต้มคม": {
+"th": "Edge Stack",
+"text": "แต้มที่ผู้มีทักษะ [กระหายคม] สะสมได้สูงสุด 3 แต้ม ได้จากการทำให้ศัตรูเสีย HP (1 ครั้งต่อเทิร์นของคุณ) และจาก Bleeding ที่คุณสร้าง (1 ครั้งต่อรอบการเล่น) จบเทิร์นโดยไม่ได้แต้มเลยเสีย 1 แต้ม หายไปเมื่อจบการต่อสู้",
+"cat": "ศัพท์ระบบ"
+},
+"คมเต็ม": {
+"th": "แต้มคมครบ 3",
+"text": "สถานะของผู้ที่มีแต้มคมครบ 3 แต้ม ทักษะ [กระหายคม] ได้ผลเพิ่มเติมตามที่เขียนไว้ และใช้คมปิดม่านได้",
+"cat": "ศัพท์ระบบ"
+},
+"แผลค้าง": {
+"th": "ความเสียหายที่เลื่อนไว้",
+"text": "ความเสียหายที่ทักษะนองเลือดเลื่อนออกไป เมื่อจบเทิร์นถัดไปของผู้ใช้ จะเสีย HP เท่ากับแผลค้างที่เหลือ ลดด้วยเกราะหรือ Temporary HP ไม่ได้",
+"cat": "ศัพท์ระบบ"
+},
+"รอยเขี้ยว": {
+"th": "Fang Mark",
+"text": "รอยที่ Range Attack หรือ Sorcery ของผู้มีรอยเขี้ยวจารึกทิ้งไว้บนเป้าหมาย ครบ 3 รอยแล้วเป้าหมายได้รับ 1d6 Necrotic Damage โดยไม่ถูกหักเกราะ ติด Slowed และผู้ใช้ได้ฝูงค้างคาวเลือด 1 ตัว",
+"cat": "ศัพท์ระบบ",
+"notBefore": [
+"จารึก"
+]
+},
+"ฝูงค้างคาวเลือด": {
+"th": "Blood Bats",
+"text": "ค้างคาวที่ปั้นจากเลือด สะสมจากรอยเขี้ยวจารึกได้สูงสุด 6 ตัว เพิ่มการฟื้นฟูของกรงเล็บโลหิตและจำนวนค้างคาวของราตรีปีกเงียบ หายไปเมื่อพักยาวหรือร่ายราตรีปีกเงียบ",
+"cat": "ศัพท์ระบบ"
 }
 },
 "kins": [
@@ -8274,6 +8307,89 @@ body.on-tutor .updbar{display:none}
 ]
 },
 {
+"category": "Sorcery",
+"subcategory": "Blood Sorcery",
+"branch": null,
+"extra": [
+"* เป้าหมายได้รับ 1d6 Necrotic Damage โดยไม่ถูกหักเกราะ และติด Slowed จนจบเทิร์นถัดไปของเป้าหมาย",
+"* คุณได้รับ ฝูงค้างคาวเลือด 1 ตัว (สูงสุด 6 ตัว หายไปเมื่อทำการพักยาว)",
+"* เป้าหมายนั้นรับรอยเขี้ยวใหม่ไม่ได้จนจบเทิร์นถัดไปของคุณ"
+],
+"tier": "Expert",
+"ip": "4 IP",
+"type": "Passive",
+"flavor": "เลือดจำทางกลับไปหาคนที่เคยกัดมันได้เสมอ",
+"effect": "เมื่อ Range Attack หรือ Sorcery ของคุณทำให้เป้าหมายเสีย HP เป้าหมายจะได้รับ รอยเขี้ยว (Fang Mark) 1 รอย (ไม่เกิน 1 รอยต่อการโจมตีหรือการร่าย 1 ครั้ง) Melee Attack ไม่สร้างรอยเขี้ยว เมื่อครบ 3 รอย ให้ลบรอยทั้งหมดแล้วเกิดผลดังนี้:",
+"nameEn": "Etched Fang",
+"nameTh": "รอยเขี้ยวจารึก",
+"ipCost": 4,
+"tags": [
+"Passive"
+]
+},
+{
+"category": "Sorcery",
+"subcategory": "Blood Sorcery",
+"branch": null,
+"extra": [
+"* คืนรัง (Reaction, 1 ครั้งต่อการร่าย): จนกว่าจะถึงเริ่มต้นเทิร์นถัดไปของคุณ เมื่อคุณตกเป็นเป้าของการโจมตี คุณสามารถประกาศก่อนที่ผู้โจมตีจะทอย เพื่อกลับไปยังจุดเดิมที่จากมา หากจุดนั้นยังว่างอยู่ การโจมตีนั้นจะพลาดเป้า ใช้กับผลที่เป็นพื้นที่ไม่ได้"
+],
+"tier": "Expert",
+"ip": "5 IP",
+"components": "G",
+"type": "Swift Action / Reaction",
+"effect": "ร่างของคุณแตกออกเป็นฝูงค้างคาวเลือด หลุดจากสภาวะ Grappled แล้วไปรวมร่างที่จุดว่างซึ่งคุณมองเห็นในระยะ 5 เมตร โดยไม่ถูกโจมตีฉวยโอกาส ฝูงลอดช่องแคบได้แต่ผ่านผนังทึบไม่ได้",
+"cost": "4 MP",
+"nameEn": "Sanguine Scatter",
+"nameTh": "สลายฝูงโลหิต",
+"ipCost": 5,
+"tags": [
+"Reaction"
+]
+},
+{
+"category": "Sorcery",
+"subcategory": "Blood Sorcery",
+"branch": null,
+"extra": [],
+"tier": "Expert",
+"ip": "4 IP",
+"components": "G",
+"type": "Cast",
+"flavor": "เลือดจากปลายนิ้วยืดออกเป็นใบมีดโค้ง แล้วไหลกลับมาพร้อมเลือดของคนอื่น",
+"effect": "ทำ Range Attack ใส่เป้าหมาย 1 ตนในระยะ 10 เมตร สร้างความเสียหาย 1d6 + INF Mod. Slashing Damage หากเป้าหมายมี HP ไม่เกินครึ่งหนึ่งของ Max HP จะเพิ่มความเสียหายอีก 1d6 หากเวทนี้ทำให้ HP ของสิ่งมีชีวิตที่มีเลือดเหลือ 0 คุณจะฟื้นฟู 1d3 HP และหากเป้าหมายเป็นศัตรูในการต่อสู้ จะฟื้นฟูเพิ่มเท่ากับจำนวน ฝูงค้างคาวเลือด ที่คุณมี",
+"cost": "3 HP",
+"nameEn": "Crimson Talon",
+"nameTh": "กรงเล็บโลหิต",
+"ipCost": 4,
+"tags": [
+"Cast"
+]
+},
+{
+"category": "Sorcery",
+"subcategory": "Blood Sorcery",
+"branch": null,
+"extra": [
+"* ล้มเหลว: ได้รับ 1 Necrotic Damage ต่อค้างคาว 1 ตัว และติด Silenced จนจบเทิร์นถัดไปของเป้าหมาย",
+"* สำเร็จ: ได้รับความเสียหายครึ่งหนึ่ง (ปัดลง) และไม่ติด Silenced",
+"* ให้รวมความเสียหายของค้างคาวทั้งหมดต่อเป้าหมายก่อน แล้วจึงหักเกราะลำตัว 1 ครั้ง",
+"* การร่ายนี้จะทำให้ฝูงค้างคาวเลือดหมดไป ส่วนตัวที่ได้รับจากผลของการร่ายครั้งนี้ยังอยู่"
+],
+"tier": "Master",
+"ip": "8 IP",
+"components": "G F",
+"type": "Cast, ใช้ได้ 1 ครั้งต่อการต่อสู้",
+"effect": "ปล่อยค้างคาวเลือด 8 ตัว + ฝูงค้างคาวเลือดที่คุณมี (สูงสุด 14 ตัว) แบ่งให้ศัตรูที่คุณมองเห็นในระยะ 10 เมตรได้ตามต้องการ แต่ไม่เกิน 8 ตัวต่อเป้าหมาย เป้าหมายแต่ละตนทอย AGI Saving Throw (DC = 8 + INF Mod. ของคุณ)",
+"cost": "2 Sanity",
+"nameEn": "Night of Hushed Wings",
+"nameTh": "ราตรีปีกเงียบ",
+"ipCost": 8,
+"tags": [
+"Cast"
+]
+},
+{
 "category": "Martial",
 "subcategory": "Unarmed & Melee Skills",
 "branch": null,
@@ -9312,6 +9428,81 @@ body.on-tutor .updbar{display:none}
 "tags": [
 "Cast"
 ]
+},
+{
+"category": "Martial",
+"subcategory": "Special Skills",
+"branch": null,
+"extra": [
+"* คมเต็ม: มีดที่ป้องกันไม่สำเร็จจะทำให้ติด Slowed จนจบเทิร์นถัดไปของเป้าหมาย และหากเป้าหมายมี HP เกินครึ่งหนึ่งของ Max HP จะติด Bleeding เพิ่มอีก 1 หน่วย"
+],
+"ip": "3 IP",
+"type": "Basic Action [กระหายคม]",
+"condition": "ต้องมีอาวุธมีคมที่มีคุณสมบัติ Throwable เช่น มีดพราน 1 ถึง 2 เล่มที่หยิบใช้ได้ทันที",
+"flavor": "คมหยักถูกลับมาเพื่อเกี่ยวเนื้อตอนที่ถูกดึงออก",
+"effect": "ขว้างมีดได้สูงสุด 2 เล่ม ใส่เป้าหมายเดียวหรือคนละเป้าหมายในเขตปะทะหรือเขตใกล้เคียง ทอย Range Attack แยกกันทุกเล่ม มีดแต่ละเล่มที่เป้าหมายป้องกันไม่สำเร็จจะทำให้ติด 1 Bleeding + Bleeding จากสถานะ Rip โดยไม่ทำความเสียหายจากอาวุธ ไม่บวก Sight และไม่ลด Toughness มีดที่ขว้างแล้วจะตกอยู่ในเขตของเป้าหมาย",
+"nameEn": "Sawtooth Knives",
+"nameTh": "มีดคมเลื่อย",
+"ipCost": 3,
+"tags": []
+},
+{
+"category": "Martial",
+"subcategory": "Special Skills",
+"branch": null,
+"extra": [
+"* คมเต็ม: หลังจากพุ่งจบ คุณสามารถพุ่งย้อนกลับทางเดิมได้ทันที ศัตรูบนเส้นทางต้องทอยป้องกันอีกครั้ง"
+],
+"ip": "5 IP",
+"type": "Cast [กระหายคม]",
+"condition": "ต้องถืออาวุธที่มีคุณสมบัติ Rip",
+"flavor": "คุณฟาดฟันผ่านแถวศัตรูไปแล้ว ก่อนที่คนแรกจะรู้ตัวว่าโดนฟันเสียอีก",
+"effect": "พุ่งเป็นเส้นตรงได้สูงสุด 5 เมตร สามารถผ่านช่องที่มีศัตรูได้ และไม่ถูกโจมตีฉวยโอกาส (Attack of Opportunity) ศัตรูทุกตัวบนเส้นทางต้องทอย Reflex Saving Throw (DC = 8 + Sight ของคุณ) หากล้มเหลวจะได้รับความเสียหายจากอาวุธ + Might ที่ลำตัว และติด Corrode 1 จนจบเทิร์นถัดไปของคุณ (Corrode จากทักษะนี้ไม่ซ้อนกัน) หากสำเร็จจะไม่ได้รับผลใด",
+"cost": "4 MP",
+"nameEn": "Carving Waltz",
+"nameTh": "ระบำเชือดผ่าน",
+"ipCost": 5,
+"tags": [
+"Cast"
+]
+},
+{
+"category": "Martial",
+"subcategory": "Special Skills",
+"branch": null,
+"extra": [
+"* เลื่อนจ่าย (Reaction, 1 ครั้งต่อรอบการเล่น): เมื่อคุณกำลังจะเสีย HP จากการโจมตี หลังหักเกราะแล้ว ให้ย้ายความเสียหายได้สูงสุด 3 หน่วยไปเป็นแผลค้าง (Toughness ยังลดตามปกติ) ส่วนความเสียหายจากสภาวะ เช่น Bleeding เลื่อนจ่ายไม่ได้",
+"* ล้างหนี้ (Swift Action): ลดแผลค้างลงครึ่งหนึ่ง (ปัดขึ้น) ใช้ได้ 1 ครั้งต่อเทิร์น",
+"* เมื่อจบเทิร์นถัดไปของคุณ คุณจะเสีย HP เท่ากับแผลค้างที่เหลือ ความเสียหายนี้ลดด้วยเกราะหรือ Temporary HP ไม่ได้ และเลื่อนจ่ายซ้ำไม่ได้",
+"* คมเต็ม: ย้ายความเสียหายได้สูงสุด 5 หน่วย"
+],
+"ip": "3 IP",
+"type": "Reaction / Swift Action [กระหายคม]",
+"flavor": "ร่างกายแบกรับหนี้ไว้ก่อน แล้วค่อยมาทวงทีหลัง",
+"effect": "คุณเลื่อนความเสียหายที่ได้รับออกไปเป็น แผลค้าง แล้วจ่ายทีหลัง มีผลดังนี้:",
+"nameEn": "Carnage",
+"nameTh": "นองเลือด",
+"ipCost": 3,
+"tags": [
+"Reaction"
+]
+},
+{
+"category": "Martial",
+"subcategory": "Special Skills",
+"branch": null,
+"extra": [
+"* ใช้ซ้ำ: หากการโจมตีนี้ทำให้ HP ของเป้าหมายเหลือ 0 คุณจะได้รับแต้มคมคืน 3 แต้ม และสามารถจ่าย 1 AP เพื่อใช้สกิลนี้ซ้ำกับเป้าหมายอื่นได้"
+],
+"ip": "7 IP",
+"type": "Basic Action [กระหายคม]",
+"condition": "ต้องอยู่ในสถานะคมเต็ม",
+"effect": "กระโจนเข้าหาเป้าหมาย 1 ตนในระยะ 5 เมตร โดยไม่ถูกโจมตีฉวยโอกาส แล้วทำ Melee Attack 1 ครั้งที่สร้างความเสียหายเพิ่มเติม 1d6 หากเป้าหมายป้องกันไม่สำเร็จ และหลังรับความเสียหายแล้วเหลือ HP ไม่เกิน Might ของคุณ + ระดับ Bleeding ของเป้าหมาย (สูงสุด 8) HP ของเป้าหมายจะเหลือ 0 ทันที และเข้าสู่สภาวะใกล้ตายตามกฎปกติ",
+"cost": "แต้มคม (Edge Stack) ทั้งหมด (จ่ายก่อนทอย และเสียไปแม้โจมตีพลาด)",
+"nameEn": "Curtain Cut",
+"nameTh": "คมปิดม่าน",
+"ipCost": 7,
+"tags": []
 },
 {
 "category": "Trick",
@@ -41669,7 +41860,7 @@ let FB = null;
 /* ===== v1.33 เลขรุ่นของเว็บ =====
  * roster/site.latest = รุ่นล่าสุดที่ปล่อย · roster/site.min = รุ่นต่ำสุดที่ยังใช้ได้ (ผู้พัฒนาตั้งจากหน้าผู้พัฒนา)
  * ทุกเครื่องอ่านสมุดลงชื่อนาทีละครั้งอยู่แล้ว จึงรู้ว่ามีรุ่นใหม่โดยไม่เสียการอ่านเพิ่ม · เก่ากว่า latest ขึ้นแถบให้รีเฟรช · เก่ากว่า min บังทั้งจอจนกว่าจะรีเฟรช */
-const APP_VERSION = '1.37.0';
+const APP_VERSION = '1.38.0';
 function cmpVer(a, b){ const pa = String(a||'0').split('.').map(x=>parseInt(x,10)||0), pb = String(b||'0').split('.').map(x=>parseInt(x,10)||0); for (let i = 0; i < Math.max(pa.length, pb.length); i++){ const d = (pa[i]||0) - (pb[i]||0); if (d) return d < 0 ? -1 : 1; } return 0; }
 let verShown = '';
 function versionCheck(latest, min){
@@ -46286,7 +46477,7 @@ const Act = {
     for (const x of this.group(r, t)){ delete x.ow; delete x.tactic; const lines = []; this.expire(r, x, 'start', lines);
       if (typeof Feats !== 'undefined'){ const gone = Feats.buffEnd(x, 'turn'); if (gone.length) lines.push(`ผลของ ${gone.join(', ')} สิ้นสุด`); } // v1.32: บัฟที่มีผลจนถึงเทิร์นถัดไปของผู้ใช้
       const cs = x.conds || []; const bl = cs.find(c=>c.id === 'Bleeding'); const bu = cs.find(c=>c.id === 'Burning');
-      if (bl){ const lv = Math.max(1, Math.min(99, cbInt(bl.lv, 1))); const deep = cs.some(c=>c.id === 'Deepwound'); this.hurt(x, lv * (deep ? 2 : 1), 'Physical', lines, `🩸 Bleeding ${lv}${deep ? ' (Deepwound ×2)' : ''}`);
+      if (bl){ const lv = Math.max(1, Math.min(99, cbInt(bl.lv, 1))); const deep = cs.some(c=>c.id === 'Deepwound'); this.hurt(x, lv * (deep ? 2 : 1), 'Physical', lines, `🩸 Bleeding ${lv}${deep ? ' (Deepwound ×2)' : ''}`); Sig.onBleed(r, x, bl.by, lines);
         const nlv = Math.floor(lv / 2); if (nlv <= 0){ x.conds = (x.conds || []).filter(c=>c !== bl); lines.push('Bleeding หมดระดับ'); } else { bl.lv = nlv; lines.push(`Bleeding เหลือระดับ ${nlv}`); } }
       if (bu){ const lv = Math.max(1, Math.min(99, cbInt(bu.lv, 1))); const add = Math.floor(Math.max(0, cbInt(x.hpMax)) / 10); this.hurt(x, lv + add, 'Fire', lines, `🔥 Burning ${lv}${add ? ` บวก ${add} จาก Max HP ${cbInt(x.hpMax)}` : ''}`); }
       const sole = (x.used || {})['sticky:sole']; // ติดไว้ตอน HP ลดต่ำกว่าครึ่งครั้งแรกของการต่อสู้ (combat.js) มีผลตั้งแต่เทิร์นถัดจากนั้น
@@ -46299,7 +46490,7 @@ const Act = {
     if (!t) return; const hd = this.holder(t); const acts = this.usedCount(t);
     for (const x of this.group(r, t)){ const lines = []; const po = (x.conds || []).find(c=>c.id === 'Poisoned');
       if (po){ const lv = Math.max(1, Math.min(99, cbInt(po.lv, 1))); if (acts > 0) this.hurt(x, lv * acts, 'Poison', lines, `☠️ Poisoned ${lv} คูณ ${acts} Action ที่ใช้ในเทิร์นนี้`); else lines.push(`Poisoned ${lv}: เทิร์นนี้ไม่ได้ใช้ Action จึงไม่เสีย HP จากพิษ`); lines.push('ทอย VIT Saving Throw (DC 10) ผ่านแล้วหายจากพิษ'); }
-      this.expire(r, x, 'end', lines);
+      this.expire(r, x, 'end', lines); Sig.endTurn(r, x, lines); // v1.38
       if (cbInt(this.st(t).f.mv) > 0) delete x.still; else x.still = 1; // ไม่ได้ Maneuver ในเทิร์นนี้: ใช้กับ Patient Ambush Way of the Sun และ Stand Behind Me
       if (lines.length) Table.post({kind: 'sys', who: '', text: `จบเทิร์นของ ${x.name}: ${lines.join(' · ')}`, gmOnly: !!x.hidden}); }
     if (hd.act && typeof hd.act === 'object') hd.act.x = {};
@@ -46356,7 +46547,7 @@ const Act = {
   /* อายุตั้งต้นของสภาวะที่ระบบใส่ให้จากผลโจมตีหรือทักษะ (ไฟล์แกน: Stunned Unbalanced Deepwound สิ้นสุดเมื่อจบเทิร์นถัดไปของผู้ติด) */
   defaultEnds(t, id){ const r = Table.room; if (!this.on(r) || !['Stunned', 'Unbalanced', 'Deepwound'].includes(id)) return null; return {on: 'end', n: this.isTurn(t, r) ? 2 : 1}; },
   /* ล้างช่อง Action และธงชั่วคราวของความสามารถ (เริ่มทอย Initiative หรือจบการต่อสู้) · จิตอาฆาตกับกระบวนท่าไม่ได้ล้างที่นี่ */
-  clearAll(r){ for (const t of (r && r.tokens) || []) for (const k of ['act', 'ow', 'rof', 'iflame', 'missed', 'bmps', 'boto', 'tactic', 'fabs', 'still', 'ablaze', 'pd', 'rhythm', 'buff', 'ia', 'wmf']) delete t[k];
+  clearAll(r){ for (const t of (r && r.tokens) || []) for (const k of ['act', 'ow', 'rof', 'iflame', 'missed', 'bmps', 'boto', 'tactic', 'fabs', 'still', 'ablaze', 'pd', 'rhythm', 'buff', 'ia', 'wmf', ...SIG_CLEAR]) delete t[k];
     for (const t of (r && r.tokens) || []) if (Array.isArray(t.conds) && t.conds.some(c=>c && c.id === 'Electro Stack')) t.conds = t.conds.filter(c=>!(c && c.id === 'Electro Stack')); /* v1.34: Electro Stack หายเมื่อการต่อสู้จบลง */ },
   /* GM กดเทิร์นถัดไป: จบเทิร์นของหมากเดิม เริ่มเทิร์นของหมากใหม่ */
   onAdvance(r, prevId, nextId){ const find = (id)=>(r.tokens || []).find(x=>x.id === id) || null; this.endTurn(r, find(prevId)); this.startTurn(r, find(nextId)); },
@@ -47193,7 +47384,7 @@ const Combat = {
     const fc = (preset && preset.focus) ? (['precise', 'nl', 'tech'].includes(preset.focus) ? preset.focus : 'precise') : '';
     this.comp = {a: a.id, t: (tid && tid !== a.id) ? tid : null, wi: 0, off: {}, feat: {}, advX: false, disX: false, perfectX: false, dice: 2, cvX: 0, focus: fc, aim: 'torso', act: (preset && ['s', 'b', 'c', 'free'].includes(preset.act)) ? preset.act : 'auto', force: false, statOv: '', hideName: !!a.hidden, far: false, cname: '', remember: false, preset};
     this.syncWeapon(true);
-    if (preset && preset.pick){ const key = cbBaseName(preset.pick); const i = this.comp.list.findIndex(x=>cbBaseName(x.name) === key); if (i >= 0){ this.comp.wi = i; this.syncWeapon(); } }
+    if (preset && preset.pick){ const key = cbBaseName(preset.pick); const i = this.comp.list.findIndex(x=>cbBaseName(x.name) === key); if (i >= 0){ this.comp.wi = i; this.syncWeapon(); if (preset.wound && preset.mode) this.setMode(preset.mode); /* v1.38: มีดคมเลื่อยเป็นการขว้างเสมอ */ } }
     document.body.classList.add('cb-picking'); this.drawComposer();
   },
   closeComposer(){ const had = !!this.comp; this.comp = null; if (!(typeof SkillUse !== 'undefined' && SkillUse.pick)) document.body.classList.remove('cb-picking'); const el = document.getElementById('atkc'); if (el) el.remove(); if (had && Table.room) setTimeout(()=>this.checkPrompts(), 60); },
@@ -47238,11 +47429,12 @@ const Combat = {
     const isOn = (x)=> s.off[x.key] === undefined ? x.def !== false : !s.off[x.key];
     let reasons = this.atkReasons(r, a, t, w, s.mode).map(x=>Object.assign(x, {on: isOn(x)}));
     const hidden = reasons.some(x=>(x.key === 'ahid' || x.key === 'ainvisp') && x.on); // โจมตีจากการซ่อนตัว (รวม Invisible ที่นับว่าซ่อนตัวอยู่)
-    const statKind = s.statOv || cbStatKind(w, s.mode);
+    const statKind = (s.preset && s.preset.wound) ? 'none' : (s.statOv || cbStatKind(w, s.mode)); /* v1.38: มีดคมเลื่อยไม่บวก Sight */
     const shield = !!(c && c.equip && c.equip.shield && String(c.equip.shield.name || '').trim());
     const fb = Feats.build(a, FEAT_ATK, {r, a, t, w, mode: s.mode, statKind, dtype: s.dtype, focus, cells, enc, myTurn, hidden, allies: this.alliesNear(r, a).length, shield, again: (s.preset && s.preset.again) || null}, s.feat);
     const E = cbMergeEff(fb.opts.filter(p=>p.on));
     if (s.preset && Array.isArray(s.preset.dmgDice)) for (const e of s.preset.dmgDice.slice(0, 2)) if (cbExprOk(e)) E.dmgDice.push(String(e)); // ความเสียหายเพิ่มเติมที่ข้อความทักษะให้ทุกครั้งที่โดน (ลิ่มอัคคี +1d3)
+    if (s.preset && s.preset.halfDice && t && cbInt(t.hpMax) > 0 && cbInt(t.hp) * 2 <= cbInt(t.hpMax)) E.dmgDice.push(s.preset.halfDice); // v1.38: กรงเล็บโลหิต เป้าเหลือ HP ไม่เกินครึ่ง
     if (s.wopt && w.disOpt) reasons.push({key: 'wopt', kind: 'dis', label: 'เทคนิคของอาวุธ: เลือกโจมตีด้วย Disadvantage', on: true, fixed: true});
     if (E.noStr) reasons = reasons.filter(x=>x.key !== 'str' && x.key !== 'strq');
     if (E.noCover) reasons = reasons.filter(x=>x.key !== 'cover');
@@ -47425,7 +47617,7 @@ const Combat = {
     const flow = {v: 2, type: 'attack', a: {id: a.id, name: who, kind: a.kind}, t: {id: t.id, name: t.name, kind: t.kind}, mode: s.mode, cells, m: cells * CELL_M, focus: focus || null,
       w: {name: wname, dmg: s.dmg, dtype: s.dtype, physical: cbIsPhysical(s.dtype), stat: statKind === 'none' ? 0 : statVal, statKind, bonus: (s.bonus || 0) + E.dmg + cur.dmgAdd, mul: E.mul, dmgMul: cur.dmgMul, dmgDice: E.dmgDice.slice(0, 4), hpDice: E.hpDice.slice(0, 4), perfectDmg: E.perfectDmg,
         toughX: (s.toughX || 0) + E.tough, toughDice: E.toughDice.slice(0, 2), toughPerfect: w.toughPerfect || 0, toughArmored: w.broken ? 0 : (w.toughArmored || 0), sharpnel: s.props.sharpnel || 0, rip: (!!s.props.rip || E.rip) && !w.broken, ap: !!s.props.ap || E.ap, gb: !!s.props.gb || E.gb, gbAbove: (!s.props.gb && !E.gb && !w.broken && w.gbAbove != null) ? cbInt(w.gbAbove) : null, impact, impactX: !!impactX, impactOnPerfect: E.impactOnPerfect,
-        headshot: !!s.props.headshot, impale: !!s.props.impale, nonLethal, ignoreArmor: cbInt(w.ignoreArmor) + E.ignoreArmor, perfectOn: [...new Set(E.perfectOn)].slice(0, 4), noDmg: E.noDmgCond ? {id: E.noDmgCond.id, ends: E.noDmgCond.ends || null} : null, hits: rules,
+        headshot: !!s.props.headshot, impale: !!s.props.impale, nonLethal, ignoreArmor: cbInt(w.ignoreArmor) + E.ignoreArmor, perfectOn: [...new Set(E.perfectOn)].slice(0, 4), sig: (s.preset && s.preset.sig) || null, wound: (s.preset && s.preset.wound) ? {full: !!s.preset.wound.full} : null, noDmg: E.noDmgCond ? {id: E.noDmgCond.id, ends: E.noDmgCond.ends || null} : null, hits: rules,
         conds: (w.conds || []).filter(x=>!ruled.has(x.id)).slice(0, 6), halve: !!w.halve, broken: !!w.broken, skill: (s.preset && s.preset.skill) || null, defDis: sheathOn ? 'แทงจากฝัก' : null},
       perfect: !!perfect, reasons: reasons.filter(x=>x.on).map(x=>x.label).slice(0, 10), feats: fb.opts.filter(p=>p.on).map(p=>String(p.label).slice(0, 180)).slice(0, 10), adj: adj.slice(0, 8), acts, notes: [...(w.modeNote ? [`${cbShortName(w.name)} (${w.modeLabel}): ${w.modeNote}`] : []), ...E.notes].slice(0, 4), cvParts};
     const part = loc; const label = `โจมตี ${t.name} ด้วย ${wname}` + (focus === 'precise' ? ` · เล็ง${partLabel(part)}` : (part ? ` · เลือก${partLabel(part)}` : '')) + (nonLethal ? ' · Non-Lethal' : focus === 'tech' ? ' · Focus เทคนิคอาวุธ' : '');
@@ -47454,7 +47646,8 @@ const Combat = {
       const av = attackVerdict(rr, {cvMod, loc: part});
       Table.post({kind: 'roll', fixedId: id, who, text: label, roll: {dice: rr.dice, kept: rr.kept, keptIdx: rr.keptIdx, sum: rr.sum, crit: null, double: rr.double, mode, chosen: !!rr.chosen}, mod: cvMod, pm: 0, total: av.cv, judge: {cls: av.cls, text: av.text}, atk: {sum: av.sum, cv: av.cv, part: av.part || null, precise: av.precise, cvMod, pick: n > 2 ? 'atk' : null}, gmOnly: false, flow});
     };
-    Table.guardedRoll(who, async ()=>{ this.closeComposer(); const notes = pre(); await run();
+    Table.guardedRoll(who, async ()=>{ const again = (s.preset && cbInt(s.preset.more) > 0) ? Object.assign({}, s.preset, {more: 0, pick: w.name, skNote: String(s.preset.skNote || '').replace('เล่มที่ 1', 'เล่มที่ 2')}) : null; this.closeComposer(); const notes = pre(); await run();
+      if (again) setTimeout(()=>{ if (!this.comp && this.tok(a.id)) this.openAttack(a.id, t.id, again); }, 80); // v1.38: มีดคมเลื่อยเล่มที่สอง ยกเลิกหรือเปลี่ยนเป้าได้
       // ไฟล์แกน: Hidden และ Invisible สิ้นสุดเมื่อตัวละครทำการโจมตี (ไม่ว่าผู้เล่นจะติ๊กเหตุของ Advantage ไว้หรือไม่) · หมากที่ GM กดซ่อนไว้ถูกเปิดเผยเมื่อนับเป็นการโจมตีจากการซ่อนตัว
       for (const idc of ['Hidden', 'Invisible']){ const hc = (a.conds || []).find(x=>x.id === idc); if (hc) removeCond(a, r, hc, 'ลงมือโจมตีแล้ว'); }
       if (reasons.some(x=>x.on && x.key === 'ahid') && a.hidden){ a.hidden = false; Table.post({kind: 'sys', who: '', text: `${a.name} ปรากฏตัวที่ (${a.x},${a.y}) หลังลงมือโจมตีจากการซ่อนตัว`}); }
@@ -47765,6 +47958,8 @@ const Combat = {
         lines.push(`${String(o.immune).slice(0, 60)}: ${t.name} ไม่ได้รับความเสียหายจากการโจมตีครั้งนี้`);
         if (o.absorb){ const est = Math.max(0, Math.round(cbExprAvg(w.dmg) + cbInt(w.stat) * (perfect ? cbInt(w.mul, 2) : 1) + cbInt(w.bonus))); const half = Math.floor(est / 2); if (half > 0){ t.fabs = Math.min(99, half); lines.push(`ดูดกลืนไฟไว้ การโจมตีหรือเวทไฟครั้งถัดไปของ ${t.name} เพิ่ม ${half} Fire Damage (ครึ่งหนึ่งของ ${est})`); } }
         headline = 'ไม่ได้รับความเสียหาย'; floats.push({x: t.x, y: t.y, text: '0', cls: 'miss'});
+      } else if (w.wound && typeof w.wound === 'object'){
+        const lv = Sig.wound(w, a, t, part, lines, after); headline = 'โดน' + partLabel(part) + (lv ? ` · Bleeding ${lv}` : ''); floats.push({x: t.x, y: t.y, text: lv ? `Bleeding ${lv}` : '0', cls: 'dmg'});
       } else if (noDmg){
         lines.push(`ผู้โจมตีเลือกไม่ทำความเสียหาย: ${t.name} ติด ${noDmg.id} แทน`);
         after.push(()=>this.applyHitCond(t, r, a, noDmg.id, null, {ends: (noDmg.ends && (noDmg.ends.on === 'start' || noDmg.ends.on === 'end')) ? {on: noDmg.ends.on, n: Math.max(1, Math.min(9, cbInt(noDmg.ends.n, 1)))} : null}));
@@ -47816,6 +48011,7 @@ const Combat = {
         headline = (perfect ? 'Perfect Strike · ' : '') + 'โดน' + partLabel(part);
         floats.push({x: t.x, y: t.y, text: dm.hpDmg > 0 ? `−${dm.hpDmg}` : '0', cls: dm.hpDmg > 0 ? 'dmg' : 'miss'});
         // ผลต่อเนื่องของ Trait และทักษะติดตัว
+        if (dm.hpDmg > 0) t.lastHurt = dm.hpDmg; if (a){ Sig.onHit(w.sig, a, t, dm, lines, after); Sig.onHurt(a, t, dm.hpDmg, {melee: f.mode === 'melee', sorcery: w.sig === 'Crimson Talon'}, lines); } // v1.38
         if (a && dm.hpDmg > 0 && a.grudge && a.grudge.id === t.id){ delete a.grudge; lines.push(`${f.a.name} ล้างแค้นสำเร็จ จิตอาฆาตสิ้นสุด`); }
         if (a && !t.grudge && Feats.has(t, 'Vengeful Spirit')){ t.grudge = {id: a.id, name: String(f.a.name).slice(0, 60)}; lines.push(`จิตอาฆาต: ${t.name} หมกมุ่นกับการล้างแค้น ${f.a.name} โจมตีเป้าอื่นติด Disadvantage จนกว่าจะทำความเสียหายใส่ผู้นั้นได้`); }
         if (o.flags && o.flags.iflame && w.dtype === 'Fire') t.iflame = 1;
@@ -48101,7 +48297,8 @@ function suParse(sk){
   const rg = /ระยะ(?:ไม่เกิน)?\s*(\d+)\s*เมตร/.exec(eff); if (rg) m.rangeM = +rg[1];
   const ar = /รัศมี\s*(\d+)\s*เมตร/.exec(eff); const sq = /(\d+)\s*x\s*(\d+)\s*เมตร/.exec(eff);
   if (ar) m.area = {r: +ar[1]}; else if (sq) m.area = {sq: +sq[1]}; else if (/รูปกรวย|\bCone\b/.test(eff)) m.area = {cone: true};
-  m.self = suSelfOnly(sk, m);
+  if (ck && typeof SIG_MECH !== 'undefined' && Object.prototype.hasOwnProperty.call(SIG_MECH, ck)) Object.assign(m, SIG_MECH[ck]); // v1.38: กลไกที่ข้อความทั่วไปอ่านไม่ได้ (sigskills.js)
+  m.self = m.self || suSelfOnly(sk, m);
   if (ck) suParse.cache.set(ck, {eff, type, m}); return m;
 }
 /* พื้นที่ของสกิลคิดเป็นจำนวนช่องจากจุดกลางออกไปแต่ละด้าน (หนึ่งช่อง 2 เมตร) */
@@ -48193,6 +48390,7 @@ const SkillUse = {
       enc ? h('button',{class:'small dock-ow' + (Act.holder(t).ow ? ' on' : ''),disabled: !!Act.holder(t).ow,title:'Overwatch (Basic Action): ตั้งท่าป้องกัน ใช้ไม่ได้ถ้า Maneuver ไปแล้วในเทิร์นนี้',onclick:()=>{ if (cbInt(Act.flag(t, 'mv')) > 0 && !(gm || Table.localMode)){ toast('เคลื่อนที่ไปแล้วในเทิร์นนี้ จึงใช้ Overwatch ไม่ได้'); return; } if (Act.manualKeepOw(t, 'b', 'Overwatch')){ Act.holder(t).ow = 1; Table.save(); } },text:'🛡 Overwatch'}) : null,
       (enc && prone) ? h('button',{class:'small dock-stand',title:'ใช้ 1 Maneuver (Swift Action) ลุกขึ้นยืน',onclick:()=>{ if (Act.manual(t, 's', 'ลุกขึ้นยืน (Maneuver)', ()=>Act.markManeuver(t))) removeCond(t, r, prone, 'ลุกขึ้นยืน'); },text:'🧍 ลุกขึ้น'}) : null,
       t.charId ? h('button',{class:'small ghost dock-sheet',onclick:()=>{ location.hash = '#sheet-' + t.charId; },text:'📜 ชีท'}) : null,
+      ...Sig.counters(t),
       t.stance ? h('span',{class:'tag prop dock-stance',title:'กระบวนท่าที่ตั้งอยู่ ผลของท่าเข้าหน้าต่างโจมตีและป้องกันเอง'}, `🥋 ${String(t.stance.th || t.stance.id).slice(0, 40)}`, h('button',{class:'cadj',title:'เลิกท่านี้',onclick:()=>{ const th = t.stance.th || t.stance.id; delete t.stance; delete t.rhythm; Table.save(); if (!t.hidden) Table.post({kind: 'sys', who: '', text: `${t.name} เลิกกระบวนท่า ${th}`}); },text:'×'})) : null));
     box.append(...cbKids(acts));
     box.append(...cbKids(h('p',{class:'dim skb-hint',text:'ลากป้ายสกิลไปปล่อยบนหมากหรือช่องบนแผนที่ หรือคลิกป้ายแล้วเลือกเป้า ทุกคนในห้องเห็นเอฟเฟกต์ · ลากหมากเพื่อเคลื่อนที่ (Swift Action)'})));
@@ -48243,7 +48441,7 @@ const SkillUse = {
   focusBar(tokId){ this.tokId = tokId; if (this.isCollapsed()) this.setCollapsed(false); Table.sel = tokId; renderTable(); setTimeout(()=>{ const el = document.querySelector('#v-table .skillbar'); if (el){ el.scrollIntoView({block: 'nearest', behavior: 'smooth'}); el.classList.add('flash'); setTimeout(()=>el.classList.remove('flash'), 1200); } }, 60); },
   /* ---------- สถานะของการใช้ทักษะหนึ่งครั้ง ---------- */
   build(t, key, cell, extra){
-    const sk = this.skillByKey(t, key); const mech = suParse(sk); const cost = suParseCost(sk ? sk.cost : ''); extra = extra || null; const c = Combat.charOf(t);
+    const sk = this.skillByKey(t, key); const mech = suParse(sk); const cost = suParseCost(sk ? sk.cost : ''); if (sk && sk.nameEn === 'Curtain Cut') cost.other = false; /* v1.38: ระบบหักแต้มคมให้เอง */ extra = extra || null; const c = Combat.charOf(t);
     const st = {tokId: t.id, key, sk, mech, cost, cell: null, targets: [], alt: 0, noPay: false, reveal: false, unhide: !!(sk && !sk.npc && !sk.synthetic && sk.category === 'Sorcery' && !mech.passive && !/Hidden|Invisible/.test(String(sk.effect || ''))), amt: cost.parts.map(p=>p.expr), extra,
       ak: suActKinds(sk ? sk.type : ''), act: 'auto', force: false, self: !!(sk && mech.self), otherTg: false, fixed: !!(extra && Array.isArray(extra.targets)), mods: {}, limit: suLimit(sk), custom: {name: '', text: '', fx: 'proj', hue: 'ritual', dmg: '', dtype: 'Fire', save: '', dc: ''}};
     st.costMods = suCostMods(t, c, sk, cost); for (const md of st.costMods) st.mods[md.id] = !!md.on;
@@ -48267,6 +48465,7 @@ const SkillUse = {
     else {
       let kinds = ak.kinds.slice(); if (st.sk.npc) kinds = st.sk.npcKind === 'a' ? ['b'] : [];
       if (st.sk.synthetic && st.sk.key === 'basic:grab' && typeof Feats !== 'undefined' && Feats.has(t, 'Primal Grappler')) kinds.push('s');
+      if (st.sk.nameEn === 'Curtain Cut' && cbInt(Act.flag(t, 'curtain')) > 0) kinds = ['b', 'c', 's']; // v1.38: ใช้ซ้ำหลังฆ่าได้ จ่าย 1 AP ชนิดใดก็ได้
       const canFree = react || ak.reaction || ak.free || ak.combo || (st.sk.npc && st.sk.npcKind === 'r') || (st.sk.synthetic && typeof Feats !== 'undefined' && Feats.has(t, 'Fist Fighter'));
       for (const k of kinds) out.opts.push([k, ACT_DEF[Act.kindFor(t, k)].full + (Act.left(t, k) > 0 ? '' : ' (ใช้ไปแล้ว)')]);
       if (canFree || gm) out.opts.push(['free', ak.combo ? 'Free Action [คอมโบ] (เป้าติดสภาวะทางกายภาพจากคุณ เทิร์นละครั้ง)' : (ak.reaction || react) ? 'Reaction (ไม่เสีย Action)' : canFree ? 'ไม่เสีย Action ตามเงื่อนไขของความสามารถ' : 'ไม่ใช้ Action (GM อนุญาต)']);
@@ -48278,6 +48477,7 @@ const SkillUse = {
       if (!out.block && out.kind !== 'free' && !myTurn && !(Act.nowLeft(t, out.kind) > 0)) out.block = `ยังไม่ถึงเทิร์นของ ${t.name} ทักษะนี้ใช้ ${ACT_DEF[Act.kindFor(t, out.kind)].full} จึงใช้ได้ในเทิร์นของตัวเอง`; // v1.32: ถือ Action ที่ต้องใช้ทันทีชนิดเดียวกัน ใช้ทักษะนอกเทิร์นได้ด้วยช่องนั้น
       if (!out.block && out.kind === 'free' && ak.combo && !ak.reaction && !react && cbInt(Act.flag(t, 'combo')) > 0 && !(typeof Feats !== 'undefined' && Feats.has(t, 'Bloodthirsty Beast Stance'))) out.block = 'ใช้ [คอมโบ] แบบ Free Action ไปแล้วในเทิร์นนี้ (ได้เทิร์นละครั้ง)';
     }
+    if (!out.block && st.sk) out.block = Sig.block(t, st, out.kind);
     const add = (k)=>{ const kk = Act.kindFor(t, k); out.need[kk] = (out.need[kk] || 0) + 1; };
     if (out.kind && out.kind !== 'free') add(out.kind);
     if (ak.focus && st.sk && !st.sk.npc){ out.focus = true; if (myTurn || !react){ add('s'); if (!out.block && cbInt(Act.flag(t, 'mv')) > 0) out.block = 'ทักษะ [เพ่งสมาธิ] ต้อง Focus ก่อนใช้ และ Focus ไม่ได้ถ้า Maneuver ไปแล้วในเทิร์นนี้'; if (!out.block && !myTurn) out.block = `ทักษะ [เพ่งสมาธิ] ต้อง Focus (Swift Action) จึงใช้ได้ในเทิร์นของตัวเอง`; } }
@@ -48295,7 +48495,7 @@ const SkillUse = {
     // v1.29 (ข้อ 10 และ 11): Reaction ที่กดจากแผงบังคับ ระบบพาไปที่การโจมตีที่เกี่ยวข้องเอง ไม่ต้องเลือกเป้า
     //   มีการโจมตีค้างใส่หมากนี้ → เปิดหน้าต่างป้องกันของการโจมตีนั้น (Reaction ที่ระบบรู้จักมีปุ่มกดครั้งเดียว อันอื่นอยู่ในรายการทักษะอื่น)
     //   เพิ่งป้องกันสำเร็จ → Reaction ที่ใช้หลังป้องกัน (ประกายแสง ไอเหมันต์ ม้วนตัวหลบ) ตั้งเป้าให้ตามผลนั้น
-    if (sk && !sk.npc && !sk.synthetic && !(extra && extra.react) && suActKinds(sk.type).reaction){
+    if (sk && !sk.npc && !sk.synthetic && sk.nameEn !== 'Carnage' && !(extra && extra.react) && suActKinds(sk.type).reaction){
       const own = (o, k)=>Object.prototype.hasOwnProperty.call(o, k); const known = own(CB_REACT, sk.nameEn), post = own(CB_REACT_POST, sk.nameEn); const pend = Combat.pendingOn(t);
       if (post){ const spec = CB_REACT_POST[sk.nameEn]; const cm = Combat.recentClashOn(t, (m)=>spec.fit(m) && !Table.chat.some(x=>x && x.of === m.id && x.kind === 'skill' && x.sk === sk.nameEn));
         if (cm) extra = Object.assign({}, extra || {}, {react: cm.of || true, targets: Combat.postReactTargets(cm, t, spec), of: cm.id});
@@ -48303,6 +48503,7 @@ const SkillUse = {
       else if (pend){ Combat.snooze.delete(pend.id); modal(null); Combat.prompting = null; Combat.openDefense(pend, known ? null : {view: 'skill'}); toast(known ? `${skTh(sk)}: กดปุ่ม ใช้ ในหน้าต่างป้องกัน เป้าหมายคือผู้โจมตีอยู่แล้ว` : `${skTh(sk)}: เลือกจากรายการในหน้าต่างป้องกัน เป้าหมายคือผู้โจมตีอยู่แล้ว`); return; }
       else if (known && !suActKinds(sk.type).kinds.length) toast(`${skTh(sk)} เป็น Reaction ใช้ตอนถูกโจมตี ปุ่มจะขึ้นในหน้าต่างป้องกันเมื่อมีการโจมตีเข้ามา`);
     }
+    if (sk && sk.nameEn === 'Carnage' && Combat.pendingOn(t)){ toast('ป้องกันการโจมตีที่ค้างอยู่ให้เสร็จก่อน แล้วกดนองเลือดเพื่อเลื่อนจ่ายความเสียหายที่เพิ่งได้รับ'); return; } // v1.38
     const st = this.build(t, key, cell, extra);
     this.st = st; this.pick = false; if (!st.fixed && !(st.self && !st.otherTg)) this.aim(st, cell); this.drawPanel();
   },
@@ -48442,6 +48643,7 @@ const SkillUse = {
       clashes: src.clashes.slice(0, 1).map(cl=>({a: cl.a, kind: cl.kind, b: cl.b, bAlt: cl.bAlt || null})),
       dmg: src.dmg.slice(0, 2).map(dm=>{ const mv = dm.mod ? suStatMod(dm.mod, c, d, t) : 0; return {expr: dm.expr, mod: dm.mod || null, modVal: mv == null ? 0 : mv, type: dm.type}; }),
       heal: src.heal.slice(0, 1).map(x=>({expr: x.expr, res: x.res})), conds: src.conds.slice(0, 5), half: !!src.half, attack: src.attack || null};
+    const sig = Sig.onCast(t, st, ap.enc ? ap.kind : (cbInt(t.lastHurt) ? 'free' : 's'), mech, c, d); /* v1.38 */
     const label = this.label(st); const self = !tg.length || (tg.length === 1 && tg[0].id === t.id); const cells = suAreaCells(src.area);
     const hue = sk ? fxHueOfSkill(sk) : cu.hue; const kind = sk ? suFxKind(src, self, cells) : cu.fx; const to = st.cell || (tg[0] ? {x: tg[0].x, y: tg[0].y} : {x: t.x, y: t.y});
     const react = st.extra && st.extra.react;
@@ -48452,6 +48654,7 @@ const SkillUse = {
     const costNote = [paid.note, (st.noPay && st.cost.parts.length) ? 'GM ยกเว้นค่าร่ายครั้งนี้' : '', paid.mods.length ? 'ค่าร่ายเปลี่ยนจาก ' + paid.mods.join(', ') : '', actBits.length ? 'ใช้ ' + actBits.join(' และ ') : '', forced ? 'GM อนุญาตให้ใช้โดยไม่หัก Action' : ''].filter(Boolean).join(' · ');
     Table.post({kind: 'skill', who, text: `${who} ใช้ ${label}${tg.length ? ' ใส่ ' + tg.map(x=>x.name).join(', ') : ''}`, sk: (sk && !sk.npc && !sk.synthetic) ? sk.nameEn : null, label, hue, caster: {id: t.id, name: who}, targets: tg.map(x=>({id: x.id, name: x.name})), cell: st.cell || null,
       cost: paid.paid, costNote, mech, note: sk ? (sk.synthetic ? suClean(sk.effect, 600) : (sk.npc && st.reveal) ? suClean(sk.effect, 600) : '') : suClean(cu.text, 600), react: react || null, of: (st.extra && typeof st.extra.of === 'string') ? st.extra.of : null, fx, gmOnly: false});
+    if (sig.lines.length) Table.post({kind: 'sys', who: '', text: sig.lines.join(' · '), gmOnly: !!t.hidden});
     if (sk && st.ak.stance){ if (!(t.stance && t.stance.id === sk.nameEn)) delete t.rhythm; t.stance = {id: sk.nameEn, th: skTh(sk)}; if (!t.hidden) Table.post({kind: 'sys', who: '', text: `${t.name} ตั้งกระบวนท่า ${skTh(sk)}`}); }
     if (sk && !sk.npc && !sk.synthetic && typeof Feats !== 'undefined'){ const bl = Feats.buffStart(t, sk); if (bl && !t.hidden) Table.post({kind: 'sys', who: '', text: bl}); } // v1.32: ทักษะบัฟที่ระบบจำให้ (พละกำลังเหนือธรรมชาติ)
     if (unhide){ for (const idc of ['Hidden', 'Invisible']){ const hc = (t.conds || []).find(x=>x.id === idc); if (hc) removeCond(t, r, hc, 'ร่ายเวทแล้ว'); } if (t.hidden){ t.hidden = false; Table.post({kind: 'sys', who: '', text: `${t.name} ปรากฏตัวที่ (${t.x},${t.y}) หลังร่ายเวทจากการซ่อนตัว`}); } }
@@ -48462,9 +48665,10 @@ const SkillUse = {
       // v1.32: ความเสียหายของการโจมตีเอง = ก้อนแรกที่ไม่ใช่ "เพิ่มเติม" · ทักษะที่มีแต่ความเสียหายเพิ่มเติม (ลิ่มอัคคี) คือการโจมตีด้วยอาวุธของตัวเอง แล้วบวกลูกเต๋าเพิ่มเมื่อโดน
       const all = ((src && src.dmg) || []).slice(0, 4).map(x=>{ const mv = x.mod ? suStatMod(x.mod, c, d, t) : 0; return {expr: x.expr, modVal: mv == null ? 0 : mv, type: x.type, extra: !!x.extra, sure: !!x.sure}; });
       const dm = all.find(x=>!x.extra) || null; const plus = all.filter(x=>x.extra && x.sure && cbExprOk(x.expr)).slice(0, 2); const props = Array.isArray(src && src.props) ? src.props.slice(0, 5) : [];
+      if (sig.preset && !dm){ setTimeout(()=>Combat.openAttack(t.id, target ? target.id : null, Object.assign({skill: label, props: []}, sig.preset)), 60); return true; } // v1.38: มีดคมเลื่อย คมปิดม่าน โจมตีด้วยอาวุธของตัวเอง
       const weapon = dm ? Object.assign(cbParseWeapon(label, ''), {found: true, src: 'skill', dmg: dm.modVal ? (/d/i.test(dm.expr) ? `${dm.expr}${signed(dm.modVal)}` : String(cbInt(dm.expr) + dm.modVal)) : dm.expr, dtypes: [dm.type === 'Sanity' ? 'Physical' : dm.type], physical: cbIsPhysical(dm.type), statKind: 'none', conds: mech.conds, hits: [], text: sk ? (sk.effect || '') : cu.text}) : null;
       const bits = []; if (props.length) bits.push('การโจมตีนี้ได้ ' + props.map(k=>CB_PROP_LABEL[k] || k).join(' และ ')); if (plus.length) bits.push('โดนแล้วความเสียหาย ' + plus.map(x=>`+${x.expr} ${x.type}`).join(' '));
-      setTimeout(()=>Combat.openAttack(t.id, target ? target.id : null, {weapon, mode: mech.attack, skill: label, props, dmgDice: plus.map(x=>x.expr), skNote: bits.length ? `${label}: ${bits.join(' · ')}` : ''}), 60); }
+      setTimeout(()=>Combat.openAttack(t.id, target ? target.id : null, {weapon, mode: mech.attack, skill: label, props, dmgDice: plus.map(x=>x.expr), skNote: bits.length ? `${label}: ${bits.join(' · ')}` : '', sig: sig.preset ? sig.preset.sig : null, halfDice: sig.preset ? sig.preset.halfDice : null}), 60); }
     return true;
   },
   /* ใช้ทักษะทันทีโดยไม่เปิดหน้าต่างยืนยัน (Reaction ที่ระบบรู้จักในหน้าต่างป้องกัน): ค่าร่ายที่มีทางเลือกหรือสิ่งที่เปลี่ยนค่าร่ายใช้ค่าตั้งต้น คืน true เมื่อใช้ได้ */
@@ -48563,7 +48767,7 @@ const SkillUse = {
     let text, got = n;
     if (dm.type === 'Sanity'){ const s0 = cbInt(t.san); const s1 = Math.max(0, s0 - n); if (t.sanMax) tokenVitals(t, 'san', s1); text = `${t.name} เสีย Sanity ${n} จาก ${label}${t.sanMax ? `: Sanity ${s0} → ${s1}` : ''}`; }
     else { const part = (st.part && st.part !== 'none') ? st.part : null;
-      const res = Combat.damage(t, {raw: n, dtype: dm.type, physical: cbIsPhysical(dm.type), part, noArmor: !part, viaTorso: part === 'torso', weak: st.weak}); got = res.fin; const more = [];
+      const res = Combat.damage(t, {raw: n, dtype: dm.type, physical: cbIsPhysical(dm.type), part, noArmor: !part, viaTorso: part === 'torso', weak: st.weak}); got = res.fin; const more = []; const cs = m.caster ? Combat.tok(m.caster.id) : null, csk = m.sk && Object.prototype.hasOwnProperty.call(SKILL_BY_NAME, m.sk) ? SKILL_BY_NAME[m.sk] : null; if (csk) Sig.onHurt(cs, t, res.hpDmg, {melee: csk.category !== 'Sorcery', sorcery: csk.category === 'Sorcery'}, more); // v1.38
       if (part && st.tough){ if (res.zeroed) more.push(`เกราะรับความเสียหายไว้หมด Toughness ของ${partLabel(part)}ไม่ลด`); else { const row = Combat.toughHit(t, res.c, res.tmax, part, 1, ''); if (row) more.push(Combat.toughLine(row)); } }
       text = `${t.name} รับ ${res.fin} ${dm.type} จาก ${label}: ${[...res.lines, ...more].join(' · ')}`;
       const stun = (t.conds || []).find(c=>c.id === 'Stunned'); if (stun && res.hp1 < res.hp0) setTimeout(()=>removeCond(t, r, stun, 'เสีย HP'), 0); }
@@ -48577,6 +48781,102 @@ const SkillUse = {
     Table.post({kind: 'sys', fixedId: `heal-${m.id}-${t.id}-${idx}`, who: '', text: `${t.name} ฟื้นฟู ${SU_RES[hl.res]} ${rr.rolls.length ? rr.text : n} จาก ${label}: ${v0} → ${v1}`, of: m.id, tg: t.id, step: 'heal', idx, n: v1 - v0, fx: {k: 'heal', to: {x: t.x, y: t.y}, hue: 'heal', floats: [{x: t.x, y: t.y, text: `+${v1 - v0}`, cls: 'heal'}]}});
   },
   afterRender(){ if (this.pick && !this.st){ this.pick = false; this.hint(null); } },
+};
+
+/* ===== v1.38 (Non สั่ง 24 ธ.ค. 2026): ทักษะที่สะสมแต้มของตัวเอง ชุดกระหายคม (ทักษะพิเศษ) และชุดรอยเขี้ยว (เวทโลหิต) =====
+ * ข้อความของทักษะอยู่ใน tools/splice_v138.py · ไฟล์นี้เก็บเฉพาะกลไกที่ตัวอ่านข้อความทั่วไป (suParse) อ่านไม่ได้
+ * บนหมาก: t.edge แต้มคม 0 ถึง 3 · t.edgeGot ได้แต้มแล้วตั้งแต่จบเทิร์นก่อน · t.edgeBl รอบที่ได้แต้มจาก Bleeding · t.debt แผลค้าง · t.debtLate แผลค้างที่ได้ในเทิร์นตัวเอง (จ่ายเทิร์นหน้า)
+ *         t.debtRd รอบที่เลื่อนจ่ายไปแล้ว · t.lastHurt ความเสียหายจากการโจมตีครั้งล่าสุด · t.bats ฝูงค้างคาวเลือด 0 ถึง 6 (อยู่ข้ามการต่อสู้) · t.fang {idผู้ใช้: {n, lock}} รอยเขี้ยวบนเป้า
+ * ผู้เล่นและ GM ปรับแต้มเองได้ที่แผงบังคับตัวละคร */
+const SIG_EDGE = '[กระหายคม]';
+const SIG_CLEAR = ['edge', 'edgeGot', 'edgeBl', 'debt', 'debtLate', 'debtRd', 'lastHurt', 'fang'];
+/* ส่วนที่แก้ผลของ suParse ให้ตรงกับข้อความ */
+const SIG_MECH = {
+  'Sawtooth Knives': {attack: 'ranged', conds: [], rangeM: 10},
+  'Carving Waltz': {conds: [{id: 'Corrode', lv: 1}]},
+  'Carnage': {self: true, conds: []},
+  'Curtain Cut': {attack: 'melee', conds: [], dmg: []},
+  'Sanguine Scatter': {self: true, conds: []},
+  'Crimson Talon': {heal: []},
+  'Night of Hushed Wings': {conds: [{id: 'Silenced', lv: null}], dmg: [{expr: '8', mod: null, type: 'Necrotic'}], half: true},
+};
+const Sig = {
+  names(t){ const f = Feats.of(t); let n = []; try { n = f.c ? allSkills(f.c) : []; } catch(e){ n = []; } return n; },
+  owns(t, en){ return !!t && this.names(t).includes(en); },
+  edgeUser(t){ return !!t && this.names(t).some(n=>{ const sk = SKILL_BY_NAME[n]; return !!sk && String(sk.type || '').includes(SIG_EDGE); }); },
+  batUser(t){ return !!t && ['Etched Fang', 'Crimson Talon', 'Night of Hushed Wings'].some(n=>this.owns(t, n)); },
+  full(t){ return !!t && cbInt(t.edge) >= 3; },
+  might(t){ const d = Combat.derived(Combat.charOf(t)) || Combat.npcDer(t); return d ? cbInt(d.might) : 0; },
+  gain(t, lines){ const e0 = cbInt(t.edge); t.edge = Math.min(3, e0 + 1); t.edgeGot = 1; if (e0 < 3) lines.push(`${t.name} ได้แต้มคม 1 (ตอนนี้ ${t.edge} จาก 3${t.edge === 3 ? ' คมเต็ม' : ''})`); },
+  /* ทำให้เป้าเสีย HP: src = {melee, sorcery} */
+  onHurt(a, t, n, src, lines){
+    if (!a || !t || a.id === t.id || !(n > 0)) return; const r = Table.room;
+    if (Act.on(r) && Act.isTurn(a, r) && !cbInt(Act.flag(a, 'edge')) && this.edgeUser(a)){ Act.setFlag(a, 'edge', 1); this.gain(a, lines); }
+    if ((!src.melee || src.sorcery) && t.kind !== 'asset' && this.owns(a, 'Etched Fang')) this.bite(a, t, lines);
+  },
+  bite(a, t, lines){
+    const r = Table.room; t.fang = (t.fang && typeof t.fang === 'object') ? t.fang : {}; const f = t.fang[a.id] = t.fang[a.id] || {n: 0, lock: 0};
+    if (cbInt(f.lock) > 0){ lines.push(`${t.name} ยังรับรอยเขี้ยวใหม่ไม่ได้`); return; }
+    f.n = cbInt(f.n) + 1; if (f.n < 3){ lines.push(`รอยเขี้ยวบน ${t.name}: ${f.n} จาก 3`); return; }
+    f.n = 0; if (Act.on(r)) f.lock = Act.isTurn(a, r) ? 2 : 1; const x = cbRollExpr('1d6'); Act.hurt(t, x.total, 'Necrotic', lines, `รอยเขี้ยวครบ 3 รอย 1d6 ได้ ${x.total}`);
+    a.bats = Math.min(6, cbInt(a.bats) + 1); lines.push(`${a.name} มีฝูงค้างคาวเลือด ${a.bats} ตัว`);
+    setTimeout(()=>{ if (Combat.tok(t.id)) this.slow(t, a); }, 0);
+  },
+  slow(t, a){ const r = Table.room; if (!r) return; Combat.applyHitCond(t, r, a, 'Slowed', null, Act.on(r) ? {ends: {on: 'end', n: Act.isTurn(t, r) ? 2 : 1}} : {}); },
+  /* เหตุที่ใช้ทักษะไม่ได้ (นับเฉพาะในฉากต่อสู้ GM อนุญาตข้ามได้) */
+  block(t, st, kind){ const n = st.sk && st.sk.nameEn;
+    if (n === 'Curtain Cut' && !this.full(t)) return `คมปิดม่านใช้ได้เมื่อคมเต็ม (ตอนนี้แต้มคม ${cbInt(t.edge)} จาก 3)`;
+    if (n === 'Carnage' && kind === 'free' && cbInt(t.debtRd) === cbInt(Table.room.enc.round)) return 'เลื่อนจ่ายไปแล้วในรอบนี้';
+    return ''; },
+  /* หลังจ่ายค่าร่าย: คืน {preset} ของหน้าต่างโจมตี และข้อความประกาศ · kind = ช่อง Action ที่ใช้ */
+  onCast(t, st, kind, mech, c, d){
+    const n = st.sk && st.sk.nameEn; const lines = []; let preset = null; const full = this.full(t);
+    if (n === 'Sawtooth Knives'){ const w = Combat.weaponsOf(t).find(x=>x.props && x.props.throwable && x.props.rip && !x.broken) || Combat.weaponsOf(t).find(x=>x.props && x.props.throwable && !x.broken && !x.bomb);
+      preset = {sig: n, mode: 'thrown', pick: w ? w.name : null, wound: {full}, more: 1, skNote: `มีดคมเลื่อย เล่มที่ 1 จาก 2: โดนแล้วไม่ทำความเสียหาย เป้าติด Bleeding 1 และ Bleeding จาก Rip เมื่อโดนส่วนที่ไม่มีเกราะ${full ? ' · คมเต็ม: ติด Slowed และ Bleeding เพิ่ม 1 เมื่อเป้ามี HP เกินครึ่ง' : ''}`}; }
+    else if (n === 'Curtain Cut'){ t.edge = 0; Act.setFlag(t, 'curtain', 0); preset = {sig: n, mode: 'melee', dmgDice: ['1d6'], skNote: 'คมปิดม่าน: โดนแล้วความเสียหาย +1d6 เหลือ HP ไม่เกิน Might + ระดับ Bleeding ของเป้า (สูงสุด 8) แล้ว HP เป็น 0'}; lines.push(`${t.name} จ่ายแต้มคมทั้งหมด`); }
+    else if (n === 'Carving Waltz'){ const w = Combat.weaponsOf(t).find(x=>x.props && x.props.rip && !x.ranged && !x.broken && cbExprOk(x.dmg)); if (w) mech.dmg = [{expr: String(w.dmg), mod: 'Might', modVal: this.might(t), type: w.dtypes[0]}];
+      if (full) lines.push(`คมเต็ม: ${t.name} พุ่งย้อนกลับทางเดิมได้ทันที ศัตรูบนเส้นทางทอย Reflex Saving Throw อีกครั้ง`); }
+    else if (n === 'Carnage'){
+      if (kind === 's'){ const b0 = cbInt(t.debt) + cbInt(t.debtLate); if (cbInt(t.debt)) t.debt = Math.floor(b0 / 2) - Math.min(Math.floor(b0 / 2), cbInt(t.debtLate)); t.debtLate = Math.floor(b0 / 2) - cbInt(t.debt); lines.push(`${t.name} ล้างหนี้: แผลค้าง ${b0} เหลือ ${Math.floor(b0 / 2)}`); }
+      else { const k = Math.min(full ? 5 : 3, cbInt(t.lastHurt)); if (!k) lines.push('ยังไม่มีความเสียหายจากการโจมตีให้เลื่อนจ่าย'); else { const own = Act.on() && Act.isTurn(t); const hp0 = cbInt(t.hp); tokenVitals(t, 'hp', Math.min(t.hpMax || 999, hp0 + k)); if (own) t.debtLate = cbInt(t.debtLate) + k; else t.debt = cbInt(t.debt) + k; delete t.lastHurt; if (Act.on()) t.debtRd = Table.room.enc.round; lines.push(`${t.name} เลื่อนจ่าย ${k}: HP ${hp0} → ${cbInt(t.hp)} แผลค้าง ${cbInt(t.debt) + cbInt(t.debtLate)}`); } } }
+    else if (n === 'Crimson Talon') preset = {sig: n, halfDice: '1d6'};
+    else if (n === 'Night of Hushed Wings'){ const k = Math.min(14, 8 + cbInt(t.bats)); const tn = Math.max(1, st.targets.length); mech.dmg = [{expr: String(Math.min(8, Math.floor(k / tn))), mod: null, modVal: 0, type: 'Necrotic'}];
+      lines.push(`${t.name} ปล่อยค้างคาวเลือด ${k} ตัว แบ่งให้เป้าหมายได้ไม่เกิน 8 ตัวต่อเป้า ปรับจำนวนได้ในช่องความเสียหายของแต่ละเป้า`); t.bats = 0; }
+    return {preset, lines};
+  },
+  /* ผลเมื่อการโจมตีโดน (หลังคิดความเสียหายแล้ว) */
+  onHit(sig, a, t, dm, lines, after){
+    const enc = Act.on(Table.room); let hp1 = dm.hp1;
+    if (a && sig === 'Curtain Cut'){ const bl = (t.conds || []).find(c=>c.id === 'Bleeding'); const cap = Math.min(8, this.might(a) + (bl ? cbInt(bl.lv, 1) : 0));
+      if (hp1 > 0 && hp1 <= cap){ lines.push(`คมปิดม่าน: ${t.name} เหลือ HP ${hp1} ไม่เกิน ${cap} HP เหลือ 0 ทันที`); tokenVitals(t, 'hp', 0); hp1 = 0; }
+      if (dm.hp0 > 0 && hp1 <= 0){ a.edge = 3; a.edgeGot = 1; if (enc) Act.setFlag(a, 'curtain', 1); lines.push(`${a.name} ได้แต้มคมคืน 3 แต้ม จ่าย 1 AP ใช้คมปิดม่านซ้ำกับเป้าหมายอื่นได้`); } }
+    if (a && sig === 'Crimson Talon' && dm.hp0 > 0 && hp1 <= 0){ const x = cbRollExpr('1d3'); const b = enc ? cbInt(a.bats) : 0; const h0 = cbInt(a.hp); tokenVitals(a, 'hp', Math.min(a.hpMax || 999, h0 + x.total + b)); lines.push(`กรงเล็บโลหิต: ${a.name} ฟื้นฟู 1d3 ได้ ${x.total}${b ? ` บวกฝูงค้างคาวเลือด ${b}` : ''} (HP ${h0} → ${cbInt(a.hp)}) ใช้กับเป้าหมายที่มีเลือดเท่านั้น`); }
+  },
+  /* มีดคมเลื่อย: โดนแล้วไม่ทำความเสียหาย ติด Bleeding 1 บวก Bleeding จาก Rip */
+  wound(w, a, t, part, lines, after){
+    const r = Table.room; if (w.nonLethal){ lines.push('Non-Lethal: ไม่ติดสภาวะทางกาย'); return 0; }
+    const dm = Combat.damage(t, {raw: 0, dtype: w.dtype, physical: true, part}); const rip = (w.rip && !dm.armored) ? Math.max(0, cbRollExpr(w.dmg).total) : 0;
+    const full = !!w.wound.full; const more = full && cbInt(t.hpMax) > 0 && cbInt(t.hp) * 2 > cbInt(t.hpMax) ? 1 : 0; const lv = 1 + rip + more;
+    lines.push(`มีดคมเลื่อย: ไม่ทำความเสียหาย Bleeding 1${rip ? ` บวก ${rip} จาก Rip (${partLabel(part)}ไม่มีเกราะ)` : ''}${more ? ' บวก 1 จากคมเต็ม' : ''} = ${lv}`);
+    after.push(()=>Combat.applyHitCond(t, r, a, 'Bleeding', lv, {})); if (full) after.push(()=>this.slow(t, a)); return lv;
+  },
+  /* Bleeding ทำความเสียหายตอนเริ่มเทิร์นของผู้ติด */
+  onBleed(r, x, by, lines){ const a = by && by !== x.id ? Combat.tok(by) : null; if (!a || cbInt(a.edgeBl) === cbInt(r.enc.round) || !this.edgeUser(a)) return; a.edgeBl = r.enc.round; this.gain(a, lines); },
+  endTurn(r, x, lines){
+    if (cbInt(x.debt) > 0){ const n = cbInt(x.debt), h0 = cbInt(x.hp); tokenVitals(x, 'hp', Math.max(0, h0 - n)); lines.push(`แผลค้าง ${n} ถึงกำหนดจ่าย: HP ${h0} → ${cbInt(x.hp)}`); }
+    if (cbInt(x.debtLate) > 0) x.debt = cbInt(x.debtLate); else delete x.debt; delete x.debtLate;
+    if (cbInt(x.edge) > 0 && !x.edgeGot){ x.edge = cbInt(x.edge) - 1; lines.push(`ไม่ได้รับแต้มคมเลย เสีย 1 แต้ม (เหลือ ${x.edge})`); } delete x.edgeGot;
+    for (const o of r.tokens || []){ const f = o.fang && o.fang[x.id]; if (f && cbInt(f.lock) > 0) f.lock = cbInt(f.lock) - 1; }
+  },
+  /* ตัวนับในแผงบังคับ */
+  counters(t){
+    const out = []; const one = (key, label, max, title)=>out.push(h('span',{class:'tag prop sig-cnt',dataset:{k:key},title}, `${label} ${cbInt(t[key])}${max ? '/' + max : ''}`,
+      h('button',{class:'cadj',title:'ลด 1',onclick:()=>{ t[key] = Math.max(0, cbInt(t[key]) - 1); Table.save(); renderTable(); },text:'−'}), h('button',{class:'cadj',title:'เพิ่ม 1',onclick:()=>{ t[key] = Math.min(max || 99, cbInt(t[key]) + 1); if (key === 'edge') t.edgeGot = 1; Table.save(); renderTable(); },text:'+'})));
+    if (this.edgeUser(t)) one('edge', this.full(t) ? '🔪 คมเต็ม' : '🔪 แต้มคม', 3, 'แต้มคม (Edge Stack) ระบบนับให้ในฉากต่อสู้ กด − + เพื่อปรับเอง');
+    if (this.owns(t, 'Carnage')) one('debt', '🩹 แผลค้าง', 0, 'จ่ายเมื่อจบเทิร์นของหมากนี้');
+    if (this.batUser(t)) one('bats', '🦇 ฝูงค้างคาวเลือด', 6, 'อยู่ข้ามการต่อสู้ พักยาวแล้วกด − ให้เหลือ 0');
+    return out;
+  },
 };
 
 /* ===== คลังแผนที่: GM เตรียมด่านและสถานที่ไว้ก่อนเปิดโต๊ะ =====
@@ -50410,6 +50710,12 @@ const UPD_BASE = '1.32';
 const UPD_TAGS = { 'ใหม่':'prop', 'ปรับ':'stat', 'แก้':'ok', 'กติกา':'neg', 'นโยบาย':'warn' };
 const UPD_MONTHS = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
 const UPDATES = [
+  { v:'1.38.0', date:'2026-12-25', title:'ทักษะใหม่แปดอัน ชุดกระหายคมและชุดรอยเขี้ยว', items:[
+    ['ใหม่', 'ชุดกระหายคม ในหมวดทักษะพิเศษ สี่อัน: มีดคมเลื่อย (3 IP) ระบำเชือดผ่าน (5 IP) นองเลือด (3 IP) และคมปิดม่าน (7 IP) ทำให้ศัตรูเสีย HP แล้วสะสมแต้มคม ครบ 3 แต้มแล้วทักษะในชุดได้ผลเพิ่ม'],
+    ['ใหม่', 'ชุดรอยเขี้ยว ในเวทโลหิต สี่อัน: รอยเขี้ยวจารึก (4 IP) สลายฝูงโลหิต (5 IP) กรงเล็บโลหิต (4 IP) และราตรีปีกเงียบ (8 IP) โจมตีจากระยะไกลเพื่อสะสมฝูงค้างคาวเลือด แล้วเลือกว่าจะเก็บไว้ฟื้นฟู HP หรือปล่อยทั้งฝูงในครั้งเดียว'],
+    ['ใหม่', 'แผงบังคับตัวละครมีตัวนับแต้มคม แผลค้าง และฝูงค้างคาวเลือด ในฉากต่อสู้ระบบนับให้ และกดปรับเองได้'],
+    ['กติกา', 'คมปิดม่านที่ทำให้ HP ของเป้าหมายเหลือ 0 ใช้ซ้ำกับเป้าหมายอื่นได้โดยจ่าย 1 AP และใช้คู่กับอัสนีโลดแล่นได้'],
+  ]},
   { v:'1.37.0', date:'2026-12-15', title:'บันทึกอัปเดต และการแจ้งเมื่อเว็บขึ้นรุ่นใหม่', items:[
     ['ใหม่', 'หน้าบันทึกอัปเดต รวมทุกรุ่นของเว็บตั้งแต่รุ่นทดลอง บอกว่าแต่ละรุ่นเพิ่มหรือเปลี่ยนอะไร กรองดูเฉพาะของใหม่ การปรับ การแก้บั๊ก กติกา หรือนโยบายได้ เปิดจากเมนูคลังความรู้ หรือลิงก์ท้ายหน้าแรก'],
     ['ใหม่', 'เปิดเว็บครั้งแรกหลังขึ้นรุ่นใหม่ จะมีแถบแจ้งที่หัวหน้าบอกว่ารุ่นนี้เปลี่ยนอะไร กด "ดูว่ามีอะไรใหม่" เพื่อกางรายการเต็มโดยไม่ต้องออกจากห้อง หรือกด "ปิด" เมื่ออ่านแล้ว แถบขึ้นทุกครั้งที่เปิดเว็บจนกว่าคุณจะกดอย่างใดอย่างหนึ่ง'],
