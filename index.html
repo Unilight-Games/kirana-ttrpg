@@ -2699,7 +2699,7 @@ body.on-tutor .updbar{display:none}
 {
 "name": "ทายาทแห่งผู้วิวัฒน์",
 "nameEn": "Descendants of Evolver",
-"text": "เลือก Trait หรือ Skill เริ่มต้นจากเผ่าใด ๆ 1 อย่าง หลังจากนั้นเลือก Hindrance 1 อย่างจากเผ่าที่เลือก"
+"text": "เลือก Trait หรือ Skill เริ่มต้นจากเผ่าใด ๆ 1 อย่าง หลังจากนั้นเลือก Hindrance 1 อย่างจากเผ่าที่เลือก หากเลือก Skill ที่มีเงื่อนไข ตัวละครต้องผ่านเงื่อนไขของ Skill นั้นด้วย"
 },
 {
 "name": "รากเหง้าแห่งผู้รอดชีวิต",
@@ -3698,12 +3698,12 @@ body.on-tutor .updbar{display:none}
 {
 "source": "Cross-Cultural Adaptation",
 "fixed": "connection",
-"maxLevel": 2
+"maxLevel": 1, "first": true
 },
 {
 "source": "Cross-Cultural Adaptation",
 "count": 1,
-"maxLevel": 2
+"maxLevel": 1, "first": true
 }
 ],
 "evolver": false,
@@ -3745,7 +3745,7 @@ body.on-tutor .updbar{display:none}
 {
 "name": "รากเหง้าแห่งผู้รอดชีวิต",
 "nameEn": "Survivor's Legacy",
-"text": "หลังเพิ่มระดับความรู้ (Level up Knowledge) คุณจะได้เพิ่มระดับความรู้ 1 ขั้น จาก Knowledge ที่คุณมี Exp (ไม่สามารถเลือก Knowledge ที่เป็น 2nd Level ได้)",
+"text": "คุณจะได้เพิ่มระดับความรู้ใด ๆ 1 ขั้น แต่ในขณะสร้างตัวละคร จะไม่สามารถ Upgrade Knowledge ให้กลายเป็น 3rd Level ได้",
 "flavor": "ความสามารถในการปรับตัวคือทักษะที่ยิ่งใหญ่ที่สุดของมนุษย์"
 }
 ],
@@ -4661,7 +4661,7 @@ body.on-tutor .updbar{display:none}
 {
 "source": "Mountain Craftsman",
 "fixed": "crafting",
-"maxLevel": 2
+"maxLevel": 1, "first": true
 }
 ],
 "evolver": false,
@@ -41862,7 +41862,7 @@ let FB = null;
 /* ===== v1.33 เลขรุ่นของเว็บ =====
  * roster/site.latest = รุ่นล่าสุดที่ปล่อย · roster/site.min = รุ่นต่ำสุดที่ยังใช้ได้ (ผู้พัฒนาตั้งจากหน้าผู้พัฒนา)
  * ทุกเครื่องอ่านสมุดลงชื่อนาทีละครั้งอยู่แล้ว จึงรู้ว่ามีรุ่นใหม่โดยไม่เสียการอ่านเพิ่ม · เก่ากว่า latest ขึ้นแถบให้รีเฟรช · เก่ากว่า min บังทั้งจอจนกว่าจะรีเฟรช */
-const APP_VERSION = '1.38.4';
+const APP_VERSION = '1.38.5';
 function cmpVer(a, b){ const pa = String(a||'0').split('.').map(x=>parseInt(x,10)||0), pb = String(b||'0').split('.').map(x=>parseInt(x,10)||0); for (let i = 0; i < Math.max(pa.length, pb.length); i++){ const d = (pa[i]||0) - (pb[i]||0); if (d) return d < 0 ? -1 : 1; } return 0; }
 let verShown = '';
 function versionCheck(latest, min){
@@ -43020,7 +43020,7 @@ function renderWizard(){
 function stepDone(i){ const c=W.char; if (!c.kin && [0,1,3,4,5].includes(i)) return false; return !stepBlocker(i); }
 /* ของจากวงศาจัดกลุ่มตามความสามารถที่ให้ · Adaptation เป็นข้อสุดท้ายของความสามารถเดียวกัน */
 function kinGrantGroups(kin){ const out=[]; kin.knowledgeGrants.forEach((g,i)=>{ let e=out.find(x=>x.source===g.source); if (!e) out.push(e={source:g.source, parts:[]}); e.parts.push({g,i}); }); if (kin.adaptationChoice && out.length) out[out.length-1].parts.push({adapt:true}); return out; }
-function kinPartLabel(p){ return p.adapt ? 'เลือกสภาพแวดล้อมที่ปรับตัวได้ 1 อย่าง (Adaptation)' : p.g.fixed ? `ได้ ${knLabel(KNOW[p.g.fixed])} 1 ระดับ เลือก Proficiency 1 อย่าง` : 'เลือกความรู้ใดก็ได้ 1 สาขา เพิ่ม 1 ระดับ (ไม่ถึงระดับ 3 ตอนสร้าง)'; }
+function kinPartLabel(p){ return p.adapt ? 'เลือกสภาพแวดล้อมที่ปรับตัวได้ 1 อย่าง (Adaptation)' : p.g.fixed ? `ได้ ${knLabel(KNOW[p.g.fixed])} ${p.g.first ? 'ระดับ 1' : '1 ระดับ'} เลือก Proficiency 1 อย่าง` : p.g.first ? 'เลือกความรู้สาขาอื่น 1 สาขา ได้ระดับ 1' : 'เลือกความรู้ใดก็ได้ 1 สาขา เพิ่ม 1 ระดับ (ไม่ถึงระดับ 3 ตอนสร้าง)'; }
 function kinPartDone(c,p){ return p.adapt ? !!c.adaptation : !slotIncomplete((c.kslots||{})[`kin-${p.i}`]); }
 /* ===== v1.38.4 ตรวจความถูกต้องของตัวเลือก (Non สั่ง 25 ธ.ค. 2026) ===== */
 /* Talent อิงค่าพลังหลักสูงสุดตอนสร้าง ไม่นับค่าที่ซื้อด้วย IP ทีหลัง */
@@ -43036,8 +43036,10 @@ function dupSkillPick(c){
   const kin = KIN[c.kin]; for (const code of [c.childhood, c.adulthood]){ const b = findBg(kin, code); if (!b || !b.grantPick) continue; const key = 'bg:'+b.code; const p = (c.bgSkillPick||{})[key]; if (!p) continue; const rest = new Set(allSkills(Object.assign({}, c, {bgSkillPick:Object.assign({}, c.bgSkillPick, {[key]:null})}))); if (rest.has(p)) return `ทักษะ ${skLabel(p)} ได้จากทางอื่นอยู่แล้ว กลับไปเลือกทักษะของพื้นหลัง ${b.name} ใหม่ที่ขั้น 2`; }
   return null; }
 /* ความรู้จากวงศาดันเกินเพดานตอนสร้างตัวละคร (ช่องก่อนหน้าเลือกสาขาเดียวกันทีหลัง ปุ่มที่เลือกไว้แล้วจึงไม่ถูกปิด) */
+/* v1.38.5 (Non เคาะ): Starter Skill ที่ Lunaryn ยืมมาต้องผ่านเงื่อนไขของสกิลนั้น คืนข้อความเงื่อนไขที่ยังขาด */
+function evolverCondMiss(c){ const ev = c.evolver||{}; if (c.kin!=='lunaryn' || !ev.kin || !KIN[ev.kin] || !String(ev.pick||'').startsWith('S:')) return ''; const s = KIN[ev.kin].starterSkills.find(x=>x.name===ev.pick.slice(2)); return s && s.condition && !starterCondOk(s.condition, compute(c), c) ? s.condition : ''; }
 function kinGrantOver(c, g){ const kin = KIN[c.kin]; const gr = kin.knowledgeGrants[g]; const key = `kin-${g}`; const id = gr.fixed || ((c.kslots||{})[key]||{}).id; if (!id || !gr.maxLevel) return null;
-  const before = Object.entries(c.kslots||{}).filter(([k,s])=>k!==key && slotBefore(k,key) && s && s.id===id).length; if (before+1 <= gr.maxLevel) return null;
+  const before = Object.entries(c.kslots||{}).filter(([k,s])=>k!==key && slotBefore(k,key,kin) && s && s.id===id).length; if (before+1 <= gr.maxLevel) return null;
   return gr.fixed ? `${gr.source}: ${knLabel(KNOW[id])} เต็มระดับ ${gr.maxLevel} จากช่องก่อนหน้าแล้ว เปลี่ยนสาขาในช่องของ Talent หรือช่องอัปเกรดฟรี` : `${gr.source}: ${knLabel(KNOW[id])} จะเกินระดับ ${gr.maxLevel} เลือกสาขาอื่น`; }
 /* เวทที่ข้อเสียของตัวละครห้ามใช้: Voiceless (เวทที่มีเสียงร่าย) และ Unstable Spirit (ใช้ได้แต่เวทเคออส) */
 function hindranceSet(c){ const kin = c && c.kin ? KIN[c.kin] : null; const out = new Set(kin ? kin.hindrances.map(x=>x.nameEn) : []); if (c && c.evolver && c.evolver.kin && c.evolver.hindrance) out.add(c.evolver.hindrance); return out; }
@@ -43056,6 +43058,7 @@ function stepBlocker(i){ const c=W.char, d=compute(c);
   if (i===1){ const b=findBg(KIN[c.kin], c.childhood); if (b && b.statsChoice && (c.choiceStats||[]).length!==b.statsChoice.count) return `พื้นหลังนี้ให้เลือกค่าพลัง ${b.statsChoice.count} ค่า`; }
   if (i===2 && budgetState(c).left.length) return 'แจกค่าบุคลิกภาพให้ครบทั้ง 6 คู่';
   if (i===3 && d.extraLeft!==0) return d.extraLeft>0 ? `ยังเหลือแต้ม Extra ${d.extraLeft} แต้ม` : 'ใช้แต้ม Extra เกิน';
+  if (i===3){ const miss = evolverCondMiss(c); if (miss) return `สกิลที่ยืมมา ${skLabel(cleanSkillName(c.evolver.pick.slice(2)))} ยังไม่ผ่านเงื่อนไข (${miss}) เพิ่มแต้ม Extra หรือกลับไปเลือกอย่างอื่นที่ขั้น 1`; }
   if (i===4 && !c.talent) return 'เลือก Talent ก่อน';
   if (i===4 && !talentAllowed(c, c.talent)) return `Talent ที่เลือกไว้ไม่ตรงค่าพลังหลักสูงสุดแล้ว (ตอนนี้คือ ${talentStats(c).join(', ')}) เลือก Talent ใหม่ หรือกลับไปปรับแต้ม Extra`;
   if (i===7 && !c.starterSet) return 'เลือกชุดเริ่มต้น 1 ชุด';
@@ -43191,7 +43194,7 @@ function evolverUI(c){
   box.append(h('div',{class:'row'}, h('label',{text:'ยืมจากวงศา'}), sel));
   if (ev.kin){
     const k = KIN[ev.kin];
-    const opts = [...k.traits.map(t=>({key:'T:'+t.nameEn, label:`Trait: ${t.name} (${t.nameEn})`, text:t.text, flavor:t.flavor})), ...k.starterSkills.map(s=>({key:'S:'+s.name, label:`Starter Skill: ${starterLabel(s)}`, text:s.condition?('เงื่อนไข: '+s.condition):''}))];
+    const opts = [...k.traits.map(t=>({key:'T:'+t.nameEn, label:`Trait: ${t.name} (${t.nameEn})`, text:t.text, flavor:t.flavor})), ...k.starterSkills.map(s=>({key:'S:'+s.name, label:`Starter Skill: ${starterLabel(s)}`, text:s.condition?`เงื่อนไข: ${s.condition} (ต้องถึงเมื่อแจก Extra ครบที่ขั้น 4)`:''}))];
     box.append(h('div',{style:'margin-top:8px'}, h('label',{text:'เลือก 1 อย่าง'}), h('div',{class:'grid',style:'margin-top:4px'}, opts.map(o=>h('div',{class:'sk'+(ev.pick===o.key?' sel':''), onclick:()=>{ev.pick=o.key; renderWizard();}}, h('div',{class:'h'}, h('b',{text:o.label})), o.flavor ? h('div',{class:'eff flavor'}, T(o.flavor)) : null, h('div',{class:'eff'}, T(o.text)))))));
     if (ev.pick && ev.pick.startsWith('S:') && cleanSkillName(ev.pick.slice(2))===FLESHFORGE){ const fb = fleshforgePicker(c, {locked: Store.inCampaign(c) && !Store.isDevUid, onChange: renderWizard}); fb.classList.add('evoff'); fb.append(h('p',{class:'dim',style:'font-size:12px;margin:6px 0 0',text:'เลือกไอเทมตอนนี้เลยก็ได้ หรือไปเลือกที่กล่องบนสุดของขั้นชุดเริ่มต้น สร้างตัวละครเสร็จไม่ได้จนกว่าจะเลือก'})); box.append(fb); }
     box.append(h('div',{style:'margin-top:8px'}, h('label',{text:'รับ Hindrance 1 อย่าง'}), h('div',{class:'grid',style:'margin-top:4px'}, k.hindrances.map(hd=>h('div',{class:'sk'+(ev.hindrance===hd.nameEn?' sel':''), onclick:()=>{ev.hindrance=hd.nameEn; renderWizard();}}, h('div',{class:'h'}, h('b',{text:`${hd.name} (${hd.nameEn})`})), hd.flavor ? h('div',{class:'eff flavor'}, T(hd.flavor)) : null, h('div',{class:'eff'}, T(hd.text)))))));
@@ -43281,8 +43284,8 @@ function nextModAt(v){ let n=0; const m=modOf(v); while (modOf(v+n)===m && n<30)
 
 /* ---------- Step 5: Talent + knowledge + skills ---------- */
 /* ลำดับช่องความรู้ตามที่ปรากฏบนหน้า: Talent (talent-*) → ฟรี (free) → ของวงศา (kin-*) → ซื้อด้วย IP (ip*) แล้วเรียงตามชื่อ เลือกช่องล่างไม่กระทบช่องบน */
-function slotGroup(key){ return key.startsWith('talent') ? 0 : key==='free' ? 1 : key.startsWith('kin-') ? 2 : 3; } // เรียงตามลำดับที่ปรากฏบนหน้า: Talent → ฟรี → ของวงศา → IP
-function slotBefore(a, b){ const ga = slotGroup(a), gb = slotGroup(b); if (ga !== gb) return ga < gb; return a.localeCompare(b, undefined, {numeric:true}) < 0; }
+function slotGroup(key, kin){ if (kin && key.startsWith('kin-') && kinGrantFirst(kin)) return -1; return key.startsWith('talent') ? 0 : key==='free' ? 1 : key.startsWith('kin-') ? 2 : 3; } // เรียงตามลำดับที่ปรากฏบนหน้า: Talent → ฟรี → ของวงศา → IP
+function slotBefore(a, b, kin){ const ga = slotGroup(a, kin), gb = slotGroup(b, kin); if (ga !== gb) return ga < gb; return a.localeCompare(b, undefined, {numeric:true}) < 0; }
 function knowledgeLevels(c){
   const lv = Object.fromEntries(DATA.knowledge.map(k=>[k.id,0]));
   for (const slot of Object.values(c.kslots||{})) if (slot && slot.id) lv[slot.id] = Math.min(3, lv[slot.id]+1);
@@ -43314,7 +43317,7 @@ function allSkills(c){
   for (const g of bgSkillGrants(c)) out.add(g);
   const kin = c.kin ? KIN[c.kin] : null;
   if (kin){ const d = compute(c); for (const s of kin.starterSkills) if (starterCondOk(s.condition, d, c)) out.add(cleanSkillName(s.name)); }
-  if (c.evolver && c.evolver.pick && c.evolver.pick.startsWith('S:')) out.add(cleanSkillName(c.evolver.pick.slice(2)));
+  if (c.evolver && c.evolver.pick && c.evolver.pick.startsWith('S:') && (c.done || !evolverCondMiss(c))) out.add(cleanSkillName(c.evolver.pick.slice(2))); // v1.38.5: ตัวละครที่สร้างเสร็จก่อนกติกานี้เก็บสกิลไว้
   return [...out];
 }
 const SKILL_LC = Object.fromEntries(DATA.skills.map(s => [s.nameEn.toLowerCase(), s.nameEn]));
@@ -43387,7 +43390,7 @@ function knowledgePicker(c, slotKey, opts, title){
   box.append(h('h4',null, title, ' ', h('span',{class:'tag '+(!slotIncomplete(slot) ? 'ok':'warn'), text: slot.id ? (slot.prof ? `${knLabel(KNOW[slot.id])} · ${profLabel(slot)}` + (slotIncomplete(slot) ? ' (เลือกความเชื่อ)' : '') : 'เลือก Proficiency') : 'ยังไม่เลือก'})));
   // ระดับ "ก่อนช่องนี้" นับเฉพาะช่องที่มาก่อนตามลำดับคงที่ (Talent → ฟรี → ของวงศา → IP ตามลำดับบนหน้า) ไม่งั้นสองช่องที่เลือกความรู้เดียวกันจะนับกันเองแล้วเด้งไประดับถัดไปทั้งคู่ ทำให้ Proficiency ที่เลือกไว้หายไฮไลต์
   const others = Object.entries(c.kslots).filter(([k])=>k!==slotKey).map(([,v])=>v);
-  const before = Object.entries(c.kslots).filter(([k])=>k!==slotKey && slotBefore(k, slotKey)).map(([,v])=>v);
+  const before = Object.entries(c.kslots).filter(([k])=>k!==slotKey && slotBefore(k, slotKey, KIN[c.kin])).map(([,v])=>v);
   const lvBefore = Object.fromEntries(DATA.knowledge.map(k=>[k.id,0]));
   for (const s of before) if (s && s.id) lvBefore[s.id]++;
   if (!opts.fixed){
@@ -43419,10 +43422,28 @@ function knowledgePicker(c, slotKey, opts, title){
   }
   return box;
 }
+/* v1.38.5 (Non เคาะ 25 ธ.ค. 2026): วงศาที่ให้ "1st Level Proficiency" (Rimmen คนแคระ) ได้ระดับ 1 เท่านั้น และได้ก่อน Talent ช่อง Talent กับอัปเกรดฟรีจึงดันต่อจากระดับ 1 ได้ */
+function kinGrantFirst(kin){ return !!kin && kin.knowledgeGrants.some(g=>g.first); }
+function kinGrantSection(body, c, kin){
+  if (kin.knowledgeGrants.length){
+    body.append(h('h3',{style:'margin-top:18px',text:kinGrantFirst(kin) ? 'ของจากวงศา (Benefits) ได้ก่อน Talent' : 'ของจากวงศา (Benefits)'}));
+    // v1.38.3: ความสามารถเดียวที่ให้หลายอย่าง (Rimmen: Cross-Cultural Adaptation) รวมเป็นการ์ดเดียว แยกเป็นข้อ เดิมขึ้นหลายการ์ดชื่อซ้ำกันจนดูเหมือนเลือกเรื่องเดียวกันสองรอบ
+    for (const grp of kinGrantGroups(kin)){
+      if (grp.parts.length===1){ const {g,i} = grp.parts[0]; body.append(knowledgePicker(c, `kin-${i}`, {fixed:g.fixed, maxLevel:g.maxLevel}, `${g.source}: ` + (g.fixed ? `ได้ ${knLabel(KNOW[g.fixed])} ${g.first ? 'ระดับ 1' : '1 ระดับ'}` : 'เพิ่มระดับความรู้ใด ๆ 1 ขั้น (ไม่ถึงระดับ 3 ตอนสร้าง)'))); continue; }
+      const parts = grp.parts.map((p,n)=> p.adapt
+        ? h('div',{class:'card',style:'margin-top:10px'}, h('h4',null, `ข้อ ${n+1}: ${kinPartLabel(p)} `, h('span',{class:'tag '+(c.adaptation?'ok':'warn'), text:c.adaptation||'ยังไม่เลือก'})), h('div',{class:'row',style:'margin-top:6px'}, kin.adaptationChoice.map(a=>h('button',{class:'small'+(c.adaptation===a?' primary':''),onclick:()=>{c.adaptation=a; renderWizard();},text:a}))))
+        : knowledgePicker(c, `kin-${p.i}`, {fixed:p.g.fixed, maxLevel:p.g.maxLevel}, `ข้อ ${n+1}: ${kinPartLabel(p)}`));
+      const done = grp.parts.filter(p=>kinPartDone(c,p)).length; const ben = kin.benefits.find(b=>b.nameEn===grp.source);
+      body.append(h('div',{class:'card kin-grant',style:'margin-top:10px'}, h('h4',null, (ben ? `${ben.name} (${grp.source})` : grp.source)+' ', h('span',{class:'tag '+(done===parts.length?'ok':'warn'), text:`เลือกแล้ว ${done}/${parts.length} ข้อ`})),
+        h('div',{class:'desc'}, `ความสามารถนี้ให้ ${parts.length} อย่าง เลือกให้ครบทุกข้อ`), parts));
+    }
+  }
+}
 function stepTalent(body, c, d){
   if (!c.kin){ body.append(h('div',{class:'warnbox',text:'เลือกวงศาก่อน'})); return; }
   const kin = KIN[c.kin];
   c.kslots = c.kslots || {}; c.skillSlots = c.skillSlots || {}; c.grants = c.grants || [];
+  if (kinGrantFirst(kin)) kinGrantSection(body, c, kin);
   // eligible talents
   body.append(h('div',{class:'infobox',style:'margin-bottom:10px'}, `ค่าพลังหลักที่ Mod สูงสุดตอนนี้: `, h('b',{text:d.highest.join(', ') + ` (Mod ${signed(d.mod[d.highest[0]])})`}), ` เลือก Talent ได้จากค่าเหล่านี้ 1 อย่าง หรือเลือก Educated แทน`));
   const tl = h('div',{class:'grid three'});
@@ -43455,19 +43476,7 @@ function stepTalent(body, c, d){
   }
   body.append(h('h3',{style:'margin-top:18px',text:'อัปเกรด Knowledge 1 ระดับ (ทุกตัวละคร ขั้น 5 ของไฟล์แกน)'}));
   body.append(knowledgePicker(c, 'free', {}, 'Upgrade Knowledge ใด ๆ 1 ระดับ'));
-  if (kin.knowledgeGrants.length){
-    body.append(h('h3',{style:'margin-top:18px',text:'ของจากวงศา (Benefits)'}));
-    // v1.38.3: ความสามารถเดียวที่ให้หลายอย่าง (Rimmen: Cross-Cultural Adaptation) รวมเป็นการ์ดเดียว แยกเป็นข้อ เดิมขึ้นหลายการ์ดชื่อซ้ำกันจนดูเหมือนเลือกเรื่องเดียวกันสองรอบ
-    for (const grp of kinGrantGroups(kin)){
-      if (grp.parts.length===1){ const {g,i} = grp.parts[0]; body.append(knowledgePicker(c, `kin-${i}`, {fixed:g.fixed, maxLevel:g.maxLevel}, `${g.source}: ` + (g.fixed ? `ได้ ${knLabel(KNOW[g.fixed])} 1 ระดับ` : 'เพิ่มระดับความรู้ใด ๆ 1 ขั้น (ไม่ถึงระดับ 3 ตอนสร้าง)'))); continue; }
-      const parts = grp.parts.map((p,n)=> p.adapt
-        ? h('div',{class:'card',style:'margin-top:10px'}, h('h4',null, `ข้อ ${n+1}: ${kinPartLabel(p)} `, h('span',{class:'tag '+(c.adaptation?'ok':'warn'), text:c.adaptation||'ยังไม่เลือก'})), h('div',{class:'row',style:'margin-top:6px'}, kin.adaptationChoice.map(a=>h('button',{class:'small'+(c.adaptation===a?' primary':''),onclick:()=>{c.adaptation=a; renderWizard();},text:a}))))
-        : knowledgePicker(c, `kin-${p.i}`, {fixed:p.g.fixed, maxLevel:p.g.maxLevel}, `ข้อ ${n+1}: ${kinPartLabel(p)}`));
-      const done = grp.parts.filter(p=>kinPartDone(c,p)).length; const ben = kin.benefits.find(b=>b.nameEn===grp.source);
-      body.append(h('div',{class:'card kin-grant',style:'margin-top:10px'}, h('h4',null, (ben ? `${ben.name} (${grp.source})` : grp.source)+' ', h('span',{class:'tag '+(done===parts.length?'ok':'warn'), text:`เลือกแล้ว ${done}/${parts.length} ข้อ`})),
-        h('div',{class:'desc'}, `ความสามารถนี้ให้ ${parts.length} อย่าง เลือกให้ครบทุกข้อ`), parts));
-    }
-  }
+  if (!kinGrantFirst(kin)) kinGrantSection(body, c, kin);
   // starter skills status
   if (kin.starterSkills.length){
     body.append(h('h3',{style:'margin-top:18px',text:'Starter Skill ของวงศา'}));
@@ -43594,7 +43603,7 @@ const COACH_KIN = {
   'handerlaw-dwarves': { mood:'explain', joke:'ดวอร์ฟแฮนเดอร์ลอว์ ตัวเตี้ยที่สุดแต่ดันแบกของเก่งที่สุดในโลก เราเคยถามพวกเขาว่าไม่คิดจะพักกันบ้างเหรอ พวกเขาดันย้อนกลับมาว่า "พัก" คืออะไร', play:'เกิดมาพร้อม STR 14 กับ VIT 15 แถมมี Steel Bone กับ Powerful Build อีก เป็นคนตัวเล็กที่ไม่มีใครผลักให้ถอยได้ง่าย ๆ แต่ AGI 6 กับ INF 5 ก็แลกมาด้วยการเดินช้าหน่อย แล้วก็พูดไม่ค่อยเก่ง', combo:'VIT 15 ค้างเลขคี่อยู่ หยอดแต้มเดียวขึ้น 16 ได้ Mod. +3 ทันที คุ้มยิ่งกว่าคุ้ม แถม Mountain Craftsman ถ้าจับคู่กับชุด The Craftsman หรือ The Alchemist เจ้าจะกลายเป็นช่างซ่อมของประจำปาร์ตี้ เอาไปขายต่อก็ได้ราคาดีด้วยนะ', story:'มี Fear of Open Spaces ในโลกที่แผนที่เกือบทั้งหมดเป็นที่โล่งแจ้งเนี่ยนะ... แค่นี้ก็มีเรื่องให้เล่นไม่ซ้ำในแทบทุกฉากแล้วล่ะ' },
   'swalan': { mood:'guilty', joke:'สวาลานหรือ... เราไม่ค่อยคุ้นกับพวกเจ้าเท่าไรหรอก แต่แคสเซทเคยมากระซิบให้ฟังว่าพวกเจ้าหน้านิ่ง แถมกินพลังชีวิตเป็นอาหาร ฟังดูน่ารักดีเนอะ...', play:'PER 12, INF 12, STR 10 แถมมากับ Mana Sight ที่มองเห็นกระแสมานาในอากาศ และ Soul Chamber ที่ช่วยรับมือการโจมตีทางจิตใจ ตัวละครนี้จะเป็นคนแรกในตี้ที่รู้ตัวว่าแถวนี้มันชักจะมีอะไรแปลก ๆ', combo:'เพราะมี Mana Hunger ต้องคอยป้อนมานาอยู่เรื่อย สายเวทเลยเข้ามือกว่าสายกายภาพ เลือก Talent สาย PER หรือ INF แล้วต่อด้วยชุด The Grave Keeper หรือ The Priest จากนั้นใช้ Unfeeling Body ยืนรับแทนเพื่อนที่ยังเจ็บเป็นได้เลย ก็พวกเจ้าไม่รู้สึกเจ็บนี่นา', story:'Still Face ทำให้คนรอบข้างไม่ค่อยเชื่อหรอกว่าเจ้าหวังดี ลองเขียนไว้หน่อยสิว่ามีใครสักคนไหมที่เป็นคนเดียวที่อ่านหน้าตัวละครนี้ออก' },
   'floran': { mood:'smile', joke:'ฟลอรัน! พวกเจ้าสังเคราะห์แสงกินเองได้เนี่ย เราอิจฉาจะแย่อยู่แล้ว ตัวเราต้องคอยทำกับข้าวกินเองอยู่ทุกวัน', play:'PER 14 กับ INF 14 เปิดมาที่ Mod. +2 สองตัว เป็นสายควบคุมกับซัพพอร์ตที่เก่งที่สุดในสิบสองวงศาแล้ว แต่ STR 6 แบกได้แค่ 18 กิโลกรัมเองนะ ชุดหนัก ๆ เกือบทุกชุดคือแบกไม่ไหว ดูน้ำหนักให้ดีก่อนเลือกด้วย', combo:'Fairy Ring กับ Floran Nectar ทำให้เจ้ากลายเป็นฐานทัพเคลื่อนที่ของปาร์ตี้ แถม Talent สาย INF ยังแจก Tactical Expert มาให้อีก ไปจับคู่กับชุด The Minstrel หรือ The Plague Doctor สิ เพื่อนจะรักเจ้ามาก... ส่วนศัตรูก็จะหมายหัวเจ้าเป็นคนแรกเลย', story:'Possessive Territory แปลว่าตัวละครนี้มีที่ที่หวงสุด ๆ ลองคิดดูสิว่าใครกำลังจะมายุ่มย่ามกับที่ตรงนั้น แค่นี้เจ้าก็ได้แรงจูงใจดี ๆ มาใช้แล้ว' },
-  'orcarim': { mood:'guilty', joke:'ออร์คาริมเหรอ พวกซื่อตรงจนโกหกไม่เป็นแม้แต่ตอนเล่นไพ่ เราตบเงินจากพวกเจ้ามาตั้งเยอะ... แล้วก็รู้สึกผิดทุกครั้งเลยนะ จริง ๆ', play:'STR 14, VIT 15 พ่วงมากับ Muscle Memory และ Spring Biceps ตีทั้งหนักทั้งแม่น แต่ INF 6 กับ INT 6 ก็พา Mod. −2 มาสองตัวเต็ม ๆ แถม Honest Heart ยังทำให้เจ้าหลอกใครไม่ได้เลยสักคน', combo:'หยอดให้ VIT 15 หนึ่งแต้มเป็น 16 เอา Mod. +3 หรือจะดัน STR 14 สองแต้มเป็น 16 ก็ได้ เลือกเอาเลยว่าจะไปสายอึดหรือสายหวด Talent สาย STR ให้ Stance กับ Qi ส่วนชุดก็ The Reaver, The Vanguard หรือ The Samurai เผื่อกรณีที่เจ้าเบียวคนดำถือดาบ นี่เข้าทางสุด ๆ แถมตัวไซซ์ Large แบกได้ ×4 ไม่ต้องห่วงเรื่องของหนัก เป็นคนแบกสัมภาระให้ทั้งตี้ได้สบายเลย', story:'Instinct-Driven แปลว่าตัวละครนี้ลงมือก่อนค่อยคิดทีหลัง เขียนไว้เลยว่าครั้งล่าสุดที่ความใจร้อนนี้พาซวยคือเมื่อไร เดี๋ยว GM เอาไปต่อเรื่องให้เอง' },
+  'orcarim': { mood:'guilty', joke:'ออร์คาริมเหรอ พวกซื่อตรงจนโกหกไม่เป็นแม้แต่ตอนเล่นไพ่ เราตบเงินจากพวกเจ้ามาตั้งเยอะ... แล้วก็รู้สึกผิดทุกครั้งเลยนะ จริง ๆ', play:'STR 14, VIT 15 พ่วงมากับ Muscle Memory และ Spring Biceps ตีทั้งหนักทั้งแม่น แต่ INF 6 กับ INT 6 ก็พา Mod. −2 มาสองตัวเต็ม ๆ แถม Honest Heart ยังทำให้เจ้าหลอกคนไม่เก่งอีก', combo:'หยอดให้ VIT 15 หนึ่งแต้มเป็น 16 เอา Mod. +3 หรือจะดัน STR 14 สองแต้มเป็น 16 ก็ได้ เลือกเอาเลยว่าจะไปสายอึดหรือสายหวด Talent สาย STR ให้ Stance กับ Qi ส่วนชุดก็ The Reaver, The Vanguard หรือ The Samurai เผื่อกรณีที่เจ้าเบียวคนดำถือดาบ นี่เข้าทางสุด ๆ แถมตัวไซซ์ Large แบกได้ ×4 ไม่ต้องห่วงเรื่องของหนัก เป็นคนแบกสัมภาระให้ทั้งตี้ได้สบายเลย', story:'Instinct-Driven แปลว่าตัวละครนี้ลงมือก่อนค่อยคิดทีหลัง เขียนไว้เลยว่าครั้งล่าสุดที่ความใจร้อนนี้พาซวยคือเมื่อไร เดี๋ยว GM เอาไปต่อเรื่องให้เอง' },
   'necrobug': { mood:'surprise', joke:'เนโครบัค! พูดไม่ได้ แต่คุยกันด้วยกลิ่นกับขน เราอุตส่าห์ไปเรียนภาษานี้อยู่ตั้งสามเดือน จนป่านนี้ยังพูดได้แค่คำว่า "หิว" กับ "อันตราย" อยู่เลย', play:'STR 12, VIT 12, PER 11 มาพร้อม Layered Chitin ที่เป็นเกราะติดตัว กับ Walking Ecosystem ที่ทำให้ไม่ต้องพะวงเรื่องหาของกิน แต่เพราะ Voiceless พูดไม่ได้ บทเจรจาทั้งหมดก็เลยต้องยกให้เป็นหน้าที่เพื่อนร่วมทีมไป', combo:'PER 11 ค้างเลขคี่อยู่ ใส่แต้มเดียวเป็น 12 ก็ได้ Mod. +1 ทันที แต่อย่าลืมว่า Non-Humanoid Limbs มีผลกับของที่สวมใส่ได้ เช็กช่องถุงย่ามในชีทให้ดีนะ ส่วน Talent สาย VIT หรือ STR คู่กับชุด The Vanguard หรือ The Wanderer นี่เหมาะกับเจ้ามาก', story:'ตัวละครที่พูดไม่ได้นี่แหละ ถ้ารับบทให้ถึงจะกลายเป็นตัวที่ทั้งโต๊ะจำไม่ลืม ลองเขียนไว้หน่อยว่าในปาร์ตี้ เจ้าสื่อสารกับใครรู้เรื่องที่สุด แล้วทำไมถึงเป็นคนนั้น' },
 };
 /* ความเห็นต่อ Talent ที่เลือก */
@@ -43689,7 +43698,7 @@ function coachCompute(c, d, step){
       } else {
         const K = COACH_TALENT[c.talent]; if (K) say(K.mood, K.text.replace('{mp}', d.mp).replace('{sanity}', d.sanity).replace('{reflex}', signed(d.reflex)).replace('{might}', signed(d.might)).replace('{hp}', d.hp).replace('{tough}', d.toughness));
         const blocker = stepBlocker(4);
-        if (blocker) say('ask', /^(Talent ที่เลือกไว้|ทักษะ )|เต็มระดับ|จะเกินระดับ/.test(blocker) ? `เดี๋ยวก่อนนะ ${blocker}` : `ยังเลือกไม่ครบนะ ยังขาด ${blocker}`);
+        if (blocker) say('ask', /^(Talent ที่เลือกไว้|ทักษะ |สกิลที่ยืมมา)|เต็มระดับ|จะเกินระดับ/.test(blocker) ? `เดี๋ยวก่อนนะ ${blocker}` : `ยังเลือกไม่ครบนะ ยังขาด ${blocker}`);
         else { const sk = allSkills(c); say('smile', `เรียบร้อย! ตอนนี้เจ้ามีทักษะติดตัว ${sk.length} อย่างแล้ว ได้แก่${sk.length ? ` ${sk.slice(0,4).map(skTh).join(', ')}${sk.length>4?' และอื่น ๆ':''}` : ''} ไว้ตอนเข้าชีทอย่าลืมเปิดคัมภีร์อ่านให้ครบทุกใบก่อนลงโต๊ะด้วยล่ะ`); }
       }
       break; }
@@ -50765,6 +50774,11 @@ const UPD_BASE = '1.32';
 const UPD_TAGS = { 'ใหม่':'prop', 'ปรับ':'stat', 'แก้':'ok', 'กติกา':'neg', 'นโยบาย':'warn' };
 const UPD_MONTHS = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
 const UPDATES = [
+  { v:'1.38.5', date:'2026-12-25', title:'กติกาความรู้จากวงศาและทักษะที่ยืมมา', items:[
+    ['กติกา', 'Rimmen และคนแคระได้ความรู้จากวงศาที่ระดับ 1 เท่านั้น และได้ก่อน Talent ถ้าอยากได้ระดับ 2 ใช้ช่องของ Talent หรือช่องอัปเกรดฟรีดันต่อ'],
+    ['กติกา', 'รากเหง้าแห่งผู้รอดชีวิต (Survivor\'s Legacy) ของนอร์ลันใช้ข้อความเดียวกับมนุษย์เผ่าอื่น'],
+    ['กติกา', 'Lunaryn ที่ยืมทักษะเริ่มต้นจากวงศาอื่นต้องผ่านเงื่อนไขของทักษะนั้น เช่น 15 VIT ตัวละครที่สร้างเสร็จแล้วยังเก็บทักษะเดิมไว้'],
+  ]},
   { v:'1.38.4', date:'2026-12-25', title:'ตรวจหน้าสร้างตัวละครครบทุกวงศา', items:[
     ['แก้', 'Reflex, Might และ Sight ของตัวละครและ NPC ที่ Mod. เป็นเลขคี่ติดลบ (−1, −3, −5) เพิ่มขึ้น 1 ให้ตรงสูตร (Mod. ÷ 2 ตัดเศษทิ้ง) + 1 เช่น AGI Mod. −1 ได้ Reflex +1 เดิมเว็บคิดได้ 0'],
     ['แก้', 'Rimmen: ช่องเลือก Cross-Cultural Adaptation ที่ขั้นเลือกวงศาหายไปแล้ว เลือกที่ขั้น 5 ที่เดียว'],

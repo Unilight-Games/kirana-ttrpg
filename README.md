@@ -63,6 +63,10 @@ python3 tools/build.py
 - `node test/v137.js` ตรวจว่ารายการบนสุดตรงกับ `APP_VERSION` เรียงใหม่ไปเก่า ป้ายอยู่ในห้าแบบ และข้อความไม่มีขีดเชื่อมประโยคกับรูปที่ห้ามใช้ ลืมเพิ่มรายการแล้วชุดทดสอบไม่ผ่าน
 - ผู้เล่นที่เปิดเว็บหลังขึ้นรุ่นใหม่เห็นแถบที่หัวพื้นที่เนื้อหาจนกว่าจะกดดูหรือกดปิด รุ่นที่อ่านแล้วจำไว้ใน `localStorage` คีย์ `kirana.updates.seen` ระบบนี้ไม่อ่านหรือเขียน Firestore
 
+## v1.38.5 (25 ธ.ค. 2026)
+
+Non เคาะสี่ข้อต่อจาก v1.38.4: 1) Rimmen และคนแคระได้ความรู้จากวงศาระดับ 1 เท่านั้น (`first:true` ใน knowledgeGrants ช่อง kin-* นับก่อน Talent) 2) Survivor's Legacy ของนอร์ลันเหมือนมนุษย์เผ่าอื่น 3) Starter Skill ที่ Lunaryn ยืมต้องผ่านเงื่อนไข (`evolverCondMiss` ตัวละครที่ done แล้วเก็บสกิลไว้) 4) คำพูดของเนเมสไซอาร์เรื่องออร์คาริม: หลอกคนไม่เก่ง · เทสต์ `test/v1385.js`
+
 ## v1.38.4 (25 ธ.ค. 2026)
 
 Non สั่ง "ตรวจเช็ค bug และลายละเอียดที่อาจคลาดเคลื่อนคล้าย ๆ แบบนี้" · ไล่ขั้นสร้างตัวละครทุกวงศา ทุก Talent ทุกพื้นหลัง เทียบไฟล์ Kins V.2, Talent และไฟล์แกน · กล่อง Cross-Cultural Adaptation ที่สองอยู่ในขั้น 1 (`stepKin` เจอคำว่าเลือก 1 อย่างแล้วสร้างช่องกรอกเอง) · ตัวตรวจใหม่ใน `src/wizard.js`: `talentAllowed` `dupSkillPick` `kinGrantOver` `skillWarn` `charGender` `hasNimbleGrace` · `src/ui.js`: `chosenSetItems` ตัดของตาม Non-Humanoid Limbs, `bgStartItems` · เทสต์ `test/v1384.js` · Non แจ้งว่าค่า Mod. ไม่ตรงสูตร: เทียบกับ Duck Family.xlsx แล้ว Mod. หลัก HP MP Sanity Toughness ตรง ส่วน Reflex Might Sight ของ Mod. เลขคี่ติดลบต่ำไป 1 แก้ด้วย `abilityOf` (ROUNDDOWN เข้าหาศูนย์) ใช้กับ NPC ด้วย
