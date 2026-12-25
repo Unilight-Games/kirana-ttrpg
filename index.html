@@ -41636,6 +41636,8 @@ function newChar(){
     adaptation:null, starterSet:null, details:{likes:'',dislikes:'',fears:'',backstory:'',appearance:'',signature:''},
     current:null, notes:'', createdAt:Date.now(), updatedAt:Date.now(), ownerId:null, step:0 };
 }
+/* v1.38.4 (Non แจ้ง 25 ธ.ค. 2026): Reflex Might Sight ใช้สูตรเดียวกับชีทต้นแบบ Duck Family.xlsx คือ ROUNDDOWN(Mod/2,0)+1 ตัดเศษทิ้งเข้าหาศูนย์ (Mod −1 ได้ +1, Mod −3 ได้ 0) เดิมเว็บปัดค่าติดลบห่างจากศูนย์ จึงต่ำไป 1 ทุกครั้งที่ Mod เป็นเลขคี่ติดลบ */
+const abilityOf = m => Math.trunc((+m||0)/2) + 1;
 const modOf = v => Math.max(-5, Math.min(5, Math.floor(v/2) - 5));
 
 function findBg(kin, code){
@@ -41684,7 +41686,7 @@ function compute(c){
   const size = c.size || (kin ? kin.sizes[0] : 'Medium');
   let capMult = {Small:3, Medium:3, Large:4, Huge:5}[size] || 3;
   let capNote = size==='Small' ? 'Small ใช้ตัวคูณเดียวกับ Medium' : '';
-  if (kin && kin.id==='handerlaw-dwarves') { capMult = 4; capNote = 'Powerful Build: นับขนาดใหญ่ขึ้นหนึ่งขั้นเรื่องการแบก จึงใช้ ×4'; }
+  if (kin && (kin.traits.some(t=>t.nameEn==='Powerful Build') || (c.evolver && c.evolver.pick==='T:Powerful Build'))) { capMult = 4; capNote = 'Powerful Build: นับขนาดใหญ่ขึ้นหนึ่งขั้นเรื่องการแบก จึงใช้ ×4'; }
   const toughSizeBonus = {Large:1, Huge:2}[size] || 0; // ชีท Duck Family (AX2) และกฎ Bestiary: Large +1, Huge +2
   const tough = Math.floor((raw.VIT + raw.STR)/10) + 1 + toughSizeBonus;
   const d = {
@@ -41696,8 +41698,8 @@ function compute(c){
     passivePer: 7 + mod.PER,
     capacity: raw.STR * capMult, capMult, capNote,
     // ค่าพลังรอง (Ability Stats) ตามตารางค่าสถานะศักยภาพที่ล็อก 9 พ.ย. 2026
-    fortitude: mod.VIT, will: mod.PER, reflex: Math.floor(mod.AGI/2)+1, sight: Math.floor(mod.PER/2)+1,
-    might: Math.floor(mod.STR/2)+1, initiative: mod.PER, parryDice: Math.max(0, (c.current && c.current.parryBonus) || 0), combatDice: '2d6',
+    fortitude: mod.VIT, will: mod.PER, reflex: abilityOf(mod.AGI), sight: abilityOf(mod.PER),
+    might: abilityOf(mod.STR), initiative: mod.PER, parryDice: Math.max(0, (c.current && c.current.parryBonus) || 0), combatDice: '2d6',
     speed: kin ? kin.speed : '',
     highest: [], knowledgeMods: {},
   };
@@ -41860,7 +41862,7 @@ let FB = null;
 /* ===== v1.33 เลขรุ่นของเว็บ =====
  * roster/site.latest = รุ่นล่าสุดที่ปล่อย · roster/site.min = รุ่นต่ำสุดที่ยังใช้ได้ (ผู้พัฒนาตั้งจากหน้าผู้พัฒนา)
  * ทุกเครื่องอ่านสมุดลงชื่อนาทีละครั้งอยู่แล้ว จึงรู้ว่ามีรุ่นใหม่โดยไม่เสียการอ่านเพิ่ม · เก่ากว่า latest ขึ้นแถบให้รีเฟรช · เก่ากว่า min บังทั้งจอจนกว่าจะรีเฟรช */
-const APP_VERSION = '1.38.3';
+const APP_VERSION = '1.38.4';
 function cmpVer(a, b){ const pa = String(a||'0').split('.').map(x=>parseInt(x,10)||0), pb = String(b||'0').split('.').map(x=>parseInt(x,10)||0); for (let i = 0; i < Math.max(pa.length, pb.length); i++){ const d = (pa[i]||0) - (pb[i]||0); if (d) return d < 0 ? -1 : 1; } return 0; }
 let verShown = '';
 function versionCheck(latest, min){
@@ -42253,7 +42255,16 @@ function migrateItemText(c){ if (!c) return false; const F = DATA.meta && DATA.m
 function cleanAltName(n){ return String(n||'').replace(/^(หรือ|และ)\s+/, '').replace(/\s*ต้องการ\s+[A-Z]+\s*\d+\s*$/, '').trim(); }
 function itemRequirement(n){ const m = String(n||'').match(/ต้องการ\s+([A-Z]+)\s*(\d+)/); return m ? {stat:m[1], value:+m[2], label:`${m[1]} ${m[2]}`} : null; }
 /* ไอเทมที่ตัวละครได้จริงตามทางเลือกที่เลือก (c.starterPicks = {groupIndex: itemIndex}) */
-function chosenSetItems(c, set){ const picks = c.starterPicks || {}; const out = [];
+/* v1.38.4: Hindrance แขนขาหาใช่มนุษย์ (Non-Humanoid Limbs) ไม่ได้รับเกราะชั้นในกับอาวุธระดับ 2 ขึ้นไปจากชุดเริ่มต้น */
+function setItemBlocked(it){ const nm = cleanAltName(it.name).replace(/\(เสนอ\)\s*/,'').replace(/\s*×\s*\d+/,'').trim(); const m = (DATA.items||[]).find(x=>x.name===nm); if (!m) return false; if (/ชั้นใน \(Inner\)/.test(m.effect||'')) return true; const t = /Weapon Tier (\d+)/.exec(m.sub||''); return !!(t && +t[1] >= 2); }
+function chosenSetItems(c, set){ const all = chosenSetItemsAll(c, set); return hindranceSet(c).has('Non-Humanoid Limbs') ? all.filter(i=>!setItemBlocked(i)) : all; }
+function setItemsCut(c, set){ return hindranceSet(c).has('Non-Humanoid Limbs') ? chosenSetItemsAll(c, set).filter(setItemBlocked) : []; }
+/* ของเริ่มต้นที่ข้อความพื้นหลังให้ (วอกโซโฟน 1 คู่ เบียร์สูตรพิเศษ 1 ถัง) เดิมเป็นข้อความเฉย ๆ ไม่เข้ากระเป๋า */
+const BG_START_ITEMS = { 'Voxophone Operator':[{name:'วอกโซโฟน (Voxophone)', qty:2}], 'Surface Envoy':[{name:'วอกโซโฟน (Voxophone)', qty:2}],
+  'Master Brewer':[{name:'เบียร์สูตรพิเศษ (Special Brew) 1 ถัง', qty:1, effect:'ดื่มได้ 3 ครั้ง · ผู้ดื่มได้ Temporary HP เท่ากับ VIT Mod. ของคนแคระผู้หมัก และได้ Advantage ในการทอย Sanity Saving Throw ครั้งถัดไปเพื่อต้านทาน Frightened', weight:0}] };
+function bgStartItems(c){ const kin = c && c.kin ? KIN[c.kin] : null; if (!kin) return []; const out = [];
+  for (const b of [findBg(kin, c.childhood), findBg(kin, c.adulthood)]) for (const it of (b && BG_START_ITEMS[b.nameEn]) || []){ const m = (DATA.items||[]).find(x=>x.name===it.name); out.push(Object.assign({effect:m ? m.effect : '', weight:m ? (parseFloat(m.weight)||0) : 0}, it)); } return out; }
+function chosenSetItemsAll(c, set){ const picks = c.starterPicks || {}; const out = [];
   const push = (it)=>{ const req = itemRequirement(it.name); const o = Object.assign({}, it, {name: cleanAltName(it.name), effect: (it.effect||'') + (req ? ` · ต้องการ ${req.label}` : '')}); delete o.bundle; out.push(o); };
   setItemGroups(set).forEach((g, gi) => { const idx = g.items.length > 1 ? Math.min(g.items.length-1, +(picks[gi]||0)) : 0; const it = g.items[idx]; push(it); for (const b of it.bundle||[]) push(b); }); return out; }
 /* ===== Twinborn (พื้นหลังพิเศษวัยเด็กของ Lunaryn): สองร่าง วิญญาณดวงเดียว (ผู้ใช้เคาะ 10 พ.ย. 2026)
@@ -42356,7 +42367,7 @@ function fleshforgePicker(c, opts={}){
 function bgTraitLabel(b){ return b && b.traitEn ? `${b.traitTh || b.traitEn} (${b.traitEn})` : (b ? b.name : ''); }
 function bgHasTrait(b){ return !!(b && (b.traitEn || (b.text && !(b.grantSkills && b.grantSkills.length) && !b.grantPick))); }
 function bgOrigin(b, isChild){ return `พื้นหลัง${isChild ? 'วัยเด็ก' : 'วัยผู้ใหญ่'}: ${b.name}${b.nameEn ? ' (' + b.nameEn + ')' : ''}`; }
-function traitNeedsPick(text){ return /เลือก[^.\n]{0,60}?(1|หนึ่ง|๑)\s*(กลุ่ม|ประเภท|อย่าง|ชนิด|ภาษา|สาย|ค่า|แบบ|ทาง|ตัว|เผ่า|สำนัก|วงศา|เป้าหมาย|ธาตุ)/.test(String(text||'')) || /เลือก(ประเภท|กลุ่ม|เป้าหมาย|ธาตุ|ภาษา|สัตว์|อาวุธ)[^.\n]{0,40}(1|หนึ่ง)/.test(String(text||'')); }
+function traitNeedsPick(text){ if (/ครั้งต่อ(การพัก|วัน|ฉาก|การต่อสู้)[^\n]*เลือก/.test(String(text||''))) return false; /* v1.38.4: เลือกใหม่ทุกครั้งที่ใช้ ไม่ต้องระบุตอนสร้าง */ return /เลือก[^.\n]{0,60}?(1|หนึ่ง|๑)\s*(กลุ่ม|ประเภท|อย่าง|ชนิด|ภาษา|สาย|ค่า|แบบ|ทาง|ตัว|เผ่า|สำนัก|วงศา|เป้าหมาย|ธาตุ)/.test(String(text||'')) || /เลือก(ประเภท|กลุ่ม|เป้าหมาย|ธาตุ|ภาษา|สัตว์|อาวุธ)[^.\n]{0,40}(1|หนึ่ง)/.test(String(text||'')); }
 function traitPickInput(c, key, placeholder, onChange){ c.traitPicks = c.traitPicks || {}; const inp = h('input',{value:c.traitPicks[key]||'', placeholder: placeholder||'ระบุทางเลือกที่เลือก', oninput:(e)=>{ c.traitPicks[key] = e.target.value; if (onChange) onChange(); }}); return h('div',{class:'traitpick'}, h('span',{class:'tag prop',text:'ทางเลือก'}), inp); }
 
 /* ---- ภาษา (v1.18): ป้ายภาษา · กล่องเลือกภาษาของวงศา (ใช้ทั้งในวิซาร์ดและชีท) · หน้าต่างแก้ภาษาของชีท ---- */
@@ -42978,7 +42989,7 @@ const STEP_DEFS = [
   {key:'talent', title:'5. พรสวรรค์ ความรู้ และทักษะ', blurb:'เลือก Talent หนึ่งอย่างตามค่าพลังที่สูงที่สุด หรือเลือก Educated ถ้าถนัดเรียนมากกว่า แล้วอัปเกรดความรู้หนึ่งระดับ รับทักษะเริ่มต้นจากวงศา ขั้นนี้ยาวหน่อย ค่อย ๆ ดูทีละช่อง'},
   {key:'calc', title:'6. ค่าพลังหลักและค่าพลังรอง', blurb:'เว็บคิดค่าพลังรองให้หมดตามตารางค่าสถานะศักยภาพในไฟล์แกน ตรวจดูว่าตัวเลขเป็นอย่างที่คิดไหม ถ้าอยากแก้ ย้อนกลับไปขั้นก่อนได้'},
   {key:'details', title:'7. รายละเอียดตัวละคร', blurb:'ตั้งชื่อ แล้วเล่าว่านางหรือเขาเป็นใคร อยากได้อะไร ต้องการอะไรจริง ๆ และแสดงออกแบบไหน รูปลักษณ์กับเอกลักษณ์ (Signature Look) คุยกับ GM ให้ตรงกัน'},
-  {key:'set', title:'8. ชุดเริ่มต้น (Starter Set)', blurb:'เลือกชุดเริ่มต้นหนึ่งชุดจากสิบเจ็ดชุดให้เข้ากับพื้นหลัง ทุกคนได้ชุดยังชีพและเงิน 15 เกรฟเท่ากัน ของในชุดจะถูกสวมให้เองตอนเปิดชีท'},
+  {key:'set', title:'8. ชุดเริ่มต้น (Starter Set)', blurb:'เลือกชุดเริ่มต้นหนึ่งชุดจาก '+DATA.sets.sets.length+' ชุดให้เข้ากับพื้นหลัง ทุกคนได้ชุดยังชีพและเงิน 15 เกรฟเท่ากัน ของในชุดจะถูกสวมให้เองตอนเปิดชีท'},
 ];
 const W = { char: null, step: 0, skFilter: '' };
 
@@ -43005,24 +43016,48 @@ function renderWizard(){
       : h('button',{class:'primary', onclick:finishWizard, text:'เสร็จสิ้น บันทึกตัวละคร'}));
   root.append(h('div',{class:'wiz'}, h('div',null, steps, head, body, nav), h('aside',{class:'side'}, coachPanel(c,d), sidePanel(c,d))));
 }
-function stepDone(i){ const c=W.char; const d=compute(c);
-  switch(i){ case 0: return !!c.kin && !langNeedsPick(c); case 1: return !!(c.childhood && c.adulthood) && !bgPickMissing(c); case 2: return budgetState(c).left.length===0;
-    case 3: return c.kin && d.extraLeft===0; case 4: return !!c.talent; case 5: return !!c.kin; case 6: return !!c.name; case 7: return !!c.starterSet; }
-  return false; }
+/* v1.38.4: เครื่องหมายถูกของแต่ละขั้นใช้เงื่อนไขเดียวกับปุ่มขั้นต่อไป เดิมขั้นพรสวรรค์ขึ้นว่าเสร็จทันทีที่เลือก Talent ทั้งที่ยังเลือกทักษะไม่ครบ */
+function stepDone(i){ const c=W.char; if (!c.kin && [0,1,3,4,5].includes(i)) return false; return !stepBlocker(i); }
 /* ของจากวงศาจัดกลุ่มตามความสามารถที่ให้ · Adaptation เป็นข้อสุดท้ายของความสามารถเดียวกัน */
 function kinGrantGroups(kin){ const out=[]; kin.knowledgeGrants.forEach((g,i)=>{ let e=out.find(x=>x.source===g.source); if (!e) out.push(e={source:g.source, parts:[]}); e.parts.push({g,i}); }); if (kin.adaptationChoice && out.length) out[out.length-1].parts.push({adapt:true}); return out; }
 function kinPartLabel(p){ return p.adapt ? 'เลือกสภาพแวดล้อมที่ปรับตัวได้ 1 อย่าง (Adaptation)' : p.g.fixed ? `ได้ ${knLabel(KNOW[p.g.fixed])} 1 ระดับ เลือก Proficiency 1 อย่าง` : 'เลือกความรู้ใดก็ได้ 1 สาขา เพิ่ม 1 ระดับ (ไม่ถึงระดับ 3 ตอนสร้าง)'; }
 function kinPartDone(c,p){ return p.adapt ? !!c.adaptation : !slotIncomplete((c.kslots||{})[`kin-${p.i}`]); }
+/* ===== v1.38.4 ตรวจความถูกต้องของตัวเลือก (Non สั่ง 25 ธ.ค. 2026) ===== */
+/* Talent อิงค่าพลังหลักสูงสุดตอนสร้าง ไม่นับค่าที่ซื้อด้วย IP ทีหลัง */
+function talentStats(c){ return compute(Object.assign({}, c, {ipStats:{}})).highest; }
+function talentAllowed(c, key){ return key==='EDU' || talentStats(c).includes(key); }
+function hasNimbleGrace(c){ const kin = KIN[c.kin]; const ev = c.evolver||{}; return !!kin && (kin.traits.some(x=>x.nameEn==='Nimble Grace') || kin.starterSkills.some(x=>x.name.includes('Nimble Grace')) || String(ev.pick||'').includes('Nimble Grace')); }
+/* เพศจากช่องที่ผู้เล่นพิมพ์: 'f' 'm' หรือ '' (ว่างหรืออ่านไม่ออก ให้ผู้เล่นกับ GM ตัดสินเอง) */
+function charGender(c){ const g = String((c && c.details && c.details.gender)||'').trim(); if (!g) return ''; if (/หญิง|สตรี|female|woman|girl|♀|^f$/i.test(g)) return 'f'; if (/^(เพศ)?(ผู้)?ชาย|^(male|man|boy|m)$|♂/i.test(g)) return 'm'; return ''; }
+/* ทักษะที่เลือกไว้ในช่องหนึ่งแต่ได้จากทางอื่นอยู่แล้ว (เช่น แจก Extra ใหม่จน Starter Skill เข้าเงื่อนไข) ช่องนั้นจะเสียเปล่า */
+function dupSkillPick(c){
+  const others = (skip)=>{ const x = Object.assign({}, c, {skillSlots:Object.assign({}, c.skillSlots, {[skip]:[]})}); return new Set(allSkills(x)); };
+  for (const [key, arr] of Object.entries(c.skillSlots||{})){ if (!key.startsWith('talent') || !(arr||[]).length) continue; const have = others(key); const hit = arr.map(n=>SKILL_ALIAS[n]||n).find(n=>have.has(n)); if (hit) return `ทักษะ ${skLabel(hit)} ได้จากทางอื่นอยู่แล้ว เลือกทักษะอื่นแทนใน ขั้น ${+key.split('-')[1]+1} ของ Talent`; }
+  const kin = KIN[c.kin]; for (const code of [c.childhood, c.adulthood]){ const b = findBg(kin, code); if (!b || !b.grantPick) continue; const key = 'bg:'+b.code; const p = (c.bgSkillPick||{})[key]; if (!p) continue; const rest = new Set(allSkills(Object.assign({}, c, {bgSkillPick:Object.assign({}, c.bgSkillPick, {[key]:null})}))); if (rest.has(p)) return `ทักษะ ${skLabel(p)} ได้จากทางอื่นอยู่แล้ว กลับไปเลือกทักษะของพื้นหลัง ${b.name} ใหม่ที่ขั้น 2`; }
+  return null; }
+/* ความรู้จากวงศาดันเกินเพดานตอนสร้างตัวละคร (ช่องก่อนหน้าเลือกสาขาเดียวกันทีหลัง ปุ่มที่เลือกไว้แล้วจึงไม่ถูกปิด) */
+function kinGrantOver(c, g){ const kin = KIN[c.kin]; const gr = kin.knowledgeGrants[g]; const key = `kin-${g}`; const id = gr.fixed || ((c.kslots||{})[key]||{}).id; if (!id || !gr.maxLevel) return null;
+  const before = Object.entries(c.kslots||{}).filter(([k,s])=>k!==key && slotBefore(k,key) && s && s.id===id).length; if (before+1 <= gr.maxLevel) return null;
+  return gr.fixed ? `${gr.source}: ${knLabel(KNOW[id])} เต็มระดับ ${gr.maxLevel} จากช่องก่อนหน้าแล้ว เปลี่ยนสาขาในช่องของ Talent หรือช่องอัปเกรดฟรี` : `${gr.source}: ${knLabel(KNOW[id])} จะเกินระดับ ${gr.maxLevel} เลือกสาขาอื่น`; }
+/* เวทที่ข้อเสียของตัวละครห้ามใช้: Voiceless (เวทที่มีเสียงร่าย) และ Unstable Spirit (ใช้ได้แต่เวทเคออส) */
+function hindranceSet(c){ const kin = c && c.kin ? KIN[c.kin] : null; const out = new Set(kin ? kin.hindrances.map(x=>x.nameEn) : []); if (c && c.evolver && c.evolver.kin && c.evolver.hindrance) out.add(c.evolver.hindrance); return out; }
+function skillWarn(c, sk){ if (!c || !sk) return ''; const hs = hindranceSet(c);
+  if (sk.category==='Sorcery'){ if (hs.has('Unstable Spirit') && sk.subcategory!=='Chaos Sorcery') return 'ร่ายไม่ได้: จิตวิญญาณที่ไม่เสถียร (Unstable Spirit) ใช้ได้เฉพาะเวทเคออส'; if (hs.has('Voiceless') && /\bU\b/.test(String(sk.components||''))) return 'ร่ายไม่ได้: ไร้วาจา (Voiceless) ใช้เวทที่มีเสียงร่าย (U) ไม่ได้'; }
+  const m = String(sk.condition||'').match(/(\d+)\s*(STR|AGI|VIT|PER|INF|INT)\b/) || (()=>{ const q = String(sk.condition||'').match(/\b(STR|AGI|VIT|PER|INF|INT)\s*Stat\s*อย่างน้อย\s*(\d+)/); return q ? [q[0], q[2], q[1]] : null; })();
+  if (m && c.kin){ const v = compute(c).raw[m[2]]; if (v < +m[1]) return `ยังใช้ไม่ได้: ต้องมี ${m[2]} ${m[1]} ตอนนี้ ${v}`; }
+  return ''; }
 function stepBlocker(i){ const c=W.char, d=compute(c);
   if (i===0 && !c.kin) return 'เลือกวงศาก่อน';
   if (i===0 && langNeedsPick(c)) return Array.isArray(KIN[c.kin].lang.choose) ? `เลือก${KIN[c.kin].lang.chooseLabel || 'ภาษา'}ของตัวละคร 1 ภาษา (อยู่ใต้การ์ดวงศา)` : 'เลือกภาษาที่ตัวละครพูดได้อีก 1 ภาษา (อยู่ใต้การ์ดวงศา)';
   if (i===0 && c.kin==='lunaryn' && c.evolver && c.evolver.kin && (!c.evolver.pick || !c.evolver.hindrance)) return 'Descendants of Evolver: เลือกทั้ง Trait/Skill และ Hindrance ของวงศาที่ยืมมา';
   if (i===1 && (!c.childhood || !c.adulthood)) return 'เลือกพื้นหลังทั้งวัยเด็กและวัยผู้ใหญ่';
   if (i===1){ const pm = bgPickMissing(c); if (pm) return `${pm.name}: เลือก ${pm.grantPick.category||'Kins Unique'} Skill ${pm.grantPick.count||1} สกิล (อยู่ใต้การ์ดพื้นหลัง)`; }
+  if (i===1) for (const b of [findBg(KIN[c.kin], c.childhood), findBg(KIN[c.kin], c.adulthood)]) if (b && traitNeedsPick(b.text) && !String((c.traitPicks||{})['bg:'+b.code]||'').trim()) return `${b.name}: ระบุทางเลือกของ Trait ${b.traitTh||b.traitEn||''} (ช่องกรอกอยู่ในการ์ดพื้นหลัง)`;
   if (i===1){ const b=findBg(KIN[c.kin], c.childhood); if (b && b.statsChoice && (c.choiceStats||[]).length!==b.statsChoice.count) return `พื้นหลังนี้ให้เลือกค่าพลัง ${b.statsChoice.count} ค่า`; }
   if (i===2 && budgetState(c).left.length) return 'แจกค่าบุคลิกภาพให้ครบทั้ง 6 คู่';
   if (i===3 && d.extraLeft!==0) return d.extraLeft>0 ? `ยังเหลือแต้ม Extra ${d.extraLeft} แต้ม` : 'ใช้แต้ม Extra เกิน';
   if (i===4 && !c.talent) return 'เลือก Talent ก่อน';
+  if (i===4 && !talentAllowed(c, c.talent)) return `Talent ที่เลือกไว้ไม่ตรงค่าพลังหลักสูงสุดแล้ว (ตอนนี้คือ ${talentStats(c).join(', ')}) เลือก Talent ใหม่ หรือกลับไปปรับแต้ม Extra`;
   if (i===7 && !c.starterSet) return 'เลือกชุดเริ่มต้น 1 ชุด';
   if (i===7 && hasFleshforge(c) && !(c.fleshforge && c.fleshforge.item)) return 'ศาสตราชีวะ (Fleshforge): เลือกไอเทมที่ร่างของคุณจะผูกด้วย (กล่องบนสุดของขั้นนี้ ชิ้นเดียว ตลอดทั้งเกม)';
   if (i===4){ const t = DATA.talents.find(x=>x.key===c.talent); const kin = KIN[c.kin];
@@ -43030,12 +43065,15 @@ function stepBlocker(i){ const c=W.char, d=compute(c);
       if (st.kind==='skills' && ((c.skillSlots||{})[key]||[]).length < st.count) return `ขั้น ${j+1} ของ Talent: เลือกทักษะให้ครบ ${st.count}`;
       if (st.kind==='knowledge'){ const keys = st.count>1 ? Array.from({length:st.count},(_,q)=>`${key}-${q}`) : [key]; for (const kk of keys){ const sl=(c.kslots||{})[kk]; if (slotIncomplete(sl)) return `ขั้น ${j+1} ของ Talent: เลือกความรู้ Proficiency (และความเชื่อ) ให้ครบ`; } }
       if (st.kind==='choice' && !(c.talentPicks||{})[key]) return `ขั้น ${j+1} ของ Talent: เลือก 1 อย่าง`;
-      if (st.kind==='grant' && st.altPools && (kin.traits.some(x=>x.nameEn==='Nimble Grace') || kin.starterSkills.some(x=>x.name.includes('Nimble Grace'))) && ((c.skillSlots||{})[key]||[]).length<1) return `ขั้น ${j+1} ของ Talent: เลือก Tactical & General Skill แทน Nimble Grace`;
+      if (st.kind==='grant' && st.altPools && hasNimbleGrace(c) && ((c.skillSlots||{})[key]||[]).length<1) return `ขั้น ${j+1} ของ Talent: เลือก Tactical & General Skill แทน Nimble Grace`;
     }
+    const dup = dupSkillPick(c); if (dup) return dup;
     const fr=(c.kslots||{}).free; if (slotIncomplete(fr)) return 'อัปเกรด Knowledge 1 ระดับ และเลือก Proficiency (ขั้น 5 ของไฟล์แกน)';
+    for (let g=0; g<kin.knowledgeGrants.length; g++){ const over = kinGrantOver(c, g); if (over) return over; }
     for (const grp of kinGrantGroups(kin)) for (let n=0; n<grp.parts.length; n++){ const p=grp.parts[n]; if (!kinPartDone(c,p)) return grp.parts.length===1 ? `ของจากวงศา (${grp.source}): เลือกความรู้และ Proficiency` : `${grp.source} ข้อ ${n+1}: ${kinPartLabel(p)}`; }
   }
   if (i===6 && !c.name.trim()) return 'ตั้งชื่อตัวละครก่อน';
+  if (i===6 && charGender(c)==='m'){ const b = [findBg(KIN[c.kin], c.childhood), findBg(KIN[c.kin], c.adulthood)].find(b=>b && /เพศหญิง/.test(b.note||'')); if (b) return `พื้นหลัง ${b.name} เลือกได้เฉพาะเพศหญิง แก้ช่องเพศ หรือเปลี่ยนพื้นหลังที่ขั้น 2`; }
   return null; }
 
 /* ---------- side panel: ตอนนี้ได้อะไรแล้ว ---------- */
@@ -43112,7 +43150,7 @@ function kinSwitchLoss(c){ const out = []; if (c.childhood || c.adulthood) out.p
 function selectKin(c, id){
   const k = KIN[id];
   if (c.kin && c.kin!==id){ const loss = kinSwitchLoss(c); if (loss.length && !confirm(`เปลี่ยนวงศาเป็น ${k.name}? ${loss.join(' ')} ที่เลือกไว้จะถูกล้างทั้งหมด`)) return; }
-  if (c.kin!==id){ c.kin=id; c.size=k.sizes[0]; c.langPick=null; c.childhood=null; c.adulthood=null; c.choiceStats=[]; c.extra={}; c.evolver={kin:null,pick:null,hindrance:null}; c.talent=null; c.talentPicks={}; c.kslots={}; c.skillSlots={}; c.adaptation=null; c.bgSkillPick={}; }
+  if (c.kin!==id){ c.kin=id; c.size=k.sizes[0]; c.langPick=null; c.childhood=null; c.adulthood=null; c.choiceStats=[]; c.extra={}; c.evolver={kin:null,pick:null,hindrance:null}; c.talent=null; c.talentPicks={}; c.kslots={}; c.skillSlots={}; c.adaptation=null; c.bgSkillPick={}; c.grants=[]; c.traitPicks={}; }
   renderWizard();
 }
 function stepKin(body, c, d){
@@ -43139,7 +43177,7 @@ function stepKin(body, c, d){
     det.append(langPickUI(c, renderWizard));
     if (k.evolver) det.append(evolverUI(c));
     // Trait / Hindrance ของวงศาที่มีทางเลือกย่อยในข้อความ → ให้ระบุ
-    for (const x of [...k.traits, ...k.benefits, ...k.hindrances]) if (traitNeedsPick(x.text) && !(k.evolver && x.nameEn==='Descendants of Evolver')) det.append(h('div',{class:'infobox',style:'margin-top:8px'}, h('b',{text:`${x.name} (${x.nameEn})`}), h('div',{class:'desc',style:'font-size:12.5px'}, T(x.text)), traitPickInput(c, 'kin:'+x.nameEn, 'ระบุทางเลือกของ Trait นี้')));
+    for (const x of [...k.traits, ...k.benefits, ...k.hindrances]) if (traitNeedsPick(x.text) && !(k.evolver && x.nameEn==='Descendants of Evolver') && !k.adaptationChoice) /* v1.38.4: Rimmen เลือก Adaptation ที่ขั้น 5 ที่เดียว */ det.append(h('div',{class:'infobox',style:'margin-top:8px'}, h('b',{text:`${x.name} (${x.nameEn})`}), h('div',{class:'desc',style:'font-size:12.5px'}, T(x.text)), traitPickInput(c, 'kin:'+x.nameEn, 'ระบุทางเลือกของ Trait นี้')));
     det.append(h('div',{class:'row',style:'margin-top:10px'}, h('button',{class:'small ghost',onclick:()=>kinDetailModal(k, c),text:'อ่านรายละเอียดเต็มของ '+k.name})));
     body.append(det);
   }
@@ -43185,7 +43223,8 @@ function bgCard(c, b, field){
 function stepBg(body, c){
   if (!c.kin){ body.append(h('div',{class:'warnbox',text:'เลือกวงศาก่อน'})); return; }
   const k = KIN[c.kin];
-  const note = k.id==='lunaryn' || k.id==='solrin' || k.id==='nightkin' || k.id==='rimmen' || k.id==='norlan' ? 'พื้นหลังของกลุ่มมนุษย์ให้ 3 แต้ม วงศาอื่นให้ 2 แต้ม (ตามไฟล์ Kins V.2)' : 'พื้นหลังของวงศานี้ให้ 2 แต้มต่อใบ (กลุ่มมนุษย์ให้ 3)';
+  const pts = [...new Set([...k.childhood, ...k.specialChildhood, ...k.adulthood, ...k.specialAdulthood].map(b=>Object.values(b.stats||{}).reduce((a,v)=>a+v,0) + (b.statsChoice ? b.statsChoice.each*b.statsChoice.count : 0)))].sort((a,b)=>a-b);
+  const note = `พื้นหลังของวงศานี้ให้ ${pts.join(' หรือ ')} แต้มต่อใบ` + (pts.length>1 ? ' แล้วแต่ใบ ดูที่ป้ายค่าพลังบนการ์ด' : ''); // v1.38.4: นับจากข้อมูลจริง เดิมบอก Necrobug ว่า 2 แต้มทั้งที่เกือบทุกใบให้ 4
   body.append(h('div',{class:'infobox',style:'margin-bottom:12px',text:note}));
   body.append(h('h3',{text:'วัยเด็ก (Childhood) เลือก 1'}));
   body.append(h('div',{class:'grid two',style:'margin:8px 0 18px'}, k.childhood.map(b=>bgCard(c,b,'childhood'))));
@@ -43274,17 +43313,18 @@ function allSkills(c){
   for (const g of c.grants||[]) out.add(SKILL_ALIAS[g] || g);
   for (const g of bgSkillGrants(c)) out.add(g);
   const kin = c.kin ? KIN[c.kin] : null;
-  if (kin){ const d = compute(c); for (const s of kin.starterSkills) if (starterCondOk(s.condition, d)) out.add(cleanSkillName(s.name)); }
+  if (kin){ const d = compute(c); for (const s of kin.starterSkills) if (starterCondOk(s.condition, d, c)) out.add(cleanSkillName(s.name)); }
   if (c.evolver && c.evolver.pick && c.evolver.pick.startsWith('S:')) out.add(cleanSkillName(c.evolver.pick.slice(2)));
   return [...out];
 }
 const SKILL_LC = Object.fromEntries(DATA.skills.map(s => [s.nameEn.toLowerCase(), s.nameEn]));
 function cleanSkillName(n){ const cands = []; const m = n.match(/\(([A-Za-z][^)]*)\)/); if (m) cands.push(m[1].trim()); const m2 = n.match(/^([A-Za-z][A-Za-z' \-]+)/); if (m2) cands.push(m2[1].trim()); for (const c of cands){ if (SKILL_BY_NAME[c]) return c; if (SKILL_LC[c.toLowerCase()]) return SKILL_LC[c.toLowerCase()]; } return n.replace(/:.*$/,'').trim(); }
-function starterCondOk(cond, d){
+function starterCondOk(cond, d, c){
   if (!cond) return true;
+  if (/เพศหญิง/.test(cond) && charGender(c)==='m') return false; // v1.38.4
   const m = cond.match(/(\d+)\s*(STR|AGI|VIT|PER|INF|INT)/);
   if (m && d.raw[m[2]] < +m[1]) return false;
-  return true; // เงื่อนไขอื่น (เช่น เพศ) ให้ผู้เล่นตัดสินเอง แสดงไว้ในชีท
+  return true; // เพศที่ยังไม่ได้กรอกหรืออ่านไม่ออก ให้ผู้เล่นตัดสินเอง
 }
 function poolMatch(sk, pool, kin){
   if (sk.category==='Granted') return false;
@@ -43308,6 +43348,7 @@ function skillCard(sk, selected, onToggle, disabled){
     h('div',{class:'h'}, h('b',{class: hueCls(sk.nameEn, sk.type, sk.flavor, sk.effect).trim(), text:skTh(sk)}), h('span',{class:'dim',text:skEn(sk)}), ...meta),
     sk.condition ? h('div',{class:'eff',style:'color:var(--warn)'}, 'เงื่อนไข: ', T(sk.condition)) : null,
     sk.flavor ? h('div',{class:'eff flavor'}, T(sk.flavor)) : null,
+    (()=>{ const w = typeof W !== 'undefined' && W && W.char ? skillWarn(W.char, sk) : ''; return w ? h('div',{class:'eff skwarn',style:'color:var(--warn);font-weight:600'}, '⚠ '+w) : null; })(),
     h('div',{class:'eff'}, T(sk.effect||'')),
     ...skillRollLines(sk, 'eff skroll'),
     sk.extra && sk.extra.length ? h('details',null, h('summary',{text:'รายละเอียดเพิ่ม'}), sk.extra.map(x=>h('div',{class:'eff'}, T(x)))) : null);
@@ -43406,8 +43447,8 @@ function stepTalent(body, c, d){
         box.append(h('div',{class:'grid',style:'margin-top:6px'}, s.options.map(o=>{ const sk=SKILL_BY_NAME[o]; return skillCard(sk, pick===o, ()=>{ c.talentPicks[key]=o; c.grants = c.grants.filter(g=>!s.options.includes(g)); c.grants.push(o); renderWizard(); }); })));
         body.append(box);
       } else if (s.kind==='grant'){
-        const already = s.skill==='Nimble Grace' && (kin.traits.some(t=>t.nameEn==='Nimble Grace') || kin.starterSkills.some(x=>x.name.includes('Nimble Grace')));
-        if (already && s.altPools){ body.append(h('div',{class:'infobox',style:'margin-top:10px',text:`วงศานี้มี Nimble Grace อยู่แล้ว จึงได้เลือก Tactical & General Skill 1 อย่างแทน`})); body.append(skillPicker(c, key, s.altPools, 1, `ขั้น ${i+1}: เลือก Tactical & General Skill แทน Nimble Grace`)); }
+        const already = s.skill==='Nimble Grace' && hasNimbleGrace(c); if (already) c.grants = c.grants.filter(g=>g!=='Nimble Grace');
+        if (already && s.altPools){ body.append(h('div',{class:'infobox',style:'margin-top:10px',text:`ตัวละครนี้มี Nimble Grace อยู่แล้ว จึงได้เลือก Tactical & General Skill 1 อย่างแทน`})); body.append(skillPicker(c, key, s.altPools, 1, `ขั้น ${i+1}: เลือก Tactical & General Skill แทน Nimble Grace`)); }
         else { if (!c.grants.includes(s.skill)) c.grants.push(s.skill); const sk=SKILL_BY_NAME[s.skill]; body.append(h('div',{class:'card',style:'margin-top:10px'}, h('h4',{text:`ขั้น ${i+1}: ได้รับอัตโนมัติ`}), sk? skillCard(sk,true,()=>{}) : h('div',{class:'desc',text:s.text}))); }
       }
     });
@@ -43431,7 +43472,7 @@ function stepTalent(body, c, d){
   if (kin.starterSkills.length){
     body.append(h('h3',{style:'margin-top:18px',text:'Starter Skill ของวงศา'}));
     const box = h('div',{class:'card',style:'margin-top:8px'});
-    for (const s of kin.starterSkills){ const ok = starterCondOk(s.condition, d); const sk = SKILL_BY_NAME[cleanSkillName(s.name)]; box.append(h('div',{style:'margin:4px 0'}, tag(ok?'ได้รับ':'ไม่เข้าเงื่อนไข', ok?'ok':'neg'), ' ', h('b',{text:starterLabel(s)}), s.condition? h('span',{class:'desc',text:` เงื่อนไข: ${s.condition}`}):null, sk? h('div',{class:'desc',text:sk.effect}):null)); }
+    for (const s of kin.starterSkills){ const ok = starterCondOk(s.condition, d, c); const ask = ok && /เพศหญิง/.test(s.condition||'') && charGender(c)!=='f'; const sk = SKILL_BY_NAME[cleanSkillName(s.name)]; box.append(h('div',{style:'margin:4px 0'}, tag(ask ? 'ได้รับถ้าเป็นเพศหญิง' : ok?'ได้รับ':'ไม่เข้าเงื่อนไข', ask ? 'warn' : ok?'ok':'neg'), ' ', h('b',{text:starterLabel(s)}), s.condition? h('span',{class:'desc',text:` เงื่อนไข: ${s.condition}`}):null, sk? h('div',{class:'desc',text:sk.effect}):null)); }
     body.append(box);
   }
 }
@@ -43441,18 +43482,18 @@ function stepCalc(body, c, d){
   if (!c.kin){ body.append(h('div',{class:'warnbox',text:'เลือกวงศาก่อน'})); return; }
   const tb = h('table',{class:'t'}, h('thead',null, h('tr',null, h('th',{text:'ค่า'}), h('th',{text:'ผล'}), h('th',{text:'ที่มา / สูตร'}))));
   const row=(k,v,src,prop)=>tb.append(h('tr',null, h('td',null, T(k), prop? [' ', tag('เสนอ','prop')] : null), h('td',{class:'num'}, h('b',{text:v})), h('td',{class:'dim'}, T(src))));
-  for (const s of STATS) row(`${s} (Raw / Mod)`, `${d.raw[s]} / ${signed(d.mod[s])}`, `${KIN[c.kin].raw[s]} จากวงศา ${d.from[s].join(', ')} · Mod = (ค่า/2) - 5 ปัดลง`);
+  for (const s of STATS) row(`${s} (Raw / Mod)`, `${d.raw[s]} / ${signed(d.mod[s])}`, `${KIN[c.kin].raw[s]} จากวงศา ${d.from[s].join(', ')} · Mod = (ค่า ÷ 2 ตัดเศษทิ้ง) − 5`);
   row('Max HP', d.hp, '10 + VIT Mod + STR Mod');
-  row('Max MP', d.mp, '10 + INF Mod + INT Mod (ไฟล์แกนบรรทัด 161 พิมพ์หัวข้อว่า Max HP ซ้ำ อ่านเป็น MP)');
+  row('Max MP', d.mp, '10 + INF Mod + INT Mod');
   row('Toughness (แยกตามอวัยวะ 6 ส่วน)', d.toughness, '((Raw VIT + Raw STR) / 10) + 1 ปัดลง' + (d.toughSizeBonus? ` + ${d.toughSizeBonus} จากขนาด ${d.size}` : '') + ' ใช้กับ ศีรษะ ลำตัว แขน 2 ขา 2 แยกกัน · คงที่ตลอดชีวิต ยกได้ด้วยอุปกรณ์เท่านั้น' + (toughnessHint(d) ? ' · ' + toughnessHint(d) : ''));
   row('Max Sanity', d.sanity, '5 + INF Mod');
   row('Passive PER', d.passivePer, '7 + PER Mod ใช้เป็น DC ให้คนอื่นทอยซ่อนจากคุณ');
   row('Capacity (แบกได้)', `${d.capacity} กก.`, `STR × ${d.capMult} (${d.size})` + (d.capNote? ' · '+d.capNote : ''));
   { const ms = moveSpeed(c, d); row('Speed', ms ? moveSpeedText(ms) : '', ms ? `ระยะต่อ 1 Maneuver · Run = ความเร็ววิ่งของวงศา ${fmtM(ms.base.run)} ม. ${ms.agi >= 0 ? '+' : '−'} AGI Mod ${Math.abs(ms.agi)} · วงศา: ${d.speed}` : d.speed + ' (ตามวงศา)'); }
   row('Initiative', signed(d.initiative), 'PER Mod ทอย 2d6 + Initiative');
-  row('Reflex', signed(d.reflex), '(AGI Mod / 2) + 1 ปัดลง');
-  row('Might', signed(d.might), '(STR Mod / 2) + 1 ปัดลง บวกความเสียหายประชิด Perfect Strike คูณ 2');
-  row('Sight', signed(d.sight), '(PER Mod / 2) + 1 ปัดลง ใช้กับ Focus (Precise) และ Range');
+  row('Reflex', signed(d.reflex), '(AGI Mod ÷ 2 ตัดเศษทิ้ง) + 1');
+  row('Might', signed(d.might), '(STR Mod ÷ 2 ตัดเศษทิ้ง) + 1 บวกความเสียหายประชิด Perfect Strike คูณ 2');
+  row('Sight', signed(d.sight), '(PER Mod ÷ 2 ตัดเศษทิ้ง) + 1 ใช้กับ Focus (Precise) และ Range');
   row('VIT Saving Throw', signed(d.fortitude), 'ทอยป้องกันทางกาย = 2d6 + VIT Mod');
   row('PER Saving Throw', signed(d.will), 'ทอยป้องกันทางใจ = 2d6 + PER Mod');
   row('Parry Dice', d.parryDice, 'เริ่ม 0 โล่และของบางชิ้นให้ +1 = ทอยเต๋าเพิ่มตอน Parry แล้วเลือกเอง 2 ลูก');
@@ -43503,6 +43544,8 @@ function stepSet(body, c, d){
     c.starterPicks = c.starterPicks || {};
     const groups = setItemGroups(s);
     const altBox = h('div');
+    const cut = setItemsCut(c, s); if (cut.length) altBox.append(h('div',{class:'warnbox setcut',style:'margin-top:12px'}, h('b',{text:'แขนขาหาใช่มนุษย์ (Non-Humanoid Limbs): '}), `ตัวละครนี้ไม่ได้รับ ${cut.map(i=>i.name).join(', ')} จากชุดนี้ (เกราะชั้นใน และอาวุธระดับ 2 ขึ้นไป)`));
+    const gear = bgStartItems(c); if (gear.length) altBox.append(h('div',{class:'infobox bggear',style:'margin-top:12px'}, h('b',{text:'ของเริ่มต้นจากพื้นหลัง: '}), gear.map(i=>i.qty>1 ? `${i.name} × ${i.qty}` : i.name).join(', ')));
     groups.forEach((g, gi) => { if (g.items.length < 2) return; const cur = Math.min(g.items.length-1, +(c.starterPicks[gi]||0));
       altBox.append(h('div',{class:'card',style:'margin-top:12px'}, h('h4',{text:'ชุดนี้ให้เลือกอาวุธ 1 อย่าง'}), h('div',{class:'altpick'}, g.items.map((it, ii)=>{ const sm = setOptionSummary(it); // v1.22: ทางเลือกที่มีของมาพร้อมกัน (แถว "และ") แสดงเป็นชุดเดียว ราคาและน้ำหนักรวมกัน
         return h('label',{class:'opt'+(cur===ii?' sel':'')}, h('input',{type:'radio',name:'alt'+gi,checked:cur===ii,onchange:()=>{ c.starterPicks[gi]=ii; renderWizard(); }}), h('div',null, h('b',{text:sm.name}), ...sm.reqs.map(rq => (d.raw[rq.stat]||0) >= rq.value ? tag(`ต้องการ ${rq.label} ✓`,'ok') : tag(`ต้องการ ${rq.label} ค่าไม่ถึง`,'warn')), h('div',{class:'desc',style:'font-size:12.5px'}, TS(sm.effect)), h('div',{class:'dim',style:'font-size:11.5px',text:`ราคา ${sm.price} · ${sm.weight} กก.`}))); }))));
@@ -43646,7 +43689,7 @@ function coachCompute(c, d, step){
       } else {
         const K = COACH_TALENT[c.talent]; if (K) say(K.mood, K.text.replace('{mp}', d.mp).replace('{sanity}', d.sanity).replace('{reflex}', signed(d.reflex)).replace('{might}', signed(d.might)).replace('{hp}', d.hp).replace('{tough}', d.toughness));
         const blocker = stepBlocker(4);
-        if (blocker) say('ask', `ยังเลือกไม่ครบนะ ยังขาด ${blocker}`);
+        if (blocker) say('ask', /^(Talent ที่เลือกไว้|ทักษะ )|เต็มระดับ|จะเกินระดับ/.test(blocker) ? `เดี๋ยวก่อนนะ ${blocker}` : `ยังเลือกไม่ครบนะ ยังขาด ${blocker}`);
         else { const sk = allSkills(c); say('smile', `เรียบร้อย! ตอนนี้เจ้ามีทักษะติดตัว ${sk.length} อย่างแล้ว ได้แก่${sk.length ? ` ${sk.slice(0,4).map(skTh).join(', ')}${sk.length>4?' และอื่น ๆ':''}` : ''} ไว้ตอนเข้าชีทอย่าลืมเปิดคัมภีร์อ่านให้ครบทุกใบก่อนลงโต๊ะด้วยล่ะ`); }
       }
       break; }
@@ -44148,6 +44191,7 @@ function ensureSheetState(c, d){
     const beltSwap = chosen.some(it => BELT_SWAP.test(it.name)); // v1.22: เข็มขัดโซ่ (The Convict) กับผ้าคาดเอวของนักสู้ (The Pit Fighter) มาแทนเข็มขัดหนังธรรมดาของชุดยังชีพ
     const items = [...chosen, ...DATA.sets.common.items.filter(it => !(beltSwap && /Simple Leather Belt/i.test(it.name)))];
     for (const it of items){ const m = it.name.match(/×\s*(\d+)/); const qty = m ? +m[1] : 1; c.inventory.push({name: it.name.replace(/\(เสนอ\)\s*/,'').replace(/\s*×\s*\d+/,'').trim(), effect: it.effect||'', qty, weight: stackUnitWeight(it.weight, qty)}); }
+    for (const it of bgStartItems(c)) c.inventory.push({name: it.name, effect: it.effect||'', qty: it.qty||1, weight: it.weight||0});
   }
   migrateEquip(c);
   migrateStackWeights(c); // v1.22: น้ำหนักทั้งกองของของในชุดที่มีหลายชิ้น → น้ำหนักต่อชิ้น
@@ -44234,7 +44278,7 @@ function renderSheet(id){
   for (const [k,label,long] of [['likes','Likes ชอบ'],['dislikes','Dislikes ไม่ชอบ'],['fears','Fears หวาดกลัว'],['want','Want'],['need','Need'],['manifest','Manifest'],['motivation','Motivation แรงจูงใจ',true],['appearance','Appearance',true],['backstory','Backstory',true],['signature','Signature Look',true]]){ const ta = txt(det,k,'',true); ta.classList.add('ag'); if (long) ta.classList.add('long'); ta.dataset.f = k; ta.addEventListener('input', ()=>fitArea(ta)); if (AREA_RO) AREA_RO.observe(ta); (long ? pg : ptShort).append(h('label',{class:'k'}, label, ta)); }
   pt.append(pg); mid.append(pt);
   // Trait / Hindrance / Proficiency
-  const TP = c.traitPicks || {}; const withPick = (text, key)=> TP[key] ? `${text} — เลือกไว้: ${TP[key]}` : text;
+  const TP = c.traitPicks || {}; const withPick = (text, key)=> key==='kin:Cross-Cultural Adaptation' ? (c.adaptation ? `${text} — เลือกไว้: ${c.adaptation}` : text) : TP[key] && traitNeedsPick(text) ? `${text} — เลือกไว้: ${TP[key]}` : text;
   const traits = [...kin.traits.map(t=>({name:`${t.name} (${t.nameEn})`, flavor:t.flavor, text:withPick(t.text,'kin:'+t.nameEn), src:'วงศา'})), ...[ch,ad].filter(bgHasTrait).map(b=>({name:bgTraitLabel(b), flavor:b.flavor, text:withPick(b.text,'bg:'+b.code), src: b===ch?'วัยเด็ก':'วัยผู้ใหญ่', srcTitle: bgOrigin(b, b===ch)})), ...kin.benefits.map(b=>({name:`${b.name} (${b.nameEn})`, flavor:b.flavor, text:withPick(b.text,'kin:'+b.nameEn), src:'Benefit'}))]; /* v1.24: Trait พื้นหลังขึ้นชื่อ Trait ของมันเอง ชื่อพื้นหลังอยู่ในป้ายลอยของคำว่า วัยเด็ก/วัยผู้ใหญ่ */
   if (c.evolver && c.evolver.kin){ const ek=KIN[c.evolver.kin]; const pick=c.evolver.pick||''; if (pick.startsWith('T:')){ const tr=ek.traits.find(t=>t.nameEn===pick.slice(2)); if (tr) traits.push({name:`${tr.name} (${tr.nameEn})`, flavor:tr.flavor, text:tr.text, src:'ยืมจาก '+ek.name}); } }
   const hinds = kin.hindrances.map(x=>({name:`${x.name} (${x.nameEn})`, flavor:x.flavor, text:withPick(x.text,'kin:'+x.nameEn)}));
@@ -49255,7 +49299,7 @@ function libAvatar(it, size){
 function npcModsClean(m){ const out = {}; for (const st of STATS){ const v = Math.max(-10, Math.min(10, Math.round(+((m||{})[st])||0))); if (v) out[st] = v; } return Object.keys(out).length ? out : null; }
 /* v1.25 (Non สั่ง 15 พ.ย. 2026 ต่อจากคำตอบเรื่อง Modified): ค่าพลังรองของ NPC คิดจากค่าพลังดัดแปลงด้วยสูตรเดียวกับตัวละครผู้เล่น (compute ใน core.js)
  * Might = ปัดลง(STR Mod / 2) + 1 · Sight = ปัดลง(PER Mod / 2) + 1 · Passive PER = 7 + PER Mod · Reflex = ปัดลง(AGI Mod / 2) + 1 */
-function npcDerived(m){ const g = (st)=>Math.round(+((m||{})[st])||0); return { might: Math.floor(g('STR')/2) + 1, sight: Math.floor(g('PER')/2) + 1, passivePer: 7 + g('PER'), reflex: Math.floor(g('AGI')/2) + 1 }; } // v1.27: Non เคาะ "ใช้กฎเดียวกัน" ไม่มีค่าแก้เอง
+function npcDerived(m){ const g = (st)=>Math.round(+((m||{})[st])||0); return { might: abilityOf(g('STR')), sight: abilityOf(g('PER')), passivePer: 7 + g('PER'), reflex: abilityOf(g('AGI')) }; } // v1.27: Non เคาะ "ใช้กฎเดียวกัน" ไม่มีค่าแก้เอง
 function npcDerivedTags(m){ const d = npcDerived(m); return [tag(`Might ${signed(d.might)}`,'stat sc sc-STR'), tag(`Sight ${signed(d.sight)}`,'stat sc sc-PER'), tag(`Passive PER ${d.passivePer}`,'stat sc sc-PER'), tag(`Reflex ${signed(d.reflex)}`,'stat sc sc-AGI')]; }
 function npcModsText(m){ const x = npcModsClean(m); return x ? STATS.filter(st=>x[st]).map(st=>`${st} ${signed(x[st])}`).join(' · ') : ''; }
 function libMeta(it){ const a = it.type==='asset';
@@ -50721,6 +50765,18 @@ const UPD_BASE = '1.32';
 const UPD_TAGS = { 'ใหม่':'prop', 'ปรับ':'stat', 'แก้':'ok', 'กติกา':'neg', 'นโยบาย':'warn' };
 const UPD_MONTHS = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
 const UPDATES = [
+  { v:'1.38.4', date:'2026-12-25', title:'ตรวจหน้าสร้างตัวละครครบทุกวงศา', items:[
+    ['แก้', 'Reflex, Might และ Sight ของตัวละครและ NPC ที่ Mod. เป็นเลขคี่ติดลบ (−1, −3, −5) เพิ่มขึ้น 1 ให้ตรงสูตร (Mod. ÷ 2 ตัดเศษทิ้ง) + 1 เช่น AGI Mod. −1 ได้ Reflex +1 เดิมเว็บคิดได้ 0'],
+    ['แก้', 'Rimmen: ช่องเลือก Cross-Cultural Adaptation ที่ขั้นเลือกวงศาหายไปแล้ว เลือกที่ขั้น 5 ที่เดียว'],
+    ['แก้', 'ถ้าแจกแต้ม Extra ใหม่จน Talent ที่เลือกไว้ไม่ตรงค่าพลังสูงสุด หรือทักษะที่เลือกไว้ซ้ำกับทักษะที่ได้ฟรี เว็บจะบอกให้เลือกใหม่ เดิมปล่อยผ่านและเสียสิทธิ์ไปเงียบ ๆ'],
+    ['แก้', 'ความรู้ที่ได้จากวงศาไม่เกินระดับ 2 ตอนสร้างตัวละครทุกกรณี เดิมเลือกสาขาซ้ำกันสามช่องแล้วขึ้นถึงระดับ 3 ได้'],
+    ['แก้', 'Necrobug ไม่ได้รับเกราะชั้นในและอาวุธระดับ 2 ขึ้นไปจากชุดเริ่มต้น ตาม Hindrance แขนขาหาใช่มนุษย์'],
+    ['แก้', 'ของเริ่มต้นที่พื้นหลังให้ (วอกโซโฟน 1 คู่ และเบียร์สูตรพิเศษ) เข้ากระเป๋าของตัวละครที่สร้างใหม่แล้ว'],
+    ['แก้', 'ทักษะพาหะคาเรียนและพื้นหลังที่เลือกได้เฉพาะเพศหญิง ตรวจกับช่องเพศของตัวละคร'],
+    ['แก้', 'Lunaryn ที่ยืม Nimble Grace หรือ Powerful Build จากวงศาอื่น ได้ผลครบตามกติกา'],
+    ['ปรับ', 'การ์ดทักษะเตือนเมื่อตัวละครนี้ยังใช้ไม่ได้ เช่น ค่าพลังไม่ถึง หรือข้อเสียของวงศาห้ามร่ายเวทนั้น'],
+    ['ปรับ', 'เครื่องหมายว่าขั้นไหนเสร็จแล้ว ขึ้นเมื่อเลือกครบจริง และพื้นหลังที่ต้องระบุกลุ่มหรือเผ่าจะเตือนถ้ายังไม่ได้กรอก'],
+  ]},
   { v:'1.38.3', date:'2026-12-25', title:'หน้าเลือกของ Rimmen ไม่ขึ้นชื่อซ้ำ', items:[
     ['แก้', 'สร้างตัวละคร Rimmen: Cross-Cultural Adaptation รวมอยู่ในกล่องเดียว แยกเป็นข้อ 1 ถึง 3 และบอกว่าเลือกครบกี่ข้อแล้ว เดิมขึ้นหลายกล่องชื่อเดียวกันจนดูเหมือนต้องเลือกซ้ำ สิ่งที่ได้เหมือนเดิม'],
   ]},

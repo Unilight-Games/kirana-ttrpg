@@ -63,6 +63,10 @@ python3 tools/build.py
 - `node test/v137.js` ตรวจว่ารายการบนสุดตรงกับ `APP_VERSION` เรียงใหม่ไปเก่า ป้ายอยู่ในห้าแบบ และข้อความไม่มีขีดเชื่อมประโยคกับรูปที่ห้ามใช้ ลืมเพิ่มรายการแล้วชุดทดสอบไม่ผ่าน
 - ผู้เล่นที่เปิดเว็บหลังขึ้นรุ่นใหม่เห็นแถบที่หัวพื้นที่เนื้อหาจนกว่าจะกดดูหรือกดปิด รุ่นที่อ่านแล้วจำไว้ใน `localStorage` คีย์ `kirana.updates.seen` ระบบนี้ไม่อ่านหรือเขียน Firestore
 
+## v1.38.4 (25 ธ.ค. 2026)
+
+Non สั่ง "ตรวจเช็ค bug และลายละเอียดที่อาจคลาดเคลื่อนคล้าย ๆ แบบนี้" · ไล่ขั้นสร้างตัวละครทุกวงศา ทุก Talent ทุกพื้นหลัง เทียบไฟล์ Kins V.2, Talent และไฟล์แกน · กล่อง Cross-Cultural Adaptation ที่สองอยู่ในขั้น 1 (`stepKin` เจอคำว่าเลือก 1 อย่างแล้วสร้างช่องกรอกเอง) · ตัวตรวจใหม่ใน `src/wizard.js`: `talentAllowed` `dupSkillPick` `kinGrantOver` `skillWarn` `charGender` `hasNimbleGrace` · `src/ui.js`: `chosenSetItems` ตัดของตาม Non-Humanoid Limbs, `bgStartItems` · เทสต์ `test/v1384.js` · Non แจ้งว่าค่า Mod. ไม่ตรงสูตร: เทียบกับ Duck Family.xlsx แล้ว Mod. หลัก HP MP Sanity Toughness ตรง ส่วน Reflex Might Sight ของ Mod. เลขคี่ติดลบต่ำไป 1 แก้ด้วย `abilityOf` (ROUNDDOWN เข้าหาศูนย์) ใช้กับ NPC ด้วย
+
 ## v1.38.3 (25 ธ.ค. 2026)
 
 Non แจ้งว่าตอนสร้าง Rimmen หน้าเลือก Cross-Cultural Adaptation ขึ้นซ้ำ · `src/wizard.js` รวม knowledgeGrants ที่มาจากความสามารถเดียวกันกับ Adaptation เป็นการ์ดเดียวแยกข้อ (`kinGrantGroups`) คีย์ `kin-0` `kin-1` และ `adaptation` เหมือนเดิม ตัวละครเก่าไม่กระทบ · เพิ่ม `tools/rules_sheet.py` และ `tools/rules_sheet.json` · เทสต์ `test/v1383.js`
