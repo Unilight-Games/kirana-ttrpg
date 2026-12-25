@@ -41860,7 +41860,7 @@ let FB = null;
 /* ===== v1.33 เลขรุ่นของเว็บ =====
  * roster/site.latest = รุ่นล่าสุดที่ปล่อย · roster/site.min = รุ่นต่ำสุดที่ยังใช้ได้ (ผู้พัฒนาตั้งจากหน้าผู้พัฒนา)
  * ทุกเครื่องอ่านสมุดลงชื่อนาทีละครั้งอยู่แล้ว จึงรู้ว่ามีรุ่นใหม่โดยไม่เสียการอ่านเพิ่ม · เก่ากว่า latest ขึ้นแถบให้รีเฟรช · เก่ากว่า min บังทั้งจอจนกว่าจะรีเฟรช */
-const APP_VERSION = '1.38.2';
+const APP_VERSION = '1.38.3';
 function cmpVer(a, b){ const pa = String(a||'0').split('.').map(x=>parseInt(x,10)||0), pb = String(b||'0').split('.').map(x=>parseInt(x,10)||0); for (let i = 0; i < Math.max(pa.length, pb.length); i++){ const d = (pa[i]||0) - (pb[i]||0); if (d) return d < 0 ? -1 : 1; } return 0; }
 let verShown = '';
 function versionCheck(latest, min){
@@ -43009,6 +43009,10 @@ function stepDone(i){ const c=W.char; const d=compute(c);
   switch(i){ case 0: return !!c.kin && !langNeedsPick(c); case 1: return !!(c.childhood && c.adulthood) && !bgPickMissing(c); case 2: return budgetState(c).left.length===0;
     case 3: return c.kin && d.extraLeft===0; case 4: return !!c.talent; case 5: return !!c.kin; case 6: return !!c.name; case 7: return !!c.starterSet; }
   return false; }
+/* ของจากวงศาจัดกลุ่มตามความสามารถที่ให้ · Adaptation เป็นข้อสุดท้ายของความสามารถเดียวกัน */
+function kinGrantGroups(kin){ const out=[]; kin.knowledgeGrants.forEach((g,i)=>{ let e=out.find(x=>x.source===g.source); if (!e) out.push(e={source:g.source, parts:[]}); e.parts.push({g,i}); }); if (kin.adaptationChoice && out.length) out[out.length-1].parts.push({adapt:true}); return out; }
+function kinPartLabel(p){ return p.adapt ? 'เลือกสภาพแวดล้อมที่ปรับตัวได้ 1 อย่าง (Adaptation)' : p.g.fixed ? `ได้ ${knLabel(KNOW[p.g.fixed])} 1 ระดับ เลือก Proficiency 1 อย่าง` : 'เลือกความรู้ใดก็ได้ 1 สาขา เพิ่ม 1 ระดับ (ไม่ถึงระดับ 3 ตอนสร้าง)'; }
+function kinPartDone(c,p){ return p.adapt ? !!c.adaptation : !slotIncomplete((c.kslots||{})[`kin-${p.i}`]); }
 function stepBlocker(i){ const c=W.char, d=compute(c);
   if (i===0 && !c.kin) return 'เลือกวงศาก่อน';
   if (i===0 && langNeedsPick(c)) return Array.isArray(KIN[c.kin].lang.choose) ? `เลือก${KIN[c.kin].lang.chooseLabel || 'ภาษา'}ของตัวละคร 1 ภาษา (อยู่ใต้การ์ดวงศา)` : 'เลือกภาษาที่ตัวละครพูดได้อีก 1 ภาษา (อยู่ใต้การ์ดวงศา)';
@@ -43029,8 +43033,7 @@ function stepBlocker(i){ const c=W.char, d=compute(c);
       if (st.kind==='grant' && st.altPools && (kin.traits.some(x=>x.nameEn==='Nimble Grace') || kin.starterSkills.some(x=>x.name.includes('Nimble Grace'))) && ((c.skillSlots||{})[key]||[]).length<1) return `ขั้น ${j+1} ของ Talent: เลือก Tactical & General Skill แทน Nimble Grace`;
     }
     const fr=(c.kslots||{}).free; if (slotIncomplete(fr)) return 'อัปเกรด Knowledge 1 ระดับ และเลือก Proficiency (ขั้น 5 ของไฟล์แกน)';
-    for (let g=0; g<kin.knowledgeGrants.length; g++){ const sl=(c.kslots||{})[`kin-${g}`]; if (slotIncomplete(sl)) return `ของจากวงศา (${kin.knowledgeGrants[g].source}): เลือกความรู้และ Proficiency`; }
-    if (kin.adaptationChoice && !c.adaptation) return 'เลือก Adaptation 1 อย่าง (Cross-Cultural Adaptation)';
+    for (const grp of kinGrantGroups(kin)) for (let n=0; n<grp.parts.length; n++){ const p=grp.parts[n]; if (!kinPartDone(c,p)) return grp.parts.length===1 ? `ของจากวงศา (${grp.source}): เลือกความรู้และ Proficiency` : `${grp.source} ข้อ ${n+1}: ${kinPartLabel(p)}`; }
   }
   if (i===6 && !c.name.trim()) return 'ตั้งชื่อตัวละครก่อน';
   return null; }
@@ -43413,8 +43416,16 @@ function stepTalent(body, c, d){
   body.append(knowledgePicker(c, 'free', {}, 'Upgrade Knowledge ใด ๆ 1 ระดับ'));
   if (kin.knowledgeGrants.length){
     body.append(h('h3',{style:'margin-top:18px',text:'ของจากวงศา (Benefits)'}));
-    kin.knowledgeGrants.forEach((g,i)=>{ body.append(knowledgePicker(c, `kin-${i}`, {fixed:g.fixed, maxLevel:g.maxLevel}, `${g.source}: ` + (g.fixed ? `ได้ ${knLabel(KNOW[g.fixed])} 1 ระดับ` : 'เพิ่มระดับความรู้ใด ๆ 1 ขั้น (ไม่ถึงระดับ 3 ตอนสร้าง)'))); });
-    if (kin.adaptationChoice){ body.append(h('div',{class:'card',style:'margin-top:10px'}, h('h4',{text:'Cross-Cultural Adaptation: เลือก Adaptation 1 อย่าง'}), h('div',{class:'row',style:'margin-top:6px'}, kin.adaptationChoice.map(a=>h('button',{class:'small'+(c.adaptation===a?' primary':''),onclick:()=>{c.adaptation=a; renderWizard();},text:a}))))); }
+    // v1.38.3: ความสามารถเดียวที่ให้หลายอย่าง (Rimmen: Cross-Cultural Adaptation) รวมเป็นการ์ดเดียว แยกเป็นข้อ เดิมขึ้นหลายการ์ดชื่อซ้ำกันจนดูเหมือนเลือกเรื่องเดียวกันสองรอบ
+    for (const grp of kinGrantGroups(kin)){
+      if (grp.parts.length===1){ const {g,i} = grp.parts[0]; body.append(knowledgePicker(c, `kin-${i}`, {fixed:g.fixed, maxLevel:g.maxLevel}, `${g.source}: ` + (g.fixed ? `ได้ ${knLabel(KNOW[g.fixed])} 1 ระดับ` : 'เพิ่มระดับความรู้ใด ๆ 1 ขั้น (ไม่ถึงระดับ 3 ตอนสร้าง)'))); continue; }
+      const parts = grp.parts.map((p,n)=> p.adapt
+        ? h('div',{class:'card',style:'margin-top:10px'}, h('h4',null, `ข้อ ${n+1}: ${kinPartLabel(p)} `, h('span',{class:'tag '+(c.adaptation?'ok':'warn'), text:c.adaptation||'ยังไม่เลือก'})), h('div',{class:'row',style:'margin-top:6px'}, kin.adaptationChoice.map(a=>h('button',{class:'small'+(c.adaptation===a?' primary':''),onclick:()=>{c.adaptation=a; renderWizard();},text:a}))))
+        : knowledgePicker(c, `kin-${p.i}`, {fixed:p.g.fixed, maxLevel:p.g.maxLevel}, `ข้อ ${n+1}: ${kinPartLabel(p)}`));
+      const done = grp.parts.filter(p=>kinPartDone(c,p)).length; const ben = kin.benefits.find(b=>b.nameEn===grp.source);
+      body.append(h('div',{class:'card kin-grant',style:'margin-top:10px'}, h('h4',null, (ben ? `${ben.name} (${grp.source})` : grp.source)+' ', h('span',{class:'tag '+(done===parts.length?'ok':'warn'), text:`เลือกแล้ว ${done}/${parts.length} ข้อ`})),
+        h('div',{class:'desc'}, `ความสามารถนี้ให้ ${parts.length} อย่าง เลือกให้ครบทุกข้อ`), parts));
+    }
   }
   // starter skills status
   if (kin.starterSkills.length){
@@ -50710,6 +50721,9 @@ const UPD_BASE = '1.32';
 const UPD_TAGS = { 'ใหม่':'prop', 'ปรับ':'stat', 'แก้':'ok', 'กติกา':'neg', 'นโยบาย':'warn' };
 const UPD_MONTHS = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
 const UPDATES = [
+  { v:'1.38.3', date:'2026-12-25', title:'หน้าเลือกของ Rimmen ไม่ขึ้นชื่อซ้ำ', items:[
+    ['แก้', 'สร้างตัวละคร Rimmen: Cross-Cultural Adaptation รวมอยู่ในกล่องเดียว แยกเป็นข้อ 1 ถึง 3 และบอกว่าเลือกครบกี่ข้อแล้ว เดิมขึ้นหลายกล่องชื่อเดียวกันจนดูเหมือนต้องเลือกซ้ำ สิ่งที่ได้เหมือนเดิม'],
+  ]},
   { v:'1.38.2', date:'2026-12-25', title:'กรงเล็บโลหิตมีระยะ 5 เมตร', items:[
     ['ปรับ', 'เวทกรงเล็บโลหิต (Crimson Talon) โจมตีได้ในระยะ 5 เมตร จากเดิม 10 เมตร ความเสียหาย ค่าใช้ และการฟื้นฟูเหมือนเดิม'],
   ]},

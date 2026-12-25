@@ -63,6 +63,10 @@ python3 tools/build.py
 - `node test/v137.js` ตรวจว่ารายการบนสุดตรงกับ `APP_VERSION` เรียงใหม่ไปเก่า ป้ายอยู่ในห้าแบบ และข้อความไม่มีขีดเชื่อมประโยคกับรูปที่ห้ามใช้ ลืมเพิ่มรายการแล้วชุดทดสอบไม่ผ่าน
 - ผู้เล่นที่เปิดเว็บหลังขึ้นรุ่นใหม่เห็นแถบที่หัวพื้นที่เนื้อหาจนกว่าจะกดดูหรือกดปิด รุ่นที่อ่านแล้วจำไว้ใน `localStorage` คีย์ `kirana.updates.seen` ระบบนี้ไม่อ่านหรือเขียน Firestore
 
+## v1.38.3 (25 ธ.ค. 2026)
+
+Non แจ้งว่าตอนสร้าง Rimmen หน้าเลือก Cross-Cultural Adaptation ขึ้นซ้ำ · `src/wizard.js` รวม knowledgeGrants ที่มาจากความสามารถเดียวกันกับ Adaptation เป็นการ์ดเดียวแยกข้อ (`kinGrantGroups`) คีย์ `kin-0` `kin-1` และ `adaptation` เหมือนเดิม ตัวละครเก่าไม่กระทบ · เพิ่ม `tools/rules_sheet.py` และ `tools/rules_sheet.json` · เทสต์ `test/v1383.js`
+
 ## v1.38.2 (25 ธ.ค. 2026)
 Non สั่ง "แก้ให้ กรงเล็บโลหิต มีระยะโจมตี 5 เมตร แทน" · 10 เมตร เป็น 5 เมตร ใน `tools/splice_v138.py` `data.json` และไฟล์กฎ Skill & Sorceries · ยังเป็น Range Attack · `test/v138.js` เพิ่ม A7
 
